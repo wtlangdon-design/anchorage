@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=18";
+import * as tex from "./textures.js?v=19";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=18";
+import * as terrainPath from "./terrain.js?v=19";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -187,7 +187,7 @@ export function initProps(cfg, story, deps){
 // call and cannot move anything.
 function roughRock(s){
   const R=TUNING.rock;
-  const g=new THREE.DodecahedronGeometry(s,1);
+  const g=new THREE.DodecahedronGeometry(s,3);
   const p=g.attributes.position;
   const o=(s*R.shapeSpread)%R.shapeWrap;
   for(let i=0;i<p.count;i++){
@@ -197,7 +197,13 @@ function roughRock(s){
              +fbm(uy*R.grainFreq+o,ux*R.grainFreq-o,2)*R.grainGain;
     p.setXYZ(i,x*n,y*n*R.squash,z*n);
   }
-  g.computeVertexNormals();return g;
+  g.computeVertexNormals();
+  // the solid has no shared corners, so its normals come out faceted: average them back
+  // together wherever corners touch, and a boulder stops looking like a cut gem
+  const nm=g.attributes.normal,sum=new Map(),key=i=>`${Math.round(p.getX(i)/s*400)},${Math.round(p.getY(i)/s*400)},${Math.round(p.getZ(i)/s*400)}`;
+  for(let i=0;i<p.count;i++){const k=key(i),a=sum.get(k)||[0,0,0];a[0]+=nm.getX(i);a[1]+=nm.getY(i);a[2]+=nm.getZ(i);sum.set(k,a)}
+  for(let i=0;i<p.count;i++){const a=sum.get(key(i)),l=Math.hypot(a[0],a[1],a[2])||1;nm.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}
+  return g;
 }
 
 // Stone relief, u/v in [0,1) across one tile. Pure and tileable. Everything here
@@ -443,8 +449,10 @@ export function buildPlaces(){
   // --- shared materials. Every one of these used to be either a default-looking
   // material or, in two cases (the soil rocks and the dishes), a fresh material
   // built inside a loop.
-  const rockM=new THREE.MeshStandardMaterial({color:R.colour,roughness:R.roughness,metalness:R.metalness,
-    normalMap:rockNormal,roughnessMap:rockRoughMap,dithering:true});
+  const scan=f=>{const t=new THREE.TextureLoader().load("assets/textures/"+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
+  const mossy=scan("rock_diff.jpg"),mossyN=scan("rock_nor.jpg");mossy.encoding=THREE.sRGBEncoding;
+  const rockM=new THREE.MeshStandardMaterial({color:0x8f9184,map:mossy,roughness:R.roughness,metalness:R.metalness,
+    normalMap:mossyN,roughnessMap:rockRoughMap,dithering:true});
   rockM.normalScale.set(R.normalScale,R.normalScale);
   const soilRockM=new THREE.MeshStandardMaterial({color:R.soilColour,roughness:R.roughness,metalness:R.metalness,
     normalMap:rockNormal,roughnessMap:rockRoughMap,dithering:true});

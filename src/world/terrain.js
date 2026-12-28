@@ -24,7 +24,8 @@
 //     shader chunk is `#elif defined( USE_BUMPMAP )`. So there is no second normal
 //     slot to put a larger-scale relief in. See the note above buildTerrain.
 
-import * as tex from "./textures.js?v=18";
+import * as tex from "./textures.js?v=19";
+import { groundMaterial, dry } from "./floor.js?v=19";
 
 // TODO(lead): lift into config.json (suggested home: terrain.surface).
 // Nothing here touches the world PRNG: `seed` below is the texture hash's seed,
@@ -547,22 +548,9 @@ export function buildTerrain(){
   for(let a=0;a<SEGX;a++)for(let b=0;b<SEGZ;b++){const p=a+row*b,q=p+row;ix.push(p,q,p+1,q,q+1,p+1)}
   geo.setIndex(ix);ground=geo;
 
-  // PlaneGeometry UVs run 0..1 across each dimension, so on a strip the two repeat
-  // counts differ — one tile per tileMetres in BOTH directions, or the ground's
-  // grain would be stretched six times longer along the corridor than across it.
-  const repX = LX / TUNING.tileMetres, repZ = LZ / TUNING.tileMetres;
-  const normalMap = tex.normalTexture("groundNormal", tex.sizeFor("groundNormal", 512),
-    groundHeight, TUNING.normalStrength, { repeat: [repX, repZ] });
-  // Phong and not Standard: the sun is low and dead ahead for the whole walk, and at that
-  // grazing angle a physically-based ground turns into a white mirror whatever its
-  // roughness says. This is wet earth; it wants a little sheen and no more.
-  const mat = new THREE.MeshPhongMaterial({
-    vertexColors: true, normalMap,
-    specular: TUNING.groundSpecular, shininess: TUNING.groundShininess,
-    dithering: true                      // the fog gradient bands badly without it
-  });
-  mat.normalScale.set(TUNING.normalScale, TUNING.normalScale);
-
+  // world/floor.js owns what the ground is made of, so that this coarse mesh and the
+  // fine strip along the lane are the same earth
+  const mat = groundMaterial(); dry(geo);
   const m=new THREE.Mesh(geo,mat);
   m.receiveShadow=true;scene.add(m);
 }

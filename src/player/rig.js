@@ -15,7 +15,8 @@
 // order and one extra draw here moves every rock in the world. All the variation
 // on the suit comes from the texture library's own integer hash instead.
 
-import * as tex from "../world/textures.js?v=18";
+import * as tex from "../world/textures.js?v=19";
+import { buildGlove } from "./gloves.js?v=19";
 
 let THREE, scene, cam, heightAt, S;
 let CFG = null;
@@ -530,70 +531,35 @@ export function buildPlayer(){
  *  suit. ZERO rand() draws, as before.
  * ------------------------------------------------------------------ */
 
+// The hands hang off the camera and are lit by the world, with one small lamp of their
+// own: the glow of the helmet's display, which is the only reason you can see your own
+// hands under a closed canopy.
 export function buildHands(){
   hands = new THREE.Group();
-  const M = suitMaterials();
-  const H = (CFG.player && CFG.player.hands) || {};
-
-  // A limb segment that hangs from its own origin down -y, so a parent group's
-  // rotation.x swings it forward (toward -z, which is where the camera looks).
-  const limb = (rTop, rBot, len) => {
-    const pts = [];
-    for(let i = 0; i <= 6; i++){
-      const t = i / 6;
-      pts.push(new THREE.Vector2(Math.max(.002, rTop + (rBot - rTop) * t), -len * t));
-    }
-    pts.push(new THREE.Vector2(.002, -len));
-    return new THREE.LatheGeometry(pts, 12);
+  const M = suitMaterials(), H = CFG.player.hands, T = TUNING;
+  const page = tex.drawTexture("cuffPage", 256, (g, s) => {
+    g.fillStyle = "#e9e4d2"; g.fillRect(0, 0, s, s); g.fillStyle = "#2b2b28"; g.fillRect(s * .08, s * .06, s * .5, s * .05); g.strokeStyle = "#2b2b28"; g.lineWidth = s * .006; g.strokeRect(s * .05, s * .03, s * .9, s * .94);
+    for(let i = 0; i < 15; i++){ const y = s * (.17 + i * .053); g.fillStyle = i % 5 ? "#45443e" : "#8c2f1e"; g.fillRect(s * .09, y, s * .03, s * .022); for(let k = 0, x = .16; x < .86; k++){ const w = .03 + tex.hash2(i, k, 5) * .10; g.fillRect(s * x, y + s * .004, s * Math.min(w, .9 - x), s * .013); x += w + .018; } }
+  }, { srgb: true });
+  const weave = tex.normalTexture("gloveWeave", 256, (u, v) => { const n = 24, a = Math.sin(u * n * 6.283), b = Math.sin(v * n * 6.283); return .5 + .25 * (((Math.floor(u * n) + Math.floor(v * n)) & 1) ? a * a : b * b) + tex.fbmTile(u * 6, v * 6, 6, 3, 8) * .35; }, 2.2, {});
+  const mk = o => new THREE.MeshStandardMaterial(Object.assign({ envMap: M.fitting.envMap, envMapIntensity: .25 }, o));
+  const mats = {
+    glove: mk({ vertexColors: true, roughness: .74, metalness: 0, normalMap: weave }), pad: mk({ color: new THREE.Color(.27, .32, .37), roughness: .46, metalness: 0 }),
+    metal: mk({ color: new THREE.Color(0xaeb4ba).convertSRGBToLinear(), roughness: .28, metalness: .92, envMapIntensity: 1.1 }), dark: mk({ color: new THREE.Color(0x14171a).convertSRGBToLinear(), roughness: .5, metalness: .4 }), blue: mk({ color: new THREE.Color(0x1d3a78).convertSRGBToLinear(), roughness: .38, metalness: .6, envMapIntensity: .8 }),
+    red: mk({ color: new THREE.Color(0x9c2a18).convertSRGBToLinear(), roughness: .5, metalness: .2 }), strap: mk({ color: new THREE.Color(0x3b3d3c).convertSRGBToLinear(), roughness: .9, metalness: 0, normalMap: weave }), accent: mk({ color: new THREE.Color(0xa8481c).convertSRGBToLinear(), roughness: .85, metalness: 0, normalMap: weave }),
+    card: mk({ color: new THREE.Color(0xb9b39c).convertSRGBToLinear(), roughness: .9, metalness: 0 }), page: mk({ map: page, roughness: .85, metalness: 0 }), display: M.display
   };
-
-  const upperGeo = limb(H.upperTopR, H.upperBotR, H.upperLen);
-  const foreGeo  = limb(H.foreTopR,  H.foreBotR,  H.foreLen);
-  const cuffGeo  = new THREE.TorusGeometry(H.foreBotR + .006, .014, 6, 14);
-  const gloveGeo = new THREE.SphereGeometry(H.gloveR, 12, 10);
-
-  // shoulder -> upper arm -> elbow -> forearm -> glove.
-  // Before this there was no shoulder and no elbow: one forearm rotated 84
-  // degrees, so both arms pointed straight out of the chest, permanently.
   const mkArm = side => {
-    const shoulder = new THREE.Group();
-    shoulder.position.set(side * H.shoulderX, H.shoulderY, H.shoulderZ);
-
-    const up = new THREE.Mesh(upperGeo, M.fabric);
-    shoulder.add(up);
-
-    const elbow = new THREE.Group();
-    elbow.position.y = -H.upperLen;
-    shoulder.add(elbow);
-
-    const el = new THREE.Mesh(new THREE.SphereGeometry(H.upperBotR * 1.15, 10, 8), M.fabricWorn || M.fabric);
-    elbow.add(el);
-
-    const f = new THREE.Mesh(foreGeo, M.fabric);
-    elbow.add(f);
-
-    const cuff = new THREE.Mesh(cuffGeo, M.fitting);
-    cuff.rotation.x = Math.PI / 2; cuff.position.y = -H.foreLen + .02; elbow.add(cuff);
-
-    const gl = new THREE.Mesh(gloveGeo, M.shell);
-    gl.scale.set(1, 1.08, .92);
-    gl.position.y = -H.foreLen - H.gloveR * .5;
-    elbow.add(gl);
-
-    shoulder.userData = { elbow, glove: gl, side };
+    const shoulder = new THREE.Group(); shoulder.position.set(side * H.shoulderX, H.shoulderY, H.shoulderZ);
+    const elbow = new THREE.Group(); elbow.position.y = -H.upperLen; shoulder.add(elbow);
+    const g = buildGlove(THREE, side, mats); g.position.y = -H.foreLen; g.rotation.y = -side * H.roll; elbow.add(g);
+    shoulder.userData = { elbow, glove: g, side };
     return shoulder;
   };
-
   armR_fp = mkArm(1); armL_fp = mkArm(-1);
-
-  // the scanner rides the right glove, so it moves with the hand
-  const scan = new THREE.Mesh(new THREE.BoxGeometry(.10, .055, .15), M.fitting);
-  scan.position.set(0, .01, -.06); armR_fp.userData.glove.add(scan);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(.072, .032), M.display);
-  face.position.set(0, .032, -.06); face.rotation.x = -Math.PI / 2.4;
-  armR_fp.userData.glove.add(face);
-
+  const glow = new THREE.PointLight(Number(H.glowColour), H.glow, 1.6, 1.4); glow.position.set(-.30, .16, -.30); hands.add(glow);
   hands.add(armR_fp); hands.add(armL_fp);
+  hands.traverse(o => { if(o.isMesh){ o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
   hands.visible = true; cam.add(hands); scene.add(cam);
   setHandPose(0, 0, 0, 0);
 }
@@ -624,15 +590,19 @@ export function setHandPose(raise, phase, k, yaw){
   const lerp = (a, b, t) => a + (b - a) * t;
   [armR_fp, armL_fp].forEach(arm => {
     const isR = arm.userData.side > 0;
-    const bias = isR ? 0 : (H.leftBias || .10);   // never symmetrical
-    const rr = isR ? r : r * (H.leftRaiseShare || .45);
+    const bias = isR ? 0 : (H.leftBias || 0);   // never symmetrical
+    const rr = isR ? r : r * (H.leftRaiseShare || 0);
 
     // opposed gait swing, and the arms still swing a little when idle
     const sw = Math.sin(phase + (isR ? 0 : Math.PI)) * (H.gaitSwing || .16) * k * (1 - rr * .7);
 
     arm.rotation.x = lerp(H.restShoulder, H.raiseShoulder, rr) + bias + sw;
     arm.rotation.z = arm.userData.side * lerp(H.restShoulderOut, H.raiseShoulderOut, rr);
-    arm.userData.elbow.rotation.x = lerp(H.restElbow, H.raiseElbow, rr) - sw * .5;
+    // an elbow bends as its arm comes forward and opens as it goes back
+    arm.userData.elbow.rotation.x = lerp(H.restElbow, H.raiseElbow, rr) + sw * .45;
+    // the wrist gives a little with each step, and turns the instrument to be read
+    const w = arm.userData.glove; w.userData.hand.rotation.x = -.10 + Math.sin(phase * 2 + (isR ? 0 : 1.7)) * .05 * k - rr * .12; w.userData.hand.rotation.z = arm.userData.side * (.05 + rr * .04);
+    w.rotation.y = -arm.userData.side * lerp(H.roll, isR ? H.raiseRoll : H.roll, rr);
     arm.userData.elbow.rotation.y = arm.userData.side * lerp(H.restElbowTwist, H.raiseElbowTwist, rr);
   });
 

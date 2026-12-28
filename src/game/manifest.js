@@ -8,10 +8,10 @@
 // The reference read a global S.t inside dawnX()/tempAt(); climate.js now takes
 // an explicit t, so callers here pass S.t.
 
-import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=18";
+import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=19";
 // A band objective's deadline is "when the herd walks out of the walkable world",
 // which only terrain.js can answer — it owns the path's extent. Read-only.
-import * as terrainPath from "../world/terrain.js?v=18";
+import * as terrainPath from "../world/terrain.js?v=19";
 
 let S, dawnX, tempAt, lostAtT, shadeAt, config;
 let CRIT = [];

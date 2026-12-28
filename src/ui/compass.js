@@ -29,6 +29,24 @@ const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 function fit(c){ const w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio, 2);
   if(c.width !== w * d){ c.width = w * d; c.height = h * d; } return [w, h, d]; }
 
+// What the player's instruments know the place of. The minimap reads this too.
+export function marks(){
+  // orbital survey gave you the six sites and the camp positions. it did not give you
+  // the graves or the shelter — those stay unmarked, and finding them is the discovery.
+  const out = [];
+  manifest.list().forEach(c => { if(c.done || c.lost) return;
+    const tx = c.band ? manifest.bandTargetX(S.t) : c.x;
+    const tz = c.band ? manifest.bandTargetZ(S.t) : c.z;
+    out.push({ x: tx, z: tz, label: c.n.split(" ")[0].toUpperCase(), col: "255,233,192", pri: 1 }); });
+  const CAMPS = storyMod.CAMPS, LAST = storyMod.LAST;
+  CAMPS.forEach(cp => { if(cp.read) return;
+    if(lostAtT(cp.x) - S.t <= 0) return;
+    out.push({ x: cp.x, z: cp.z, label: cp.n.replace("Camp ", "C").toUpperCase(), col: "143,198,212", pri: 0 }); });
+  if(CAMPS.length && CAMPS[CAMPS.length-1].read && !LAST.read)
+    out.push({ x: LAST.x, z: LAST.z, label: "?", col: "143,198,212", pri: 0 });
+  return out;
+}
+
 export function drawCompass(){
   const arc = config.compass.visibleArc;
   const [w, h, d] = fit(cmp); cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
@@ -41,26 +59,14 @@ export function drawCompass(){
     cx.fillRect(x - .5, h - (major ? 9 : 4), 1, major ? 9 : 4);
     if(major){ cx.fillStyle = deg === 0 ? "rgba(255,233,192,.7)" : "rgba(143,198,212,.5)";
       cx.fillText({ 0: "W ☀", 90: "N", 180: "E", 270: "S" }[deg], x, h - 12); } }   // TODO(lead): cardinal labels {0:"W ☀",90:"N",180:"E",270:"S"} not in config
-  // orbital survey gave you the six sites and the camp positions. it did not give you
-  // the graves or the shelter — those stay unmarked, and finding them is the discovery.
-  const marks = [];
-  manifest.list().forEach(c => { if(c.done || c.lost) return;
-    const tx = c.band ? manifest.bandTargetX(S.t) : c.x;
-    const tz = c.band ? manifest.bandTargetZ(S.t) : c.z;
-    marks.push({ x: tx, z: tz, label: c.n.split(" ")[0].toUpperCase(), col: "255,233,192", pri: 1 }); });
-  const CAMPS = storyMod.CAMPS, LAST = storyMod.LAST;
-  CAMPS.forEach(cp => { if(cp.read) return;
-    if(lostAtT(cp.x) - S.t <= 0) return;
-    marks.push({ x: cp.x, z: cp.z, label: cp.n.replace("Camp ", "C").toUpperCase(), col: "143,198,212", pri: 0 }); });
-  if(CAMPS.length && CAMPS[CAMPS.length-1].read && !LAST.read)
-    marks.push({ x: LAST.x, z: LAST.z, label: "?", col: "143,198,212", pri: 0 });
+  const all = marks();
   // Labels collide badly when several sites sit on a similar bearing — on a
   // phone strip they overlap into mush. Draw the arrow for every mark, but
   // give the text to the nearest one in each cluster and let the rest go.
   const drawn = [];
   const labelGap = (config.compass && config.compass.labelGapPx) || 46;
-  marks.sort((a, b) => Math.hypot(a.x - S.px, a.z - S.pz) - Math.hypot(b.x - S.px, b.z - S.pz));
-  marks.forEach(m => {
+  all.sort((a, b) => Math.hypot(a.x - S.px, a.z - S.pz) - Math.hypot(b.x - S.px, b.z - S.pz));
+  all.forEach(m => {
     const a = Math.atan2(-(m.z - S.pz), m.x - S.px);
     let dd = ((a - S.camYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     const edge = Math.abs(dd) > arc;

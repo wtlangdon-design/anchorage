@@ -47,6 +47,7 @@ canvas{display:block}
 .bar{height:3px;background:rgba(143,198,212,.15);margin-top:4px;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--signal)}
 .bar.warn i{background:var(--warn)}.bar.bad i{background:var(--bad)}
+#mini{position:absolute;left:14px;bottom:112px;width:clamp(116px,20vh,168px);aspect-ratio:1;border-radius:50%;pointer-events:none;box-shadow:0 0 22px rgba(0,0,0,.5)}
 #read{right:14px;bottom:14px;width:min(184px,34vw);text-align:right}
 #top{left:50%;top:12px;transform:translateX(-50%);width:min(430px,72vw);padding:0;background:none;border:none}
 #cmpwrap,#sfwrap{background:var(--glass);border:1px solid var(--hair);position:relative}
@@ -192,6 +193,7 @@ body.touch #tbtns{flex-direction:row;right:12px;bottom:12px;gap:8px}
 body.touch #more-panel{flex-direction:row;right:12px;bottom:74px}
 /* the compass is centred, so it may only be as wide as the gap between its neighbours */
 @media (min-width:821px) and (max-width:1030px){ body:not(.touch) #top{width:calc(100vw - 596px)} }
+body.touch #mini{left:auto;right:12px;bottom:auto;top:150px;width:clamp(96px,31vh,132px)}
 body.touch #top{width:clamp(180px,calc(100vw - 2*min(238px,38vw) - 48px),430px)}
 body.touch #gauges{left:140px;transform:none;padding:7px 10px;gap:10px}
 body.touch #gauges .g{width:62px}
@@ -224,7 +226,7 @@ body.film #hud,body.film #touch,body.film #visor,body.film #heat,body.film #toas
 #film-skip:hover,#film-skip:focus-visible{opacity:1}
 /* a shot left running behind the words */
 body.film-held #hud,body.film-held #visor,body.film-held #touch{display:none!important}
-body.film-held #briefing{background:linear-gradient(rgba(3,5,9,.62),rgba(3,5,9,.62))}
+body.film-held #briefing{background:linear-gradient(90deg,rgba(3,5,9,.90) 0%,rgba(3,5,9,.86) 55%,rgba(3,5,9,.45) 100%)}
 body.film-held #briefing p.body{text-shadow:0 1px 10px #000}
 
 /* ---------- landscape only ---------- */
@@ -256,6 +258,7 @@ body.film-held #briefing p.body{text-shadow:0 1px 10px #000}
     <div class="g"><div class="lab">Water</div><div class="bar" id="b-wat"><i></i></div></div>
     <div class="g"><div class="lab">Oxygen</div><div class="bar" id="b-oxy"><i></i></div></div>
   </div>
+  <canvas id="mini"></canvas>
   <div class="panel" id="read">
     <div class="lab">External</div><div class="val" id="v-temp">—</div>
     <div class="lab" style="margin-top:6px">Dawn line</div><div class="val" id="v-dawn">—</div>
@@ -325,6 +328,6 @@ body.film-held #briefing p.body{text-shadow:0 1px 10px #000}
 <script>if(!window.THREE){document.body.innerHTML=
 '<div style="padding:40px;font-family:monospace;color:#C8D4DC">Could not load the 3D library from the network. Try reloading.</div>'}</script>
 
-<script type="module" src="src/main.js?v=18"></script>
+<script type="module" src="src/main.js?v=19"></script>
 </body>
 </html>
