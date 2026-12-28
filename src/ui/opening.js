@@ -32,7 +32,7 @@ let clock = 0, calm = false, baseExposure = 1;
 export function initOpening(config, storyData, deps){
   THREE = deps.THREE; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
   calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  loadMaps(); baseExposure = renderer.toneMappingExposure;
+  loadMaps(); ["w", 1, 2, 3, 4, 5, 6].forEach(sleeper); baseExposure = renderer.toneMappingExposure;
   cam = new THREE.PerspectiveCamera(O.fov, innerWidth / innerHeight, .05, 400);
   el = { root: document.getElementById("film"), cap: document.getElementById("film-cap"),
          black: document.getElementById("film-black"), skip: document.getElementById("film-skip") };
@@ -62,7 +62,7 @@ export function dispose(){
   renderer.toneMappingExposure = baseExposure; held = null; document.body.classList.remove("film-held");
   for(const k in built) built[k].scene && built[k].scene.traverse(o => {
     if(o.geometry) o.geometry.dispose(); if(o.material) (o.material.map && o.material.map.dispose(), o.material.dispose()); });
-  built = {}; shipParts = null; envs.forEach(e => e.dispose()); envs.length = 0; clones.length = 0;
+  built = {}; shipParts = null; for(const k in people) delete people[k]; envs.forEach(e => e.dispose()); envs.length = 0; clones.length = 0;
 }
 
 function next(){
@@ -302,31 +302,14 @@ function shipModel(){
 let foilN = null;
 const foilNormal = () => foilN || (foilN = tex.normalTexture("filmFoil", 256, (u, v) => tex.ridgeTile(u, v, 7, 4, 5) * .8 + tex.fbmTile(u * 20, v * 20, 20, 2, 9) * .2, 9, { repeat: [3, 2] }));
 
-/* A person behind frosted glass. Painted as a photograph would see them: lit from one side,
-   eyes shut, and then put out of focus by the frost. */
-function sleeper(w, hh, warm, seed, blur){
-  return canvasTexture(w, hh, (g, W, H) => {
-    const c = document.createElement("canvas"); c.width = W; c.height = H; const p = c.getContext("2d"), cx = W * (.5 + (h(seed) - .5) * .05), fy = H * .235, fr = W * (.150 + h(seed + 1) * .015);
-    const bg = p.createLinearGradient(0, 0, W, H); bg.addColorStop(0, warm ? "#d9a063" : "#8fb3bd"); bg.addColorStop(.45, warm ? "#8a5327" : "#46646d"); bg.addColorStop(1, warm ? "#1f0f06" : "#0b1519"); p.fillStyle = bg; p.fillRect(0, 0, W, H);
-    const skin = warm ? ["#ffe0b8", "#d39a68", "#5e3318"] : [["#c9d2cf", "#8d9c9b", "#2f3d40"], ["#a59d92", "#6d6a64", "#22282a"], ["#d4dad8", "#99a5a5", "#354246"]][(h(seed + 2) * 3) | 0], hair = warm ? "#2a140a" : ["#11171a", "#2b2621", "#59564f"][(h(seed + 3) * 3) | 0], long = warm || h(seed + 4) < .5;
-    // hair behind, shoulders in a thin white shirt, neck, face
-    p.fillStyle = hair; p.beginPath(); p.ellipse(cx, fy - fr * .12, fr * 1.16, fr * 1.42, 0, 0, 7); p.fill(); if(long){ p.beginPath(); p.moveTo(cx - fr * 1.16, fy); p.quadraticCurveTo(cx - fr * 1.45, fy + fr * 1.9, cx - fr * .8, fy + fr * 2.5); p.lineTo(cx + fr * .8, fy + fr * 2.5); p.quadraticCurveTo(cx + fr * 1.45, fy + fr * 1.9, cx + fr * 1.16, fy); p.fill(); }
-    const sg = p.createLinearGradient(cx - W * .34, 0, cx + W * .36, 0); sg.addColorStop(0, warm ? "#f4dcb8" : "#c6d6d8"); sg.addColorStop(.55, warm ? "#a87a50" : "#6d8288"); sg.addColorStop(1, warm ? "#3a2010" : "#1c292d"); p.fillStyle = sg; p.beginPath(); p.moveTo(cx - fr * .5, fy + fr * 1.65); p.bezierCurveTo(cx - W * .30, fy + fr * 2.0, cx - W * .345, fy + fr * 2.5, cx - W * .345, H * .62); p.lineTo(cx - W * .30, H * 1.05); p.lineTo(cx + W * .30, H * 1.05); p.lineTo(cx + W * .345, H * .62); p.bezierCurveTo(cx + W * .345, fy + fr * 2.5, cx + W * .30, fy + fr * 2.0, cx + fr * .5, fy + fr * 1.65); p.fill();
-    p.strokeStyle = "rgba(0,0,0,.22)"; p.lineWidth = W * .012; for(const d of [-1, 1]){ p.beginPath(); p.moveTo(cx + d * W * .225, H * .47); p.quadraticCurveTo(cx + d * W * .205, H * .7, cx + d * W * .22, H); p.stroke(); }
-    const ng = p.createLinearGradient(cx - fr, 0, cx + fr, 0); ng.addColorStop(0, skin[1]); ng.addColorStop(1, skin[2]); p.fillStyle = ng; p.fillRect(cx - fr * .44, fy + fr * .8, fr * .88, fr * 1.1);
-    const f = p.createRadialGradient(cx - fr * .45, fy - fr * .3, fr * .1, cx, fy, fr * 1.5); f.addColorStop(0, skin[0]); f.addColorStop(.5, skin[1]); f.addColorStop(1, skin[2]); p.fillStyle = f; p.beginPath(); p.moveTo(cx - fr * .92, fy - fr * .45); p.bezierCurveTo(cx - fr * .98, fy + fr * .5, cx - fr * .55, fy + fr * 1.2, cx, fy + fr * 1.28); p.bezierCurveTo(cx + fr * .55, fy + fr * 1.2, cx + fr * .98, fy + fr * .5, cx + fr * .92, fy - fr * .45); p.bezierCurveTo(cx + fr * .8, fy - fr * 1.35, cx - fr * .8, fy - fr * 1.35, cx - fr * .92, fy - fr * .45); p.fill();
-    p.fillStyle = hair; p.beginPath(); p.moveTo(cx - fr * 1.05, fy - fr * .2); p.quadraticCurveTo(cx - fr * .9, fy - fr * 1.6, cx + fr * .1, fy - fr * 1.5); p.quadraticCurveTo(cx + fr * 1.15, fy - fr * 1.4, cx + fr * 1.05, fy - fr * .1); p.quadraticCurveTo(cx + fr * .8, fy - fr * .85, cx + fr * .1, fy - fr * .92); p.quadraticCurveTo(cx - fr * .75, fy - fr * .85, cx - fr * 1.05, fy - fr * .2); p.fill();
-    const dk = (x, y, rx, ry, a) => { const q = p.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(20,8,4,${a})`); q.addColorStop(1, "rgba(20,8,4,0)"); p.save(); p.translate(cx + x * fr, fy + y * fr); p.scale(rx * fr, ry * fr); p.fillStyle = q; p.beginPath(); p.arc(0, 0, 1, 0, 7); p.fill(); p.restore(); };
-    dk(-.38, -.14, .34, .20, .38); dk(.40, -.14, .36, .22, .55); dk(.14, .32, .22, .34, .45); dk(0, .47, .24, .09, .6); dk(0, .92, .34, .12, .4); dk(.62, .45, .45, .8, .5);
-    p.strokeStyle = "rgba(25,10,6,.75)"; p.lineWidth = fr * .055; for(const d of [-1, 1]){ p.beginPath(); p.arc(cx + d * fr * .39, fy - fr * .20, fr * .20, .45, 2.69); p.stroke(); } p.strokeStyle = "rgba(120,50,36,.7)"; p.lineWidth = fr * .085; p.beginPath(); p.moveTo(cx - fr * .25, fy + fr * .74); p.quadraticCurveTo(cx, fy + fr * .79, cx + fr * .25, fy + fr * .74); p.stroke();
-    // the glass: out of focus everywhere, less so where a hand might have wiped it
-    g.filter = `blur(${blur}px)`; g.drawImage(c, 0, 0); g.filter = `blur(${blur * .42}px)`; g.save(); const m = document.createElement("canvas"); m.width = W; m.height = H; const mg = m.getContext("2d"); mg.filter = `blur(${blur * .42}px)`; mg.drawImage(c, 0, 0); mg.filter = "none"; mg.globalCompositeOperation = "destination-in"; const mk = mg.createRadialGradient(cx, fy + fr * .2, fr * .3, cx, fy + fr * .3, fr * 2.3); mk.addColorStop(0, "rgba(0,0,0,.9)"); mk.addColorStop(1, "rgba(0,0,0,0)"); mg.fillStyle = mk; mg.fillRect(0, 0, W, H); g.restore(); g.filter = "none"; g.drawImage(m, 0, 0);
-    // frost creeping from the edges, and beads that have run
-    const d = g.getImageData(0, 0, W, H), q = d.data, tint = warm ? [255, 226, 190] : [205, 228, 236];
-    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const ex = Math.min(x, W - x) / W, ey = Math.min(y, H - y) / H, n = tex.fbmTile(x / W * 9, y / H * 18, 18, 4, 31 + (seed | 0)), fz = Math.max(0, Math.min(1, (.17 - Math.min(ex, ey * 1.5) + (n - .5) * .40) * 4)) * .72 + (n - .4) * .10, i = (y * W + x) * 4; for(let k = 0; k < 3; k++) q[i + k] = q[i + k] * (1 - fz) + tint[k] * (.42 + n * .55) * fz * (warm ? .95 : .8) + (h(i + k) - .5) * 5; }
-    g.putImageData(d, 0, 0);
-    for(let i = 0; i < W * .55; i++){ const x = h(i + seed) * W, y = h(i + seed + 500) * H, r = (.5 + Math.pow(h(i + 900), 6) * 4) * W / 380; g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.arc(x + r * .3, y + r * .4, r, 0, 7); g.fill(); g.fillStyle = warm ? "rgba(255,240,215,.5)" : "rgba(230,245,250,.45)"; g.beginPath(); g.arc(x - r * .25, y - r * .3, r * .45, 0, 7); g.fill(); if(h(i + 77) < .07){ const s = g.createLinearGradient(0, y - H * .16, 0, y); s.addColorStop(0, "rgba(255,255,255,0)"); s.addColorStop(1, "rgba(255,255,255,.13)"); g.fillStyle = s; g.fillRect(x - r * .5, y - H * .16, r, H * .16); } }
-  });
+/* A person behind frosted glass: one of the renders in assets/film. They are loaded as
+   soon as the page opens, so they are there long before the film asks for them. */
+const people = {};
+function sleeper(id){
+  if(people[id]) return people[id];
+  const t = canvasTexture(8, 16, (g, w, hh) => { g.fillStyle = id === "w" ? "#8a5a30" : "#4a6672"; g.fillRect(0, 0, w, hh); });
+  new THREE.ImageLoader().load(`assets/film/sleeper_${id}.jpg`, im => { t.image = im; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; }, undefined, () => {});
+  return people[id] = t;
 }
 
 /* A pressure suit, after the stowed one in the photograph: a hard white torso, a clear dome
@@ -422,7 +405,7 @@ const MAKE = {
     inst(new THREE.BoxGeometry(.22, .10, .03), std(0x0b0d0e, { roughness: .3 }), put(.08, -.02, -.30));
     inst(new THREE.CylinderGeometry(.035, .035, 2.3, 10), pipe, put(.12, 1.05, .69)); inst(new THREE.CylinderGeometry(.022, .022, 2.3, 8), hose, put(.07, 1.05, .74));
     // glass, six different people in it
-    const c = new THREE.Color(), glass = []; for(let k = 0; k < kinds; k++){ const list = [], ids = []; put(.09, 1.05, 0).forEach((p, i) => { if(((h(i + 3) * kinds) | 0) === k){ list.push(p); ids.push(i); } }); if(!list.length) continue; const im = inst(new THREE.PlaneGeometry(.88, 1.92), glow(0xffffff, { map: sleeper(192, 420, false, 11 + k * 17, 9.5) }), list); im.setColorAt(0, c); glass.push([im, ids]); for(let i = 0; i < list.length; i++) im.setColorAt(i, c); }
+    const c = new THREE.Color(), glass = []; for(let k = 0; k < kinds; k++){ const list = [], ids = []; put(.09, 1.05, 0).forEach((p, i) => { if(((h(i + 3) * kinds) | 0) === k){ list.push(p); ids.push(i); } }); if(!list.length) continue; const im = inst(new THREE.PlaneGeometry(.88, 1.92), glow(0xffffff, { map: sleeper(k + 1) }), list); im.setColorAt(0, c); glass.push([im, ids]); for(let i = 0; i < list.length; i++) im.setColorAt(i, c); }
     const status = inst(new THREE.BoxGeometry(.05, .016, .008), glow(0xffffff), put(.06, -.02, -.24)); for(let i = 0; i < N; i++) status.setColorAt(i, c);
     // the deck: gratings with a gutter down the middle, wet with what has dripped
     for(let r = 0; r < rows; r++){ for(const d of [-1, 1]) box(s, deck, 1.5, .06, 1.36, d * .93, -.04, -r * 1.42); if(r % 2 === 0){ box(s, frameM, 4.2, .16, .14, 0, 7.42, -r * 1.42); box(s, frameM, 3.9, .05, .07, 0, .0, -r * 1.42 - .7); } } box(s, std(0x050708, { roughness: .06, metalness: .9 }), .40, .05, rows * 1.42, 0, -.06, -rows * .71);
@@ -447,12 +430,12 @@ const MAKE = {
       const f = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 4, curveSegments: 14 }), frameM); f.position.set(x, 0, -.08); f.castShadow = f.receiveShadow = true; s.add(f); const gasket = f.clone(); gasket.material = hose; gasket.scale.set(.865, .93, .8); gasket.position.z = -.07; s.add(gasket);
       const g = new THREE.Mesh(new THREE.PlaneGeometry(1.54, 3.30), glow(col, { map })); g.position.set(x, 0, -.045); s.add(g);
       for(const y of [-1.2, 0, 1.2]) for(const d of [-1, 1]){ box(s, pipe, .16, .20, .10, x + d * .94, y, .04); cyl(s, pipe, .035, .035, .05, x + d * .94, y, .11, Math.PI / 2, 0, 0, 18); } for(let i = 0; i < 28; i++){ const y = -1.7 + (i % 14) * .262; cyl(s, pipe, .014, .014, .016, x + (i < 14 ? -1 : 1) * .855, y, .068, Math.PI / 2, 0, 0, 6); } return g; };
-    const glass = pane(0, sleeper(512, 1096, true, 5, 17), 0xffffff); const cold = [pane(-2.12, sleeper(256, 548, false, 40, 13), 0x3c4a50), pane(2.12, sleeper(256, 548, false, 73, 13), 0x3c4a50)];
+    const glass = pane(0, sleeper("w"), 0xffffff); const cold = [pane(-2.12, sleeper(2), 0x3c4a50), pane(2.12, sleeper(5), 0x3c4a50)];
     for(let i = 0; i < 7; i++) cable(s, i % 2 ? hose : pipe, [[-1.02 + i * .02, 2.2, -.05], [-1.06 - h(i) * .05, .8, .06 + h(i + 1) * .08], [-1.05 + h(i + 2) * .05, -.6, .05 + h(i + 3) * .06], [-1.03, -2.2, .0]], .014 + h(i + 4) * .016); for(let i = 0; i < 5; i++) cable(s, i % 2 ? hose : pipe, [[1.04, 2.2, -.05], [1.09 + h(i) * .04, .3, .06 + h(i + 1) * .07], [1.05, -2.2, 0]], .013 + h(i + 6) * .015);
     // a plate with no name on it that anyone could read from here
     box(s, std(0xb9b4a4, { roughness: .4, metalness: .8 }), .34, .10, .01, .48, -1.70, .075); box(s, glow(0x4dff86), .05, .012, .006, -.42, -1.70, .078); lamp(s, 0x4dff86, .22, -.42, -1.70, .10, .35);
     const breath = lamp(s, 0xffe9cf, .7, .0, .42, .01, 0), l = shadowed(new THREE.PointLight(lin(0xffb066), 1.6, 7, 2), 0, 512, .05, 8); l.position.set(-.25, .7, 1.1); s.add(l); const back = new THREE.PointLight(lin(0x86b6c6), .5, 6, 2); back.position.set(2.6, 1.8, 1.6); s.add(back); lightFromWithin(s, [0, .5, 2.4]);
-    return { scene: s, update(t, k){ const b = Math.pow(Math.max(0, Math.sin((t + .2) * .9)), 3); breath.material.opacity = b * .30; breath.scale.set(.5 + b * .45, .35 + b * .3, 1); const v = .74 + Math.sin(t * 1.3) * .02; glass.material.color.setRGB(v, v, v); cam.position.set(.62 - k * .42, .55, 3.35 - k * .95); cam.lookAt(.02, .58, 0); drift(t); } };
+    return { scene: s, update(t, k){ const b = Math.pow(Math.max(0, Math.sin((t + .2) * .9)), 3); breath.material.opacity = b * .30; breath.scale.set(.5 + b * .45, .35 + b * .3, 1); const v = .66 + Math.sin(t * 1.3) * .02; glass.material.color.setRGB(v, v, v); cam.position.set(.62 - k * .42, .55, 3.35 - k * .95); cam.lookAt(.02, .58, 0); drift(t); } };
   },
 
   corridor(){ return hall(false); },
