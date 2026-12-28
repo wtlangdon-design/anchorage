@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=20";
-import * as earth from "./floor.js?v=20";
-import { laneAt, meshHeight as footing } from "./floor.js?v=20";
+import * as tex from "./textures.js?v=21";
+import * as earth from "./floor.js?v=21";
+import { laneAt, meshHeight as footing } from "./floor.js?v=21";
 
 // world/jungle.js — what fills the trail.
 //
@@ -126,6 +126,9 @@ function blocked(x, z, p, pad){
   for(const c of CLEAR){ const dx = x - c[0], dz = z - c[1], r = c[2] + pad; if(dx * dx + dz * dz < r * r) return true; }
   const l = laneAt(x, p);
   if(Math.abs(z - l.z) < l.half + pad) return true;
+  // a grave beside the trail can be seen from it
+  for(const k in config.graves){ const g = config.graves[k];
+    if(g && Number.isFinite(g.x) && Math.abs(g.z - l.z) < 12 && x > g.x - 7 - pad && x < g.x + 1.5 + pad && (z - l.z) * (z - g.z) < 0) return true; }
   // the walk out to a finding at the head of a pocket
   for(const k in config.sites){ const s = config.sites[k];
     if(s && Number.isFinite(s.x) && Math.abs(x - s.x) < l.half + pad && (z - l.z) * (z - s.z) < 0) return true; }

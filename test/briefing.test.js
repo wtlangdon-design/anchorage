@@ -100,7 +100,7 @@ console.log("THE LEGACY SHIM (no story.briefing.beats yet)");
      shots.every(s => new RegExp(`\\n  ${s.shot}(\\(|:)`).test(known) && s.seconds > 0), shots.map(s => s.shot).join(","));
   // photosensitivity: never more than two hard cuts inside any one second
   const film = storyData.briefing.beats.find(b => b.kind === "film").shots;
-  ok("flashes are never back to back", film.every((s, i) => s.seconds >= .5 || !film[i + 1] || film[i + 1].seconds >= 1));
+  ok("no shot is a flash: every one holds at least a second", film.every(s => s.seconds >= 1));
   // Deliberately not pinned to the wording — the writer rewrites this prose and the
   // test should care that the Meridian beat is third, not which nouns are in it.
   ok("then the Meridian",

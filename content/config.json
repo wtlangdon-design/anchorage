@@ -451,6 +451,8 @@
       "x": -1258,
       "z": 0
     },
+    "readFacing": 0.5,
+    "_note_readFacing": "How squarely he must face a thing to be offered it: 1 is dead ahead, 0 is anywhere in front, 0.5 is within 60 degrees of straight ahead.",
     "walkSpeed": 4.2,
     "sprintSpeed": 9.0,
     "acceleration": 0.16,
@@ -655,20 +657,21 @@
   },
   "graves": {
     "_note": "Only the deaths from the years they had stopped moving are buried here: raman (24), ruiz (31), vantaa (41). Okonkwo (9) and Demir (17) died while the survey was still travelling and are buried somewhere the player will never go. Their records still exist in story.json — that is where the answer key comes from — but their plates are not in this world, so nothing here states the year they died. g4 MOVED from x=-62 to x=-100 in the earned-manifest pass: at -62 it sat 6 m from the shortest walkable line between spawn and camp five, well inside its own 16 m read radius, so the player read it by walking past rather than by choosing to look. At -100 the walk passes 44 m away — 28 m clear of the radius — while the cairn stays in unobstructed line of sight from 71% of that walk. Seeing a marker and deciding to go to it is the whole point of an unmarked grave; being handed it is not.",
+    "_placeNote": "g3 is the first thing he meets: it stands beside the trail about ten metres ahead of where he lands, facing him. radius is how close he must be to read a marker; he must also be looking at it (player.readFacing), so the prompt never appears for something he cannot see.",
     "g3": {
-      "x": -1266,
-      "z": 6,
-      "radius": 16
+      "x": -1248,
+      "z": 4.3,
+      "radius": 7
     },
     "g4": {
       "x": -850,
       "z": -66,
-      "radius": 16
+      "radius": 9
     },
     "g5": {
       "x": 1030,
       "z": 52,
-      "radius": 18
+      "radius": 9
     }
   },
   "shelter": {
@@ -1227,6 +1230,6 @@
     "burnScatter": 160,
     "burnStep": 10
   },
-  "buildStamp": "BUILD 12-28 #20 · the sleepers",
+  "buildStamp": "BUILD 12-28 #21 · the marker",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }

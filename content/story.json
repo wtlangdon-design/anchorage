@@ -1,7 +1,7 @@
 {
   "_readme": "Every word the game says. Edit anything in here freely — nothing in this file is code. Two rules: keep the double quotes at the start and end of each block of text, and if you need a line break inside a paragraph use <br><br>. Text in <em>...</em> comes out in the warm dawn colour. HTML attributes use single quotes on purpose so you never have to escape anything.",
   "briefing": {
-    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Under half a second is a flash. Any screen can have a \"backdrop\" shot behind it. The naming beat's \"arrival\" plays just before the player can move.",
+    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Any screen can have a \"backdrop\" shot behind it. The naming beat's \"arrival\" plays just before the player can move.",
     "beats": [
       {
         "id": "commission",
@@ -28,24 +28,9 @@
             "caption": "Nine ships. They left before anyone had found them somewhere to go."
           },
           {
-            "shot": "pod",
-            "seconds": 0.22
-          },
-          {
             "shot": "sleepers",
             "seconds": 7.5,
             "caption": "Forty thousand people, asleep."
-          },
-          {
-            "shot": "world",
-            "seconds": 0.3,
-            "at": [
-              -846,
-              -60,
-              2.6,
-              -0.05,
-              0
-            ]
           },
           {
             "shot": "pod",
@@ -57,23 +42,8 @@
             "caption": "You were sent ahead. One ship. One surveyor."
           },
           {
-            "shot": "entry",
-            "seconds": 0.25
-          },
-          {
             "shot": "suit",
             "seconds": 5.5
-          },
-          {
-            "shot": "world",
-            "seconds": 0.35,
-            "at": [
-              -1200,
-              0,
-              0,
-              0.05,
-              0
-            ]
           },
           {
             "shot": "cockpit",

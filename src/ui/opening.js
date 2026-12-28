@@ -3,8 +3,8 @@
 //
 // WHAT PLAYS IS CONTENT. A film is a list of shots in story.json, each
 //   { "shot": "sleepers", "seconds": 8, "caption": "..." }
-// and this module knows how to draw each named shot and nothing about the order. A shot
-// under half a second is a FLASH: it cuts in hard, with no caption. Reorder, cut and
+// and this module knows how to draw each named shot and nothing about the order. Every shot
+// comes up out of black and goes back to it; nothing cuts in hard. Reorder, cut and
 // recaption freely; an unknown shot name is skipped.
 //
 //   fleet      nine ships, running dark
@@ -68,11 +68,10 @@ export function dispose(){
 function next(){
   film.i++; film.t = 0;
   if(film.i >= film.shots.length){ finish(); return; }
-  const s = film.shots[film.i], flash = s.seconds < .5;
-  if(flash && calm){ next(); return; }          // no flashes for anyone who has asked for less motion
+  const s = film.shots[film.i];
   el.cap.classList.remove("on");
   if(s.caption) setTimeout(() => { if(film && film.shots[film.i] === s){ el.cap.innerHTML = s.caption; el.cap.classList.add("on"); } }, O.captionDelayMs);
-  hit(flash ? "flash" : s.shot);
+  hit(s.shot);
 }
 function finish(){
   if(!film) return;
@@ -91,11 +90,9 @@ export function frame(dt, world){
     film.t += dt; s = film.shots[film.i];
     if(film.t >= s.seconds){ next(); if(!film) return frame(0, world); s = film.shots[film.i]; }
     k = Math.min(1, film.t / s.seconds);
-    if(s.seconds >= .5){
-      const left = s.seconds - film.t, f = O.fadeSeconds, after = film.shots[film.i + 1];
-      // out of black, and back to it, except into a flash: a flash interrupts
-      dim = Math.max(1 - film.t / f, after && after.seconds < .5 ? 0 : 1 - left / f, 0);
-      if(s.open) dim = Math.max(1 - film.t / f, 0);
+    {
+      const left = s.seconds - film.t, f = O.fadeSeconds;
+      dim = s.open ? Math.max(1 - film.t / f, 0) : Math.max(1 - film.t / f, 1 - left / f, 0);
     }
   } else {
     // while the player is reading or typing, build the sets the film is about to need, one
@@ -144,10 +141,6 @@ function hit(kind){
   if(!ac || !bus) return;
   try {
     const t = ac.currentTime, g = ac.createGain(); g.connect(bus);
-    if(kind === "flash"){
-      const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = noise(.4); f.type = "highpass"; f.frequency.value = 1400;
-      n.connect(f); f.connect(g); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .32); n.start(); return;
-    }
     const o = ac.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(kind === "entry" ? 70 : 96, t); o.frequency.exponentialRampToValueAtTime(34, t + 1.6);
     o.connect(g); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1.1, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + 2.4);
     o.start(); o.stop(t + 2.5);

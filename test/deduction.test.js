@@ -155,9 +155,14 @@ console.log("\nTHE SHELTER STILL READS AS WRITTEN");
   const OPENING = config.deduction.openingGrave;
   const og = story.GRAVES.find(g => g.id === OPENING);
   const spawn = config.player.spawn;
-  ok("the player lands inside its read radius",
-     Math.hypot(og.x - spawn.x, og.z - spawn.z) <= og.r,
-     `${Math.hypot(og.x - spawn.x, og.z - spawn.z).toFixed(1)} m vs radius ${og.r}`);
+  const off = Math.hypot(og.x - spawn.x, og.z - spawn.z);
+  ok("it is ahead of the player and in plain sight on landing", og.x > spawn.x && off < 14, `${off.toFixed(1)} m`);
+  { const at = { x: S2.px, z: S2.pz, y: S2.camYaw };
+    S2.px = og.x - 4; S2.pz = og.z; S2.camYaw = 0;
+    ok("facing it, close, he is offered it", (story.targetReadable() || {}).k === "grave");
+    S2.camYaw = Math.PI;
+    ok("with his back to it he is not", !story.targetReadable());
+    S2.px = at.x; S2.pz = at.z; S2.camYaw = at.y; }
   ok("nothing is filled in before it is read", story.lockedCount() === 0);
   story.readGrave(og);
   ok("reading it fills exactly one row", story.lockedCount() === 1);

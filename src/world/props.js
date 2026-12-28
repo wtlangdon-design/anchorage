@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=20";
+import * as tex from "./textures.js?v=21";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=20";
+import * as terrainPath from "./terrain.js?v=21";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -137,8 +137,8 @@ const TUNING = {
     crossChance: 0.42, crossLeft: 0.30, crossRight: 0.28,
     edgeFloor: 0.45,        // how far the chamfer drops the height at the very edge
     aoIntensity: 0.9,
-    roughness: 1.0, metalness: 0.86,
-    clean: 0xa9afb5, oxide: 0x7d7468,      // clean was inline 0xa4aab0
+    roughness: 1.0, metalness: 0.45,
+    clean: 0xc4c8c9, oxide: 0xa89c88,      // clean was inline 0xa4aab0
     warpMax: 0.018,        // metres of bend across the plate, scaled by (1 - steady)
     tiltMax: 0.075,        // radians off level, scaled by (1 - steady)
     segments: [2, 3]       // so the plate can bend instead of being a perfect sheet
@@ -487,9 +487,16 @@ export function buildPlaces(){
         px[i+2]=clamp01((1-PL.metalLoss*cor)*(1-gr*PL.grooveMetal))*255;
         px[i+3]=255;
       }),{});
+    // the cuts have two hundred years of dirt in them, and the sheet has stained
+    const stain=tex.texture("plateStain"+gi,tex.sizeFor("plateNormal",256),size=>
+      tex.fillPixels(size,(x,y,px,i)=>{
+        const u=x/size,v=y/size,cor=plateCorrosion(u,v,gi),gr=clamp01(engraving(u,v,gi)*1.6)*(.45+.4*G.cut);
+        const run=tex.fbmTile(u,v*.12,9,3,TUNING.seed+gi*31),d=(1-gr*.85)*(1-cor*.42)*(.72+.42*run);
+        px[i]=clamp01(d)*255;px[i+1]=clamp01(d*(1-cor*.16))*255;px[i+2]=clamp01(d*(1-cor*.34))*255;px[i+3]=255;
+      }),{});
     plateMix.copy(plateClean).lerp(plateOxide,G.age);
     const m=new THREE.MeshStandardMaterial({color:plateMix.getHex(),roughness:PL.roughness,
-      metalness:PL.metalness,normalMap:nrm,aoMap:wear,roughnessMap:wear,metalnessMap:wear,
+      metalness:PL.metalness,map:stain,normalMap:nrm,aoMap:wear,roughnessMap:wear,metalnessMap:wear,
       aoMapIntensity:PL.aoIntensity,dithering:true});
     m.normalScale.set(PL.normalScale,PL.normalScale);
     return m;
@@ -553,11 +560,23 @@ export function buildPlaces(){
     const dish=new THREE.Mesh(new THREE.SphereGeometry(1.9,M.dishSegments[0],M.dishSegments[1],0,6.28,0,1.1),dishM);
     dish.position.set(cp.x+5,y+20+i*2.5,cp.z-7);dish.rotation.x=-.85;put(dish)});
   GRAVES.forEach(g=>{const gi=g.i,y=heightAt(g.x,g.z);
+    // It faces whoever is walking west along the trail toward it. No rand() here: the
+    // draws below feed everything placed after them.
+    const lane=terrainPath&&terrainPath.pathPlan?terrainPath.pathPlan(g.x).centre:0;
+    const turn=Math.atan2(-1,Math.max(-1,Math.min(1,(lane-g.z)*.2))*.75), stones=[];
+    const h1=n=>{const v=Math.sin((g.i+1)*91.7+n*12.9898)*43758.5453;return v-Math.floor(v)};
     const lean=(1-PL.grave[gi].steady);
     for(let i=0;i<5;i++){const s=.9-i*.13;   // TODO(lead): 5 cairn rocks per grave and .9-i*.13 not in config
       const b=new THREE.Mesh(roughRock(s*.4),rockM);
-      b.position.set(g.x+(rand()-.5)*.5,y+.2+i*.3,g.z+(rand()-.5)*.5);
-      b.rotation.set(rand()*3,rand()*3,rand()*3);put(b)}
+      const jx=(rand()-.5)*.5,jz=(rand()-.5)*.5,off=(i%2?-1:1)*(.34+.17*i);
+      b.position.set(g.x-Math.cos(turn)*off+jx*.4,y+.10+(i>2?.12:0),g.z+Math.sin(turn)*off+jz*.4);
+      b.rotation.set(rand()*3,rand()*3,rand()*3);b.scale.setScalar(1.3);stones.push(b.geometry);put(b)}
+    // a long low mound, the length of a person, running back from the marker
+    const ux=-Math.sin(turn),uz=-Math.cos(turn);
+    for(let i=0;i<54;i++){const t=h1(i)*2.1+.1,w=(h1(i+60)-.5)*(1.15-.25*t),up=Math.max(0,.30-Math.abs(w)*.42);
+      const b=new THREE.Mesh(stones[i%stones.length],rockM),x=g.x+ux*t+uz*w,z=g.z+uz*t-ux*w;
+      b.scale.setScalar(.42+h1(i+120)*.5);b.position.set(x,heightAt(x,z)+up*h1(i+180)+.05,z);
+      b.rotation.set(h1(i+240)*6,h1(i+300)*6,h1(i+360)*6);put(b)}
     // The plate is bent and set off level by the same amount the lettering is
     // unsteady, so the fifth marker is the flattest and the only level one.
     const pg=new THREE.BoxGeometry(.62,.78,.05,PL.segments[0],PL.segments[1],1);
@@ -569,7 +588,7 @@ export function buildPlaces(){
     pg.computeVertexNormals();
     pg.setAttribute("uv2",pg.attributes.uv);   // aoMap reads uv2 and nothing else here has one
     const p=new THREE.Mesh(pg,plateMats[gi]);
-    p.position.set(g.x,y+1.75,g.z);p.rotation.y=.3;p.rotation.z=PL.tiltMax*lean;put(p);
+    p.scale.setScalar(1.25);p.position.set(g.x+Math.sin(turn)*.07,y+1.55,g.z+Math.cos(turn)*.07);p.rotation.y=turn;p.rotation.z=PL.tiltMax*lean;put(p);
     const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.1,6),metal);
     post.position.set(g.x,y+1.05,g.z);post.rotation.z=PL.tiltMax*lean*.6;put(post)});
   {const y=heightAt(LAST.x,LAST.z);

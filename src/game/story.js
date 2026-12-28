@@ -51,6 +51,7 @@ export function initStory(config, story, deps){
     };
   });
 
+  if(config.player && Number.isFinite(config.player.readFacing)) READ_FACING = config.player.readFacing;
   GRAVES = placed(config.graves).map(id => {
     const cg = config.graves[id], sg = story.graves[id];
     return {
@@ -184,11 +185,19 @@ function file(name, kind, body, x, z){
 }
 
 // ref 774-778: unread grave, then unread camp, then the unlogged shelter.
+// A thing is only offered to someone who is close to it AND looking at it, or standing
+// right on top of it. Otherwise the prompt names something that is behind him.
+let READ_FACING = 0.5;
+function facing(o, touching){
+  const dx = o.x - S.px, dz = o.z - S.pz, d = Math.hypot(dx, dz);
+  if(d <= touching || !Number.isFinite(S.camYaw)) return true;
+  return (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d >= READ_FACING;
+}
 export function targetReadable(){
   for(const g of GRAVES){ if(g.read) continue;
-    if(Math.hypot(g.x - S.px, g.z - S.pz) <= g.r) return { k: "grave", o: g, label: ui.promptReadMarker }; }
+    if(Math.hypot(g.x - S.px, g.z - S.pz) <= g.r && facing(g, 1.6)) return { k: "grave", o: g, label: ui.promptReadMarker }; }
   for(const cp of CAMPS){ if(cp.read) continue;
-    if(Math.hypot(cp.x - S.px, cp.z - S.pz) <= cp.r) return { k: "camp", o: cp, label: ui.promptReadRecord }; }
+    if(Math.hypot(cp.x - S.px, cp.z - S.pz) <= cp.r && facing(cp, 12)) return { k: "camp", o: cp, label: ui.promptReadRecord }; }
   if(!LAST.read && Math.hypot(LAST.x - S.px, LAST.z - S.pz) <= LAST.r)
     return { k: "last", o: LAST, label: ui.promptEnterShelter };
   return null;
