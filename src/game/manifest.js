@@ -8,10 +8,10 @@
 // The reference read a global S.t inside dawnX()/tempAt(); climate.js now takes
 // an explicit t, so callers here pass S.t.
 
-import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=26";
+import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=27";
 // A band objective's deadline is "when the herd walks out of the walkable world",
 // which only terrain.js can answer — it owns the path's extent. Read-only.
-import * as terrainPath from "../world/terrain.js?v=26";
+import * as terrainPath from "../world/terrain.js?v=27";
 
 let S, dawnX, tempAt, lostAtT, shadeAt, config;
 let CRIT = [];
@@ -89,7 +89,8 @@ export function onGrant(cb){ grantCb = cb; }
 // of the path, and it is what bandDeadline() returns. The manifest shows a
 // countdown to it like everything else, because it is a countdown like everything
 // else.
-export function bandTargetX(t){ return dawnX(t) + config.striders.bandOffset; }
+// They used to walk with the dawn. They have stopped, and nothing on this planet stops.
+export function bandTargetX(t){ return Number.isFinite(config.striders.restX) ? config.striders.restX : dawnX(t) + config.striders.bandOffset; }
 // and where the corridor is when the herd is there, so the bearing points at the
 // animals and not at a fixed z from a world that was square
 export function bandTargetZ(t){
@@ -132,7 +133,7 @@ export function targetCrit(){
 // LETHAL is lost forever. Fires the registered onLost callback; rendering/toast
 // is the callback's job.
 export function updateLost(){
-  if(!granted) return;              // nothing is expiring before the manifest exists
+  if(!granted || !config.climate.takesPlaces) return;   // the clock is gone: what closes a place now is choosing another
   CRIT.forEach(c => {
     if(c.done || c.lost) return;
     // The band objective is not lost to heat — the herd stays in the survivable

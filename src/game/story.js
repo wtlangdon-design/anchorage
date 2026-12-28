@@ -7,6 +7,7 @@
 // change: the reference's DOM writes (panel(), renderManifest()) become calls to
 // the ui functions handed in via deps.
 
+let playDisc = null;
 let S, manifest, showPanel, renderManifest, esc, toast, ui, shadeAt, openWorksheet, grantSurvey;
 let giftTemplate = "", giftAlreadyTemplate = "";
 
@@ -20,7 +21,7 @@ const placed = o => Object.keys(o || {}).filter(k => !k.startsWith("_")).sort();
 
 export function initStory(config, story, deps){
   S = deps.S; manifest = deps.manifest;
-  showPanel = deps.showPanel; renderManifest = deps.renderManifest; esc = deps.esc;
+  showPanel = deps.showPanel; playDisc = deps.playDisc; renderManifest = deps.renderManifest; esc = deps.esc;
   // readLast schedules a toast; the reference used the global toast().
   toast = deps.toast;
   shadeAt = deps.shadeAt || (() => 0);
@@ -244,7 +245,9 @@ export function readCamp(cp){
     // story.toasts.giftAlreadyHaveTemplate = "Their {name} file is here too. You already have your own."
     else gift = `<div class="rule"></div><p class="body" style="opacity:.6;font-size:14px">${giftAlreadyTemplate.replace("{name}", esc(c.n.toLowerCase()))}</p>`;
   }
-  showPanel(ui.kickerRecoveredRecord, cp.t, ui.subtitleNotYourSurvey, cp.b, gift);
+  // it is read to him, in her voice, if there is a voice
+  if(!playDisc || !playDisc({ voice: cp.id, kicker: ui.kickerRecoveredRecord, title: cp.t, sub: ui.subtitleNotYourSurvey, paragraphs: cp.b.split("<br><br>"), hue: "150,205,220" }))
+    showPanel(ui.kickerRecoveredRecord, cp.t, ui.subtitleNotYourSurvey, cp.b, gift);
   file(cp.t, ui.logKindRecord, cp.b, cp.x, cp.z);
   renderManifest();
 }
@@ -271,6 +274,7 @@ export function readLast(){
   showPanel(ui.kickerShelter, LAST.t, ui.subtitleNotOnManifest, LAST.b,
     `${gifts}<div class="rule"></div><h1 style="font-size:19px">${CONFESSION.t}</h1>
      <p class="body">${CONFESSION.b}</p>`);
+  if(playDisc) playDisc({ voice: "last", kicker: ui.kickerShelter, title: CONFESSION.t, sub: "", paragraphs: CONFESSION.b.split("<br><br>"), hue: "150,205,220" });
   file(CONFESSION.t, ui.logKindConfession, CONFESSION.b, LAST.x, LAST.z);
   renderManifest();
   setTimeout(() => toast(afterReadToast, 13000), 900);

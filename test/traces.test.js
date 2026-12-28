@@ -10,8 +10,14 @@ ok("every place has words and every set of words has a place", words.every(k => 
 ok("the first prints are within reach of where he lands, and ahead of him", C.places.prints.x > spawn.x && C.places.prints.x - spawn.x < 5);
 ok("the prints start there and lead on for at least a hundred metres", C.walkers[0].x0 - spawn.x < 5 && C.walkers[0].x1 - C.walkers[0].x0 > 100);
 ok("there is something to find at least every sixty metres of the first stretch", (() => { const x = Object.values(C.places).map(p => p.x).filter(x => x < -1000).sort((a, b) => a - b); return x.every((v, i) => !i || v - x[i - 1] <= 60); })());
-ok("the prints stop where the figure stood", Math.abs(C.figure.x - C.walkers[0].end.x) < 3);
+ok("the prints stop where the figure stood", Math.abs(C.figures[0].x - C.walkers[0].end.x) < 3);
 ok("his own ship is on the third heel", T.third.lines.join(" ").includes("{ship}"));
 ok("no line outstays a breath", words.every(k => T[k].lines.every(l => l.length < 130)));
 ok("nothing on the map, the chart or the compass knows about any of it", ["src/ui/minimap.js", "src/ui/chart.js", "src/ui/compass.js", "src/ui/hud.js"].every(f => !/traces/i.test(read(f))));
+ok("whichever way he goes, somebody went the other", ["left", "right"].every(p => T.entry.entry[p].length > 80 && C.walkers.some(w => w.path === p)));
+const G = config.gates.tune; ok("the tune can be sung on the five notes there are", G.phrase.length === 4 && G.phrase.every(i => i >= 0 && i < G.scale.length));
+const { existsSync } = await import("fs"), index = JSON.parse(read("assets/voice/index.json"));
+for(const [id, d] of Object.entries(config.discs)) if(d.camp) ok(`disc ${id} has a voice, and a time for every paragraph`, existsSync(join(here, `../assets/voice/${d.camp}.mp3`)) && index[d.camp].at.length === story.camps[d.camp].body.split("<br><br>").length);
+for(const k of ["c5", "last"]) ok(`${k} is read aloud too`, index[k].at.length === (k === "last" ? story.shelter.confession.body : story.camps[k].body).split("<br><br>").length);
+ok("the fleet's disc has a recording if it says it has", !config.discs.fleet.recorded || existsSync(join(here, "../assets/voice/fleet.mp3")));
 process.exit(bad ? 1 : 0);

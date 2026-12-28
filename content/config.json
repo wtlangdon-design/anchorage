@@ -147,6 +147,13 @@
           "dropRun": 0,
           "dropTail": 0,
           "floorRelief": 0.6,
+          "fork": {
+            "at": 0.452,
+            "length": 150,
+            "run": 26,
+            "offset": 8,
+            "laneHalfWidth": 3.4
+          },
           "canopy": 0.86
         },
         {
@@ -431,9 +438,12 @@
     "_note": "The whole clock. dawn0 is where the dawn line starts in metres; dawnVelocity is metres per second. lethal is the temperature that kills a site. THE BAND. The survivable window is bounded on BOTH sides and both bounds are set here: ground more than (lethal+lethalMargin)/k metres behind the dawn line is lost, and ground more than (coldDamageThreshold-baseTemp)/nightSlope metres ahead of it starts costing suit integrity. With k=0.116 and nightSlope=0.051 that is about 550 m each way — a 1100 m window sweeping a 2510 m corridor at dawnVelocity, so the player is genuinely pinned inside a moving band rather than free to run to the far end and wait. The prologue is walked with the clock frozen, so dawn0 must place that window over the whole stretch from spawn to the handover camp.",
     "_graceNote": "THE GRACE PERIOD. Mission time (S.t) does not advance until the clock starts, and until it does the dawn line does not move, no ground heats and nothing can be lost — every function in climate.js is a pure function of t and is simply handed a t that is not going anywhere. The world is not frozen, only the clock: grass, wind, gait, dust and the soundfield all ride S.animT, which runs from the first frame. backstopSeconds is the safety net for a player who never trips the story trigger; set it to 0 to remove the net entirely, in which case the clock only ever starts from the story. See src/game/clock.js.",
     "grace": {
-      "backstopSeconds": 1200
+      "backstopSeconds": 0
     },
     "dawn0": -880,
+    "dawnLead": 290,
+    "_note_dawnLead": "THERE IS NO CLOCK. The dawn line stays this many metres ahead of the furthest he has walked, so the burn follows him at his own pace: it is about 260 m behind him, always.",
+    "takesPlaces": false,
     "dawnVelocity": 3.4,
     "lethal": 52,
     "k": 0.116,
@@ -528,6 +538,7 @@
     "bodyTurnRate": 9
   },
   "suit": {
+    "mendRate": 6,
     "waterDrainBase": 0.04,
     "waterDrainPerDegreeAbove": 0.011,
     "waterDrainThreshold": 28,
@@ -578,6 +589,8 @@
     "_note": "The herd walks the CORRIDOR. bandOffset is how far ahead of (positive) or behind (negative) the dawn line the middle of the herd stays — they follow the grass, which is at grass.bandOffset, so keep the two near each other. spreadX is how far the herd strings out along the journey; lateralFraction is how much of the corridor's half-width they use across it, so they fit a 28 m pass and a 80 m chamber without any per-place tuning. THEY ARE GOING THE SAME WAY YOU ARE, for the same reason. That is the whole point: the biosphere is surveyed by catching up to them, not by crossing them. audibleRange and closeRange feed the soundfield strip, which is how you know whether they are ahead or behind you in a corridor where you cannot see past the next pass.",
     "count": 90,
     "bandOffset": 200,
+    "restX": 742,
+    "_note_restX": "Where the herd is standing. They used to walk with the dawn; without a clock they have stopped. Remove this and they follow the dawn line again.",
     "spreadX": 260,
     "bobRate": 0.85,
     "bobAmplitude": 0.42,
@@ -600,7 +613,7 @@
     },
     "activeAboveTemp": 34,
     "damageRadius": 9,
-    "damageRate": 13,
+    "damageRate": 0,
     "damageMessageCooldownMs": 4000,
     "soundNullRadius": 75,
     "soundNullThreshold": 0.35
@@ -611,38 +624,38 @@
       "x": -140,
       "z": -24,
       "radius": 26,
-      "duration": 96
+      "duration": 12
     },
     "water": {
       "x": 50,
       "z": 104,
       "radius": 24,
-      "duration": 84
+      "duration": 12
     },
     "rad": {
       "x": 235,
       "z": 108,
       "radius": 48,
-      "duration": 92
+      "duration": 12
     },
     "bio": {
       "x": 742,
       "z": -4,
       "radius": 130,
-      "duration": 88,
+      "duration": 12,
       "followsBand": true
     },
     "site": {
       "x": 618,
       "z": -112,
       "radius": 70,
-      "duration": 104
+      "duration": 12
     },
     "season": {
       "x": 858,
       "z": 108,
       "radius": 30,
-      "duration": 80
+      "duration": 12
     },
     "_durationNote": "duration is how long a survey takes, in seconds, and it is the ONE cost the player cannot buy their way out of by sprinting. The arithmetic, because it is not obvious: a detour's walking cost scales with 1/speed, so sprint (9 m/s) pays 2.14x less for it than walk (4.2 m/s) — which means no amount of geometry can stop a sprinter taking every finding. Survey time is speed-neutral, so it is the only lever that makes the choice a choice. For a sprinter to be unable to take all six while a walker can still take two or three, duration has to exceed roughly (run - mainLine/sprint - allDetours/sprint) / 4. These were 3 seconds, which was a placeholder; run npm run balance after changing them and read the 'how many of the six' line rather than guessing.",
     "_bioNote": "bio is the biosphere and it is the one finding that MOVES: it is surveyed by catching up to the herd, whose x is pinned to the dawn line by striders.bandOffset. followsBand still means 'this objective is wherever the herd is', but it no longer means 'never lost'. The herd walks forward at the same speed as the dawn and eventually walks out past the far end of the path, and that is a real deadline the manifest counts down to — see manifest.bandDeadline(). striders.reachAtEnd is how close to the head of the path a survey can still be taken from."
@@ -775,6 +788,7 @@
         "delay": 2.2
       },
       "prints": {
+        "after": "arrive",
         "x": -1254.6,
         "off": 0.1,
         "r": 3.4
@@ -815,13 +829,43 @@
         "x": -500,
         "z": 18,
         "r": 20
+      },
+      "mouth": {
+        "x": -934,
+        "off": 0,
+        "r": 5.5
+      },
+      "count": {
+        "x": -872,
+        "off": -8,
+        "x0": -868,
+        "path": "left"
+      },
+      "drawings": {
+        "x": -839,
+        "off": 6.6,
+        "r": 4.2,
+        "path": "right"
+      },
+      "rejoin": {
+        "x": -776,
+        "off": 0.4,
+        "r": 5
+      },
+      "entry": {
+        "x": -764,
+        "off": 0,
+        "x0": -762
       }
     },
     "cues": {
       "_note": "Which piece of music, if any, finding each thing starts. The names are in assets/audio.",
       "prints": "find",
       "third": "unease",
-      "halt": "find"
+      "halt": "find",
+      "mouth": "find",
+      "rejoin": "unease",
+      "drawings": "find"
     },
     "walkers": [
       {
@@ -871,17 +915,112 @@
           "off": 0.95,
           "face": 3.08
         }
+      },
+      {
+        "x0": -938,
+        "x1": -908,
+        "off": 0,
+        "way": [
+          [
+            -938,
+            -0.7
+          ],
+          [
+            -918,
+            -7.6
+          ],
+          [
+            -900,
+            -8
+          ]
+        ],
+        "stride": 0.76,
+        "size": 1.04
+      },
+      {
+        "x0": -938,
+        "x1": -908,
+        "off": 0,
+        "way": [
+          [
+            -938,
+            0.7
+          ],
+          [
+            -918,
+            7.6
+          ],
+          [
+            -900,
+            8
+          ]
+        ],
+        "stride": 0.76,
+        "size": 1.04
+      },
+      {
+        "path": "left",
+        "x0": -812,
+        "x1": -751.5,
+        "off": 0,
+        "way": [
+          [
+            -812,
+            8
+          ],
+          [
+            -802,
+            7.7
+          ],
+          [
+            -780,
+            0.6
+          ],
+          [
+            -750,
+            0.5
+          ]
+        ],
+        "end": {
+          "x": -750,
+          "off": 0.5,
+          "face": 3.14159
+        },
+        "stride": 0.76,
+        "size": 1.04
+      },
+      {
+        "path": "right",
+        "x0": -812,
+        "x1": -751.5,
+        "off": 0,
+        "way": [
+          [
+            -812,
+            -8
+          ],
+          [
+            -802,
+            -7.7
+          ],
+          [
+            -780,
+            -0.6
+          ],
+          [
+            -750,
+            -0.5
+          ]
+        ],
+        "end": {
+          "x": -750,
+          "off": -0.5,
+          "face": 3.14159
+        },
+        "stride": 0.76,
+        "size": 1.04
       }
     ],
-    "figure": {
-      "x": -1094,
-      "off": 0.0,
-      "turn": -1.5708,
-      "range": 60,
-      "clear": 34,
-      "reach": 15,
-      "minSeconds": 0.7
-    },
     "notes": {
       "x": -1160,
       "off": -13,
@@ -891,11 +1030,129 @@
       "gain": 0.85
     },
     "echo": {
-      "x0": -1060,
+      "x0": -745,
       "x1": -560,
       "afterWalking": 3,
       "steps": 3,
       "gain": 0.34
+    },
+    "figures": [
+      {
+        "x": -1094,
+        "off": 0.0,
+        "turn": -1.5708,
+        "range": 60,
+        "clear": 34,
+        "reach": 15,
+        "minSeconds": 0.7
+      },
+      {
+        "x": -748,
+        "off": 0.2,
+        "turn": 1.5708,
+        "needsPath": true,
+        "range": 60,
+        "clear": 31,
+        "reach": 13,
+        "minSeconds": 0.7
+      }
+    ],
+    "drawings": {
+      "_note": "Raman's drawings, on stakes down the right-hand path. off is from the middle of the island.",
+      "count": 11,
+      "x": -893,
+      "every": 5.4,
+      "off": 5.5,
+      "turn": -0.95
+    },
+    "counting": {
+      "_note": "One a second, from under Ruiz's grave.",
+      "path": "left",
+      "x": -850,
+      "off": -7,
+      "range": 34,
+      "gain": 0.8
+    }
+  },
+  "gates": {
+    "_note": "Where the growth decides whether he may pass. tune is the wall he has to sing to: phrase is which of the five notes, counting from the lowest as 0, in order. fork is where the trail divides (its shape is in terrain.path, segment slot): whichever way he goes, the other grows shut at mouth and exit.",
+    "strands": 52,
+    "height": 4.4,
+    "stand": 4.4,
+    "openSeconds": 4.5,
+    "closeSeconds": 3,
+    "tune": {
+      "x": -1000,
+      "before": 2.6,
+      "half": 3.6,
+      "spacing": 1.25,
+      "range": 9.5,
+      "hear": 34,
+      "scale": [
+        "A3",
+        "C4",
+        "D4",
+        "E4",
+        "F4"
+      ],
+      "phrase": [
+        2,
+        4,
+        3,
+        0
+      ],
+      "noteSeconds": 0.62,
+      "restSeconds": 3.4,
+      "patience": 6,
+      "hintAfter": 3,
+      "theirGain": 0.55,
+      "hisGain": 0.6
+    },
+    "fork": {
+      "mouth": -911,
+      "exit": -804,
+      "chosenAt": -896,
+      "offset": 8,
+      "half": 3.6
+    }
+  },
+  "discs": {
+    "_note": "Voices cut into metal, lying beside the trail. camp says whose log it is (story.json camps, assets/voice). fleet is the message from the one he loves: WHEN HER RECORDING ARRIVES, save it as assets/voice/fleet.mp3 and set recorded to true. None of these is on any map.",
+    "c1": {
+      "camp": "c1",
+      "x": -1226,
+      "off": -2.3,
+      "r": 3.6,
+      "turn": 0.3
+    },
+    "fleet": {
+      "kind": "capsule",
+      "x": -966,
+      "off": 2.2,
+      "r": 4.2,
+      "turn": 0.4,
+      "recorded": false
+    },
+    "c2": {
+      "camp": "c2",
+      "x": -728,
+      "off": 2.2,
+      "r": 3.6,
+      "turn": -0.3
+    },
+    "c3": {
+      "camp": "c3",
+      "x": -640,
+      "off": -2.3,
+      "r": 3.6,
+      "turn": 0.2
+    },
+    "c4": {
+      "camp": "c4",
+      "x": -566,
+      "off": 2.3,
+      "r": 3.6,
+      "turn": -0.2
     }
   },
   "deduction": {
@@ -1035,8 +1292,15 @@
       "skipFade": 1.6,
       "stings": [
         "find",
-        "figure"
+        "figure",
+        "open"
       ]
+    },
+    "voice": {
+      "_note": "Recorded voices, on the discs. hush is how much of the music is left while somebody is speaking.",
+      "gain": 1.05,
+      "hush": 0.25,
+      "fade": 1.2
     },
     "null": {
       "_note": "The ashwaiter silence. At full null everything is multiplied by zero — actual silence, not a quiet mix. 'curve' above 1 makes the drop bite earlier as you approach the den.",
@@ -1044,8 +1308,6 @@
     }
   },
   "timing": {
-    "_note": "fleetTransmissionDelayMs is measured from the moment the briefing's naming beat closes and the player steps outside — WALL clock, not mission time, so it fires whether or not the survey has been handed over yet. At 120000 (two minutes) it lands at about the point a player who walked straight to camp five is reading Vantaa's last entry, which may or may not be where it belongs. It is a placeholder block (story.fleetTransmission) and this is the one number that decides when it arrives.",
-    "fleetTransmissionDelayMs": 120000,
     "manifestRefreshInterval": 0.4,
     "toastDefaultMs": 4600
   },
@@ -1397,6 +1659,6 @@
     "burnScatter": 160,
     "burnStep": 10
   },
-  "buildStamp": "BUILD 12-28 #26 · sound",
+  "buildStamp": "BUILD 12-28 #27 · voices",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }

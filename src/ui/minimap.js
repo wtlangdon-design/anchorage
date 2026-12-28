@@ -27,7 +27,9 @@ export function drawMinimap(dt){
   // the open floor of the trail
   cx.beginPath(); for(let i = 0; i <= n; i++){ const x = x0 + i * st, p = to(x, plan(x).edgePlus); i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }
   for(let i = n; i >= 0; i--){ const x = x0 + i * st, p = to(x, plan(x).edgeMinus); cx.lineTo(p[0], p[1]); } cx.closePath(); cx.fillStyle = "rgba(96,120,72,.42)"; cx.fill(); cx.strokeStyle = "rgba(160,190,130,.45)"; cx.lineWidth = 1; cx.stroke();
-  cx.lineJoin = "round"; line(x => lane(x)); cx.strokeStyle = "rgba(196,170,124,.55)"; cx.lineWidth = Math.max(2, 3 * k); cx.stroke();
+  // an island, where the trail divides
+  { const a = [], b = []; for(let i = 0; i <= n; i++){ const x = x0 + i * st, p = plan(x), w = p.fork - p.halfWidth; if(w > 0){ a.push(to(x, p.centre + w)); b.unshift(to(x, p.centre - w)); } } if(a.length > 1){ cx.beginPath(); a.concat(b).forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.fillStyle = "rgba(9,20,14,.95)"; cx.fill(); } }
+  cx.lineJoin = "round"; for(const s of [-1, 1]) line(x => lane(x) + s * plan(x).fork), cx.strokeStyle = "rgba(196,170,124,.35)", cx.lineWidth = Math.max(2, 3 * k), cx.stroke(); line(x => lane(x) - plan(x).fork); cx.strokeStyle = "rgba(196,170,124,.55)"; cx.lineWidth = Math.max(2, 3 * k); cx.stroke();
   cx.fillStyle = "rgba(120,190,205,.8)"; for(const p of puddles()){ if(Math.abs(p.x - S.px) > reach) continue; const q = to(p.x, p.z); cx.beginPath(); cx.arc(q[0], q[1], Math.max(1.2, p.r * k), 0, 7); cx.fill(); }
   // where you have been
   if(trail.length > 1){ cx.beginPath(); trail.forEach((t, i) => { const q = to(t[0], t[1]); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); }); cx.strokeStyle = "rgba(255,233,192,.75)"; cx.lineWidth = 1.2; cx.setLineDash([2, 3]); cx.stroke(); cx.setLineDash([]); }

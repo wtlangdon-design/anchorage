@@ -37,17 +37,17 @@ function fresh(granted = true) {
   return S;
 }
 
-// 1. A site cannot be surveyed after it is lost.
+// 1. There is no clock: a place waits for him.
 {
   const S = fresh();
   const soil = config.sites.soil;
   S.px = soil.x; S.pz = soil.z;               // stand exactly on it
   S.t = 0;
   ok("site is targetable before it is lost", manifest.targetCrit()?.id === "soil");
-  S.t = 5000;                                  // long after the dawn line has passed it
+  S.t = 5000;                                  // however long he takes
   manifest.updateLost();
-  ok("site is marked lost once its ground passes LETHAL", manifest.crit("soil").lost === true);
-  ok("a lost site is not targetable even while standing on it", manifest.targetCrit() === null,
+  ok("no place is lost to waiting", manifest.crit("soil").lost === false);
+  ok("and it can still be surveyed", manifest.targetCrit()?.id === "soil",
      `got ${manifest.targetCrit()?.id}`);
 }
 

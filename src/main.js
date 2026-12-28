@@ -14,36 +14,39 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=26";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=26";
-import * as terrain from "./world/terrain.js?v=26";
-import * as sky from "./world/sky.js?v=26";
-import * as grass from "./world/grass.js?v=26";
-import * as jungle from "./world/jungle.js?v=26";
-import * as minimap from "./ui/minimap.js?v=26";
-import * as floor from "./world/floor.js?v=26";
-import * as lens from "./world/lens.js?v=26";
-import * as opening from "./ui/opening.js?v=26";
-import * as debug from "./ui/debug.js?v=26";
-import * as fauna from "./world/fauna.js?v=26";
-import * as props from "./world/props.js?v=26";
-import * as sound from "./world/sound.js?v=26";
-import * as traces from "./game/traces.js?v=26";
-import * as textures from "./world/textures.js?v=26";
-import { applyWorldScale } from "./world/scale.js?v=26";
-import { initGait, poseFor } from "./player/gait.js?v=26";
-import * as rig from "./player/rig.js?v=26";
-import * as controller from "./player/controller.js?v=26";
-import * as suit from "./player/suit.js?v=26";
-import * as clock from "./game/clock.js?v=26";
-import * as manifest from "./game/manifest.js?v=26";
-import * as story from "./game/story.js?v=26";
-import * as endings from "./game/endings.js?v=26";
-import * as hud from "./ui/hud.js?v=26";
-import * as compass from "./ui/compass.js?v=26";
-import * as chart from "./ui/chart.js?v=26";
-import * as panels from "./ui/panels.js?v=26";
-import * as touch from "./ui/touch.js?v=26";
+import { initNoise, rand, fbm } from "./world/noise.js?v=27";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=27";
+import * as terrain from "./world/terrain.js?v=27";
+import * as sky from "./world/sky.js?v=27";
+import * as grass from "./world/grass.js?v=27";
+import * as jungle from "./world/jungle.js?v=27";
+import * as minimap from "./ui/minimap.js?v=27";
+import * as floor from "./world/floor.js?v=27";
+import * as lens from "./world/lens.js?v=27";
+import * as opening from "./ui/opening.js?v=27";
+import * as debug from "./ui/debug.js?v=27";
+import * as fauna from "./world/fauna.js?v=27";
+import * as props from "./world/props.js?v=27";
+import * as sound from "./world/sound.js?v=27";
+import * as traces from "./game/traces.js?v=27";
+import * as gates from "./game/gates.js?v=27";
+import * as disc from "./ui/disc.js?v=27";
+import * as discs from "./game/discs.js?v=27";
+import * as textures from "./world/textures.js?v=27";
+import { applyWorldScale } from "./world/scale.js?v=27";
+import { initGait, poseFor } from "./player/gait.js?v=27";
+import * as rig from "./player/rig.js?v=27";
+import * as controller from "./player/controller.js?v=27";
+import * as suit from "./player/suit.js?v=27";
+import * as clock from "./game/clock.js?v=27";
+import * as manifest from "./game/manifest.js?v=27";
+import * as story from "./game/story.js?v=27";
+import * as endings from "./game/endings.js?v=27";
+import * as hud from "./ui/hud.js?v=27";
+import * as compass from "./ui/compass.js?v=27";
+import * as chart from "./ui/chart.js?v=27";
+import * as panels from "./ui/panels.js?v=27";
+import * as touch from "./ui/touch.js?v=27";
 
 const THREE = window.THREE;
 
@@ -58,8 +61,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=26").then(r => r.json()),
-    fetch("content/story.json?v=26").then(r => r.json())
+    fetch("content/config.json?v=27").then(r => r.json()),
+    fetch("content/story.json?v=27").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -159,7 +162,7 @@ function init() {
 
   story.initStory(config, story_data, {
     S, manifest,
-    showPanel: panels.showPanel, renderManifest: hud.renderManifest, esc: hud.esc, toast: hud.toast,
+    showPanel: panels.showPanel, playDisc: disc.playDisc, renderManifest: hud.renderManifest, esc: hud.esc, toast: hud.toast,
     shadeAt: terrain.shadeAt, openWorksheet: panels.openCrewSheet,
     // Reading the camp flagged grantsSurvey starts the clock, and the clock
     // starting is what grants the manifest — see the wiring below.
@@ -204,7 +207,7 @@ function init() {
 
   controller.initController(config, story_data, {
     THREE, S, cam, getPlayer: rig.getPlayer, getHands: rig.getHands,
-    setHandPose: rig.setHandPose, heightAt: terrain.heightAt,
+    setHandPose: rig.setHandPose, heightAt: terrain.heightAt, blocked: gates.blocked,
     toast: hud.toast, visorEl: document.getElementById("visor"),
     actions: {
       interact,
@@ -296,6 +299,11 @@ function init() {
 
   traces.initTraces(config, story_data, { THREE, scene, S, sound, figure: opening.figure, file: story.file });
   traces.buildTraces();                   // no draws
+  gates.initGates(config, story_data, { THREE, scene, S, sound, say: traces.say, file: story.file });
+  gates.buildGates();                     // no draws
+  disc.initDisc(config, story_data, { sound });
+  discs.initDiscs(config, story_data, { THREE, scene, S, sound, playDisc: disc.playDisc, file: story.file });
+  discs.buildDiscs();                     // no draws
 
   hud.renderManifest();
   animate();
@@ -307,7 +315,7 @@ function currentTarget() {
   const c = manifest.targetCrit();
   if (c) return { k: "crit", o: c, label: story_data.ui.promptSurveyTemplate.replace("{name}", () => c.n) };
   // what was put there for him to find comes before what was left lying about
-  return story.targetReadable() || traces.targetTrace();
+  return story.targetReadable() || discs.targetDisc() || traces.targetTrace();
 }
 // ref 781-788
 function interact() {
@@ -318,6 +326,7 @@ function interact() {
   // his camp, and hers after it: the same piece, because it is the same mistake
   if (t.k === "camp") { sound.cue("camp"); sound.setMood("unease"); return story.readCamp(t.o); }
   if (t.k === "last") { sound.cue("camp"); return story.readLast(); }
+  if (t.k === "disc") return discs.readDisc(t.o);
   if (t.k === "trace") return traces.readTrace(t.o);
 }
 
@@ -375,6 +384,8 @@ function animate() {
     manifest.updateLost();                   // ref 1129-1131 (fires onLost)
     suit.update(dt, now);                    // ref 1133-1147
     traces.updateTraces(Math.min(.25, real), cam);   // real time: a slow phone should not get slow words
+    gates.updateGates(Math.min(.25, real));
+    discs.updateDiscs(dt);
     manT += dt; if (manT > config.timing.manifestRefreshInterval) { manT = 0; hud.renderManifest(); } // ref 1149
   }
 
@@ -419,7 +430,7 @@ function animate() {
   hud.updateGauges();                        // ref 1199
   hud.updateReadouts(gy);                    // ref 1200-1207
   hud.updateHeat();                          // ref 1208
-  const tgt = currentTarget();
+  const tgt = gates.near() ? null : currentTarget();
   hud.updatePrompt(tgt);                     // ref 1210-1216
   touch.updateTouchPrompt(tgt);
 

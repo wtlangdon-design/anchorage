@@ -40,7 +40,6 @@ export function marks(){
     out.push({ x: tx, z: tz, label: c.n.split(" ")[0].toUpperCase(), col: "255,233,192", pri: 1 }); });
   const CAMPS = storyMod.CAMPS, LAST = storyMod.LAST;
   CAMPS.forEach(cp => { if(cp.read) return;
-    if(lostAtT(cp.x) - S.t <= 0) return;
     out.push({ x: cp.x, z: cp.z, label: cp.n.replace("Camp ", "C").toUpperCase(), col: "143,198,212", pri: 0 }); });
   if(CAMPS.length && CAMPS[CAMPS.length-1].read && !LAST.read)
     out.push({ x: LAST.x, z: LAST.z, label: "?", col: "143,198,212", pri: 0 });
@@ -100,7 +99,7 @@ export function drawSound(){
   // The herd is ON the route now, so its bearing is along the corridor: almost
   // always dead ahead or dead behind, which is exactly what the strip is for. In a
   // corridor you cannot see past the next pass, so this is how you know which.
-  const hx = dawnX(S.t) + config.striders.bandOffset;
+  const hx = manifest.bandTargetX ? manifest.bandTargetX(S.t) : dawnX(S.t) + config.striders.bandOffset;
   const hz = manifest.bandTargetZ ? manifest.bandTargetZ(S.t) : 0;
   const hd = Math.hypot(hx - S.px, hz - S.pz);
   src.push({ a: Math.atan2(-(hz - S.pz), hx - S.px), amp: Math.max(0, 1 - hd / config.striders.audibleRange) * .95 });

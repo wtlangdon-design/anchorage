@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=26";
-import * as earth from "./floor.js?v=26";
-import { laneAt, baseAt as footing } from "./floor.js?v=26";
+import * as tex from "./textures.js?v=27";
+import * as earth from "./floor.js?v=27";
+import { laneAt, baseAt as footing } from "./floor.js?v=27";
 
 // world/jungle.js — what fills the trail.
 //
@@ -70,7 +70,7 @@ export function canopyAt(x, z){
   // nothing has walked through, and the roof closes over your head. Which means the
   // detours are the SHADED places and the main line is the exposed one: the safe
   // forward progress is the hot progress. offBoost is that gradient.
-  const off = Math.abs(z - p.centre) - p.halfWidth;
+  const off = Math.abs(z - p.centre) - p.halfWidth - p.fork;
   const deep = off <= 0 ? 0 : off >= J.offFull ? 1 : off / J.offFull;
   let base = p.canopy + J.offBoost * deep;
   if(base <= 0) return 0;
@@ -116,6 +116,8 @@ let CLEAR = [];
 function collectClear(){
   const c = J.clear, out = [];
   const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
+  const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
+  for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each
   all(config.camps, c.camp); all(config.graves, c.grave); all(config.sites, c.site);
   out.push([config.shelter.x, config.shelter.z, c.shelter]);
   out.push([config.player.spawn.x, config.player.spawn.z, c.spawn]);
@@ -125,7 +127,7 @@ function collectClear(){
 function blocked(x, z, p, pad){
   for(const c of CLEAR){ const dx = x - c[0], dz = z - c[1], r = c[2] + pad; if(dx * dx + dz * dz < r * r) return true; }
   const l = laneAt(x, p);
-  if(Math.abs(z - l.z) < l.half + pad) return true;
+  if(earth.offLane(x, z) < l.half + pad) return true;
   // a grave beside the trail can be seen from it
   for(const k in config.graves){ const g = config.graves[k];
     if(g && Number.isFinite(g.x) && Math.abs(g.z - l.z) < 12 && x > g.x - 7 - pad && x < g.x + 1.5 + pad && (z - l.z) * (z - g.z) < 0) return true; }

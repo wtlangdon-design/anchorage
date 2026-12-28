@@ -24,8 +24,8 @@
 //     shader chunk is `#elif defined( USE_BUMPMAP )`. So there is no second normal
 //     slot to put a larger-scale relief in. See the note above buildTerrain.
 
-import * as tex from "./textures.js?v=26";
-import { groundMaterial, dry } from "./floor.js?v=26";
+import * as tex from "./textures.js?v=27";
+import { groundMaterial, dry } from "./floor.js?v=27";
 
 // TODO(lead): lift into config.json (suggested home: terrain.surface).
 // Nothing here touches the world PRNG: `seed` below is the texture hash's seed,
@@ -118,6 +118,9 @@ let PD, PR;
 // +x, but a canopy does, and where the canopy breaks the ground cooks. Baked here so
 // shadeAt costs one lookup rather than a survey of the vegetation.
 let CN;
+// FO is how far each of two lanes stands off the centreline where the trail divides round an
+// island, and zero everywhere else. HW is then the half-width of EACH lane.
+let FO;
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -135,7 +138,7 @@ function layout(pcfg){
       x0: x, x1: x + s.length, length: s.length,
       halfWidth: s.halfWidth, centre: s.centre, ridgeTop: s.ridgeTop,
       canopy: typeof s.canopy === "number" ? s.canopy : 0,
-      pocket: s.pocket || null,
+      pocket: s.pocket || null, fork: s.fork || null,
       relief: typeof s.floorRelief === "number" ? s.floorRelief : 1,
       baseIn: base, sill, sillRun, drop, dropRun, dropTail: s.dropTail || 0,
       baseOut: base + sill - drop,
@@ -178,7 +181,7 @@ function bake(pcfg, segs){
   TN = Math.ceil((x1 - TX0) / TSTEP) + 2;
   CZ = new Float32Array(TN); HW = new Float32Array(TN); RT = new Float32Array(TN);
   BS = new Float32Array(TN); FR = new Float32Array(TN);
-  PD = new Float32Array(TN); PR = new Float32Array(TN); CN = new Float32Array(TN);
+  PD = new Float32Array(TN); PR = new Float32Array(TN); CN = new Float32Array(TN); FO = new Float32Array(TN);
 
   // The near end opens out to the ash: the floor widens all the way to the
   // containment toe, so the corridor has a mouth rather than a wall and the heat
@@ -231,6 +234,9 @@ function bake(pcfg, segs){
     HW[i] = lerp(a.halfWidth, bseg.halfWidth, f) * turn;
     RT[i] = lerp(a.ridgeTop, bseg.ridgeTop, f);
     FR[i] = lerp(a.relief, bseg.relief, f);
+    FO[i] = 0;
+    if(g.fork){ const q = g.fork, mid = g.x0 + g.length * q.at, far = q.length * 0.5 - Math.abs(x - mid);
+      if(far > 0){ const s = smooth(clamp01(far / q.run)); FO[i] = q.offset * s; HW[i] = lerp(HW[i], q.laneHalfWidth, s); } }
     // The floor is NOT blended: floorOf is already continuous across boundaries by
     // construction (baseOut of one equals baseIn of the next), and blending it
     // would soften exactly the drops that make the journey one-way.
@@ -261,7 +267,7 @@ export function pathSegments(){ return P ? P.segs : []; }
 // test can construct any of them without ever building a world. Un-baked, the
 // answer is "a corridor of nothing at zero", which is exactly what a caller that
 // has no terrain should see.
-const NOPLAN = { centre: 0, halfWidth: 0, ridgeTop: 0, floor: 0, relief: 0, canopy: 0,
+const NOPLAN = { fork: 0, centre: 0, halfWidth: 0, ridgeTop: 0, floor: 0, relief: 0, canopy: 0,
                  pocketDepth: 0, pocketRise: 0, edgePlus: 0, edgeMinus: 0 };
 export function pathPlan(x){
   if(!TN) return NOPLAN;
@@ -269,14 +275,15 @@ export function pathPlan(x){
   if(u < 0) u = 0; else if(u > TN - 1) u = TN - 1;
   const i = u | 0, j = i < TN - 1 ? i + 1 : i, f = u - i;
   const pd = lerp(PD[i], PD[j], f), hw = lerp(HW[i], HW[j], f);
-  return { centre: lerp(CZ[i], CZ[j], f), halfWidth: hw,
+  const fork = lerp(FO[i], FO[j], f);
+  return { centre: lerp(CZ[i], CZ[j], f), halfWidth: hw, fork,
            ridgeTop: lerp(RT[i], RT[j], f), floor: lerp(BS[i], BS[j], f),
            relief: lerp(FR[i], FR[j], f),
            canopy: lerp(CN[i], CN[j], f),
            pocketDepth: pd, pocketRise: lerp(PR[i], PR[j], f),
            // the floor's edge on each side, pocket included
-           edgePlus: lerp(CZ[i], CZ[j], f) + hw + (pd > 0 ? pd : 0),
-           edgeMinus: lerp(CZ[i], CZ[j], f) - hw + (pd < 0 ? pd : 0) };
+           edgePlus: lerp(CZ[i], CZ[j], f) + fork + hw + (pd > 0 ? pd : 0),
+           edgeMinus: lerp(CZ[i], CZ[j], f) - fork - hw + (pd < 0 ? pd : 0) };
 }
 
 export function initTerrain(cfg, story, deps){
@@ -444,7 +451,11 @@ export function heightAt(x, z){
   // grade of that step is ridgeLip/stride whatever the stride is, and the smaller
   // the step the more steeply it is refused. Nothing that drifts can soften it.
   const side = z >= cz ? 1 : -1;
-  const az = side > 0 ? z - cz : cz - z;
+  let az = side > 0 ? z - cz : cz - z;
+  // where the trail divides, what matters is how far he is from the nearer lane; the island
+  // between them is a bank like any other, and refuses him the same way
+  const fo = FO[i] + (FO[j] - FO[i]) * f;
+  if(fo > 0) az = az > fo ? az - fo : fo - az;
   // A detour reaches off one side only, so it widens this side's floor and nobody
   // else's. Inside it the floor may climb with depth — that is what turns one of the
   // six into a climb rather than a walk.

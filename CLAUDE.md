@@ -11,10 +11,16 @@ already in flight with no confirmed destination — it launched early, deliberat
 so no committee could cancel it. Your job is to answer six questions about a
 planet and transmit a recommendation.
 
-The planet rotates once every 88 days. The only survivable ground is a band of
-twilight moving continuously west. **Ground behind the dawn line cooks, and sites
-you have not reached become permanently unreachable.** You cannot answer all six
-questions. Choosing which to abandon is the game.
+**It is a mystery, not an action game** (decided 28 December 2026): walk, notice, work it out, choose.
+Loom (tunes that open things), Myst (what happened here), The Alters (the you who chose otherwise).
+
+The planet turns once in 88 days. The jungle burns to ash behind the dawn and grows back overnight, and
+**it grows back whatever walked through it, people included**, a little less accurate each time. That is
+why there are fresh boot prints on day-old ground. Nothing says this outright. The burn follows the
+player at his own pace; there is no countdown. What closes a path is having taken the other one.
+
+There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
+leaves this one, the other him may have come along.
 
 Two hundred years ago the survey ship *Meridian* did this same job here. Their
 camps run west along the trail, ahead of you, and following them is how you
@@ -23,9 +29,9 @@ decline nobody in them noticed, and a reveal that recontextualises the ending.
 
 ## Design invariants — do not change these without being asked
 
-1. **The clock takes things away permanently.** No grace periods, no second
-   chances, no way to re-reach a lost site. The loss must be visible in advance
-   (countdown on the manifest) and irreversible after.
+1. **There is no clock. Choices take things away permanently.** Nothing is lost by standing still, and
+   nothing ever hurries him. At a fork the way not taken closes behind him for good, and the planet
+   lets him find out what the other him did there.
 2. **The player is told where the six sites are. The player is not told where the
    graves or the sixth camp are.** Orbital survey gave them the manifest; it did
    not give them the story. Never add markers for story content.
@@ -97,8 +103,8 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle fauna props sky lens sound textures
   player/ rig gloves gait controller suit
-  game/   manifest story endings traces
-  ui/     hud compass minimap chart panels opening touch
+  game/   manifest story endings traces gates discs clock
+  ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0
 test/     climate.test.js gait.test.js manifest.test.js balance.js
@@ -112,6 +118,6 @@ generator — that silently changes the world.
 ## Tests
 
 - `npm test` — runs `climate`, `gait`, and `manifest` (pure logic, no browser).
-- `npm run balance` — the solvability check; run it after any change to a number
+- `npm run balance` — walks the world and checks he can reach everything, and that the fork is a choice; run it after any change to a number
   in `config.json` that affects distance, speed, or the dawn line, and paste the
   output in your summary.

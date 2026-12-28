@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=26";
+import * as tex from "./textures.js?v=27";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -29,13 +29,15 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
    The trodden line: where along z it runs at this x, and how wide it is. */
 export function laneAt(x, p){
   const L = config.jungle.lane;
-  const room = Math.max(0, p.halfWidth - L.halfWidth - L.margin);
+  const room = p.fork ? 0 : Math.max(0, p.halfWidth - L.halfWidth - L.margin);
   // straight where the player wakes up, so the first thing they see is the way on
   const settle = clamp((x - config.player.spawn.x - L.straight) / L.straight, 0, 1);
   const sway = clamp(fbm(x * L.frequency, 9.7, 2) * L.gain, -1, 1) * settle;
   return { z: p.centre + sway * room, half: L.halfWidth };
 }
 export const laneCentre = x => laneAt(x, plan(x)).z;
+// How far off the trodden line this is: the nearer of the two, where there are two.
+export function offLane(x, z){ const p = plan(x), d = Math.abs(z - laneAt(x, p).z); return p.fork ? Math.abs(d - p.fork) : d; }
 
 /* ---------------------------------------------------------- the surface --- */
 
@@ -75,6 +77,7 @@ function findPuddles(){
     const r1 = tex.hash2(i, 3, 41), r2 = tex.hash2(i, 5, 43), r3 = tex.hash2(i, 7, 47);
     const x = -LX / 2 + 30 + (i + r1) * P.spacing, r = P.minRadius + r2 * r2 * P.radiusRange;
     if(x < config.player.spawn.x + P.clearOfSpawn) continue;
+    if(plan(x).fork) continue;
     const z = laneCentre(x) + (r3 * 2 - 1) * P.offLane;
     let lo = Infinity, hi = -Infinity;
     for(let a = 0; a < 8; a++){ const h = baseAt(x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); }
@@ -92,7 +95,7 @@ export const allPuddles = () => { if(!puddles) findPuddles(); return puddles; };
 // How far the hummocks and ruts stand above baseAt here, and how wet it is.
 const out = { y: 0, wet: 0 };
 export function detailAt(x, z){
-  const lz = laneCentre(x), off = Math.abs(z - lz), D = G.detail;
+  const lz = laneCentre(x), off = offLane(x, z), D = G.detail;
   const lane = 1 - smooth(D.laneInner, D.laneOuter, off);
   const big = fbm(x * .23, z * .23 + 40, 2) * 2, mid = fbm(x * .9 + 7, z * .9, 2) * 2, fine = fbm(x * 3.1, z * 3.1 + 9, 2) * 2;
   // hummocks off the lane; on it, clods pressed down with boot-wide ruts between them

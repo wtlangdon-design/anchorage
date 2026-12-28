@@ -71,6 +71,21 @@ canvas{display:block}
   font-family:var(--serif);font-size:clamp(15px,1.7vw,20px);line-height:1.5;color:#EDE8DC;text-shadow:0 1px 12px #000,0 0 3px #000,0 0 26px #000;opacity:0;transition:opacity .5s}
 #voice em{color:var(--dawnlight);font-style:normal;letter-spacing:.06em}
 #voice.on{opacity:1;transition:opacity .9s}
+#disc .sheet{display:flex;gap:38px;align-items:center;width:min(980px,92vw);max-width:none;max-height:88vh;overflow:visible}
+#disc canvas{position:static;width:min(300px,34vw,66vh)!important;height:min(300px,34vw,66vh)!important;flex:none;filter:drop-shadow(0 18px 40px #000)}
+#disc .right{flex:1;min-width:0;display:flex;flex-direction:column;max-height:84vh}
+#disc .head h1{font-size:21px}#disc .words{overflow:auto;flex:1;min-height:90px;-webkit-overflow-scrolling:touch}
+#disc .words p{opacity:0;transform:translateY(5px);transition:opacity 1.4s,transform 1.4s}#disc .words p.on{opacity:1;transform:none}
+#disc button{align-self:flex-start}
+@media (max-width:640px) and (orientation:portrait){#disc .sheet{flex-direction:column;gap:18px}#disc canvas{width:min(210px,52vw)!important;height:min(210px,52vw)!important}#disc .right{width:100%}}
+#tune{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:8;display:none;gap:10px;align-items:flex-end;padding:6px 10px}
+#tune.on{display:flex}
+#tune button{all:unset;box-sizing:border-box;width:54px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#tune button i{display:block;width:26px;height:var(--h);border-radius:14px;background:linear-gradient(#d9b98a,#6d5a3c);opacity:.42;box-shadow:0 0 0 1px rgba(255,230,190,.25);transition:opacity .5s,box-shadow .5s}
+#tune button span{font:11px var(--mono,monospace);color:#cfc6b4;opacity:.75;text-shadow:0 1px 4px #000}
+#tune button.lit i{opacity:1;box-shadow:0 0 22px 5px rgba(255,200,130,.75);transition:none}
+#tune button:focus-visible i{outline:2px solid #ffe0b0;outline-offset:3px}
+body.film #tune,body.film-held #tune{display:none}
 body.film #voice,body.film-held #voice{display:none}
 @media (max-height:460px){#voice{bottom:112px}}
 #visor{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;
@@ -267,13 +282,10 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   </div>
   <div class="panel" id="gauges">
     <div class="g"><div class="lab">Suit integrity</div><div class="bar" id="b-int"><i></i></div></div>
-    <div class="g"><div class="lab">Water</div><div class="bar" id="b-wat"><i></i></div></div>
-    <div class="g"><div class="lab">Oxygen</div><div class="bar" id="b-oxy"><i></i></div></div>
   </div>
   <canvas id="mini"></canvas>
   <div class="panel" id="read">
     <div class="lab">External</div><div class="val" id="v-temp">—</div>
-    <div class="lab" style="margin-top:6px">Dawn line</div><div class="val" id="v-dawn">—</div>
     <div class="lab" style="margin-top:6px">Elevation</div><div class="val" id="v-elev">—</div>
     <div id="buildstamp" style="margin-top:7px;font-size:8px;letter-spacing:.1em;opacity:.34"></div>
   </div>
@@ -309,7 +321,7 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
 <div id="rotate"><div>Turn the device sideways</div></div>
 <div id="visor"></div>
 <div id="heat"></div>
-<div id="toast"></div><div id="voice" aria-live="polite"></div>
+<div id="toast"></div><div id="voice" aria-live="polite"></div><div id="tune"></div>
 
 <div class="overlay on" id="briefing"><div class="sheet" id="bsheet"></div></div>
 <div class="overlay" id="naming"><div class="sheet">
@@ -335,6 +347,7 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   </div>
 </div></div>
 <div class="overlay" id="msg"><div class="sheet" id="msheet"></div></div>
+<div class="overlay" id="disc"><div class="sheet"><canvas></canvas><div class="right"><div class="head"></div><div class="words"></div><button></button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE){document.body.innerHTML=
@@ -353,6 +366,6 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   }catch(e){}
 })();
 </script>
-<script type="module" src="src/main.js?v=26"></script>
+<script type="module" src="src/main.js?v=27"></script>
 </body>
 </html>

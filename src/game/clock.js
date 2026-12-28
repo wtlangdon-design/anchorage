@@ -1,57 +1,36 @@
-// game/clock.js — mission time and wall-clock time are not the same thing.
+// game/clock.js — there is no countdown.
 //
-// THIS FILE EXISTS BECAUSE THE SPLIT HAS BEEN LOST TWICE. Both times the symptom
-// was the same: `S.t += dt` sitting in main.js's loop with nothing in front of it,
-// so the dawn line started sweeping and sites started expiring the instant the
-// player stepped outside — before they had been given a reason to care. The fix is
-// small and the regression is silent, which is exactly the combination that needs
-// a test rather than a comment. clock.test.js owns that, including a static scan
-// that fails if `S.t +=` ever appears anywhere but here.
+// There used to be: the dawn line swept forward in real seconds and took places away from a
+// player who was slow. This is a mystery, and a stopwatch makes people run past the things
+// they are meant to notice. So now THE BURN FOLLOWS HIM. Mission time is not seconds any
+// more, it is how far along the trail he has been: the dawn line stays the same distance
+// ahead of the furthest he has walked, and the ground a few hundred metres behind that has
+// caught fire. Stand still for an hour and nothing changes. Go on, and there is no going
+// back. What closes a path to him is having chosen the other one.
 //
-// TWO CLOCKS:
+//   S.t      where the day has got to. Everything that asks what the planet is DOING asks
+//            this: dawnX(t), tempAt(x, t). It never runs backwards.
+//   S.animT  wall-clock seconds, always advancing. Everything that makes the world look and
+//            sound alive rides this.
 //
-//   S.t      MISSION time. Zero until the clock starts, then real seconds. This
-//            is the only thing climate.js is ever handed: dawnX(t), tempAt(x,t),
-//            lostAtT(x). While it is frozen the dawn line does not move, no
-//            ground heats, and nothing can be lost. climate.js needs no knowledge
-//            of any of this — its functions are pure functions of t, and we
-//            simply pass a t that is not going anywhere yet.
-//
-//   S.animT  WALL-CLOCK time. Always advancing, from the first frame, including
-//            while an overlay is up. Everything that makes the world look and
-//            sound alive rides this: the grass shader, the wind's gusting, the
-//            striders' gait, the dust drift, the soundfield bars. The world is
-//            emphatically NOT frozen during the grace period — only the clock is.
-//
-// The rule for deciding which one a caller wants: if the answer changes what the
-// planet DOES to you, it is S.t. If it only changes what the frame looks like, it
-// is S.animT.
+// Nothing else in the codebase may move S.t; clock.test.js scans for it.
 
-let S, backstopSeconds = 0, onStart = null;
-let waited = 0;
+let S, lead = 0, dawn0 = 0, speed = 1, onStart = null, furthest = -Infinity;
 
 export function initClock(config, story, deps){
-  S = deps.S;
-  const g = (config.climate && config.climate.grace) || {};
-  backstopSeconds = typeof g.backstopSeconds === "number" ? g.backstopSeconds : 0;
-  waited = 0;
+  S = deps.S; lead = config.climate.dawnLead; dawn0 = config.climate.dawn0; speed = config.climate.dawnVelocity; furthest = -Infinity;
   S.t = 0; S.animT = 0; S.clockStarted = false; S.clockStartReason = null;
 }
 
-// Called once a frame. `running` is false while an overlay is up, or the player is
-// dead, or the run has ended, or the briefing has not been dismissed — the wall
-// clock ignores it, mission time and the grace countdown both respect it. Pausing
-// on the briefing therefore does not burn the grace period.
 export function tick(dt, running){
   S.animT += dt;
-  if(!running) return;
-  if(S.clockStarted){ S.t += dt; return; }
-  waited += dt;
-  if(backstopSeconds > 0 && waited >= backstopSeconds) start("backstop");
+  if(!running || !Number.isFinite(S.px)) return;
+  furthest = Math.max(furthest, S.px);
+  S.t = Math.max(S.t, (furthest + lead - dawn0) / speed);
 }
 
-// Starts mission time. Idempotent — returns false if it was already running, so a
-// caller can use the return value to decide whether to announce it.
+// The survey being handed over: Vantaa's last entry is where the six findings come from.
+// Idempotent — returns false if it had already happened.
 export function start(reason){
   if(S.clockStarted) return false;
   S.clockStarted = true;
@@ -59,10 +38,5 @@ export function start(reason){
   if(onStart) onStart(S.clockStartReason);
   return true;
 }
-
 export function started(){ return !!S.clockStarted; }
-export function graceElapsed(){ return waited; }
-export function graceRemaining(){
-  return backstopSeconds > 0 ? Math.max(0, backstopSeconds - waited) : Infinity;
-}
 export function onClockStart(cb){ onStart = cb; }

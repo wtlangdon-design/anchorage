@@ -181,7 +181,7 @@
     "c2": {
       "name": "Camp two",
       "title": "Camp two — Meridian, day 1,205",
-      "body": "Third move. We have the rhythm of it: strike at hour six, walk until the growth thins, make camp in the green again.<br><br>Ruiz took the sledge past the dawn line to the frost and brought back numbers nobody wanted. Sixty below on the night side and it holds for weeks. Whatever gets built here has to be able to move, or to sleep through it.<br><br>Okonkwo has not slept properly since planetfall. She says the light does not change enough to tell her body anything, and that she has started to find the fixed sun difficult to be under. Lindqvist has her on a schedule and a lamp. It is not working yet.<br><br>— T. Ruiz",
+      "body": "Third move. We have the rhythm of it: strike at hour six, walk until the growth thins, make camp in the green again.<br><br>I took the sledge past the dawn line to the frost and brought back numbers nobody wanted. Sixty below on the night side and it holds for weeks. Whatever gets built here has to be able to move, or to sleep through it.<br><br>Okonkwo has not slept properly since planetfall. She says the light does not change enough to tell her body anything, and that she has started to find the fixed sun difficult to be under. Lindqvist has her on a schedule and a lamp. It is not working yet.<br><br>— T. Ruiz",
       "gift": "Ruiz's cold-side telemetry, taken past the line at some cost.",
       "reveals": [
         {
@@ -384,7 +384,7 @@
     "manifestColumns": {
       "finding": "FINDING",
       "distance": "DIST",
-      "lost": "LOST IN"
+      "lost": ""
     },
     "meridianChainHeader": "Meridian chain",
     "manifestNoteTemplate": "{done} of 6 answered{lost} · press T to transmit",
@@ -397,9 +397,10 @@
     "readoutElevation": "Elevation",
     "dawnBehindTemplate": "{km} km behind",
     "dawnAheadTemplate": "{km} km ahead",
-    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — SURVEY / READ<br>M — CHART &nbsp; L — LOGBOOK<br>T — TRANSMIT<br>F — FPS &nbsp; V — MUTE",
+    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — LOOK CLOSER<br>M — CHART &nbsp; L — LOGBOOK<br>T — TRANSMIT<br>F — FPS &nbsp; V — MUTE",
     "promptSurveying": "Surveying — hold still",
     "promptSurveyTemplate": "survey · {name}",
+    "promptScan": "scan the disc",
     "promptReadMarker": "read the marker",
     "promptReadRecord": "read the record",
     "promptEnterShelter": "enter the shelter",
@@ -461,7 +462,7 @@
     "threeFailedToLoad": "Could not load the 3D library from the network. Try reloading."
   },
   "traces": {
-    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook.",
+    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook. A place with an \"entry\" puts a page in the logbook that he did not write; which one depends on which path he took at the fork (left is what he reads if HE went left).",
     "logKind": "Trace",
     "arrive": {
       "lines": [
@@ -524,6 +525,66 @@
         "The bed has been slept in. The lamp is still warm.",
         "There are two cups."
       ]
+    },
+    "mouth": {
+      "prompt": "look closer",
+      "log": "Where the trail divides",
+      "lines": [
+        "Your prints again. Here they go both ways."
+      ]
+    },
+    "count": {
+      "lines": [
+        "Somebody is counting. A man's voice, under the ground, one number every second.",
+        "He is past five billion."
+      ]
+    },
+    "drawings": {
+      "prompt": "look at the drawings",
+      "log": "Eleven drawings",
+      "lines": [
+        "Raman's. Eleven drawings of the same clearing, and no two alike.",
+        "There is someone standing in the last one. They are wearing your suit."
+      ]
+    },
+    "rejoin": {
+      "prompt": "look closer",
+      "log": "The other path",
+      "lines": [
+        "The other path comes out here. So do the prints from it.",
+        "Your size. Your tread. The edges have not dried."
+      ]
+    },
+    "entry": {
+      "lines": [
+        "There is a new entry in your logbook.",
+        "You did not write it."
+      ],
+      "entry": {
+        "title": "{surveyor}",
+        "kind": "Your hand",
+        "left": "Took the right-hand path. Eleven drawings on stakes, all of the same clearing. I am in the last one. I waited for you at the end and you did not come, so I have gone on ahead.",
+        "right": "Took the left-hand path. Ruiz is buried there, year thirty-one, and somebody under the ground is counting seconds. I counted with him for a while. I waited for you at the end and you did not come, so I have gone on ahead."
+      }
     }
+  },
+  "gates": {
+    "_note": "The wall of growth that has to be sung to. meet: as he comes up to it. answer: once it has sung its four notes. hint: after a few wrong tries. opened: when it gives way.",
+    "meet": [
+      "The trail is grown shut. An hour ago three people stood on it."
+    ],
+    "answer": [
+      "Four notes. Then it waits."
+    ],
+    "hint": [
+      "It is asking the same thing every time."
+    ],
+    "opened": [
+      "It opens the way a hand opens.",
+      "Something here has been waiting to be answered."
+    ],
+    "log": "Four notes",
+    "logKind": "What it sings",
+    "logBody": "Middle, highest, next to highest, lowest. Sung back, the growth opens."
   }
 }

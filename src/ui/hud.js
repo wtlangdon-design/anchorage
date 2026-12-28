@@ -83,7 +83,7 @@ export function renderManifest(){
   const show = (id, on) => { const e = document.getElementById(id); if(e) e.style.display = on ? "" : "none"; };
   document.querySelector("#task .hdr span").textContent =
     granted ? story.ui.manifestHeader : story.ui.meridianChainHeader;
-  show("clockv", granted);
+  show("clockv", false);
   show("critcols", granted);
   show("chainsub", granted);      // redundant while the panel's own heading says it
   show("tasknote", granted);
@@ -99,13 +99,7 @@ export function renderManifest(){
     if(c.done) tcell = "✓";
     else if(c.lost) tcell = "—";
     else {
-      // The band objective used to print an infinity here and it was a lie: the herd
-      // walks out of the world at a known second, so it gets a countdown like
-      // everything else. The manifest does not tell the player anything it does not
-      // mean — that is the whole reason the countdowns are trusted at all.
-      const rem = (c.band ? manifest.bandDeadline() : lostAtT(c.x, c.shade)) - S.t;
-      tcell = isFinite(rem) ? mmss(rem) : "∞";
-      tcls = rem < 75 ? "urgent" : rem < 180 ? "soon" : ""; }   // TODO(lead): urgency thresholds 75/180 not in config
+      tcell = ""; }
     const dcell = c.done || c.lost ? "" : `${bearingTo(tx, tz)} ${(dist / 1000).toFixed(1)}k`;
     return `<div class="row ${cls}"><div class="nm2">${c.n}</div>
       <div class="dd">${dcell}</div><div class="tt ${tcls}">${tcell}</div></div>`;
@@ -117,12 +111,10 @@ export function renderManifest(){
   if(LAST.read || (CAMPS.length && CAMPS[CAMPS.length-1].read)) items.push({ n: LAST.n, x: LAST.x, z: LAST.z, read: LAST.read, shade: 0 });
   camps.innerHTML = items.map(cp => {
     const dist = Math.hypot(cp.x - S.px, cp.z - S.pz);
-    const rem = lostAtT(cp.x, cp.shade) - S.t;
-    const lost = rem <= 0 && !cp.read;
-    return `<div class="row ${cp.read ? "mer" : lost ? "lost" : ""}">
+    return `<div class="row ${cp.read ? "mer" : ""}">
       <div class="nm2">${cp.n}</div>
       <div class="dd">${cp.read ? "" : bearingTo(cp.x, cp.z) + " " + (dist / 1000).toFixed(1) + "k"}</div>
-      <div class="tt ${!cp.read && rem < 75 ? "urgent" : !cp.read && rem < 180 ? "soon" : ""}">${cp.read ? "✓" : lost ? "—" : mmss(rem)}</div></div>`;   // TODO(lead): urgency thresholds 75/180 not in config
+      <div class="tt">${cp.read ? "✓" : ""}</div></div>`;
   }).join("");
 
   const got = list.filter(c => c.done).length, lost = list.filter(c => c.lost && !c.done).length;
@@ -135,7 +127,9 @@ export function renderManifest(){
 function bar(id, v){ const e = document.getElementById(id); e.querySelector("i").style.width = v + "%";
   e.className = "bar" + (v < config.suit.gaugeBadBelow ? " bad" : v < config.suit.gaugeWarnBelow ? " warn" : ""); }
 export function updateGauges(){
-  bar("b-int", S.integrity); bar("b-wat", S.water); bar("b-oxy", S.oxy);
+  // only there when there is something wrong
+  const g = document.getElementById("gauges"); if(g) g.style.display = S.integrity < 99.5 ? "" : "none";
+  bar("b-int", S.integrity);
 }
 
 /* ---------- readouts ---------- */
@@ -143,12 +137,7 @@ export function updateReadouts(gy){
   const T = tempAt(S.px, S.t, S.shade), tv = document.getElementById("v-temp");
   tv.textContent = `${T > 0 ? "+" : ""}${T.toFixed(0)} °C`;
   tv.style.color = T > 40 ? "var(--bad)" : T > 28 ? "var(--warn)" : T < -30 ? "#79A6D8" : "var(--ink)";   // TODO(lead): temp colour thresholds 40/28/-30 (and colours) not in config
-  const behind = dawnX(S.t) - S.px;
-  document.getElementById("v-dawn").textContent =
-    behind >= 0 ? story.ui.dawnBehindTemplate.replace("{km}", (behind / 1000).toFixed(2))
-                : story.ui.dawnAheadTemplate.replace("{km}", (-behind / 1000).toFixed(2));
   document.getElementById("v-elev").textContent = `${gy.toFixed(0)} m`;
-  document.getElementById("clockv").textContent = mmss(S.t);
 }
 
 /* ---------- heat overlay ---------- */

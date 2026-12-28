@@ -11,10 +11,10 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=26";
+import { laneCentre, surface } from "../world/floor.js?v=27";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
-let man = null;
+let men = [], groups = [];
 
 export function initTraces(config, story, deps){
   ({ THREE, scene, S, sound, figure, file } = deps); C = config.traces; T = story.traces || {};
@@ -36,9 +36,13 @@ function sole(){
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 }
 function layPrints(){
-  const at = [];       // x, z, heading, left or right, size
+  // x, z, heading, left or right, size: one list for prints that are always there, and one
+  // each for those that are only there if he went the other way
+  const kinds = {};
   for(const [n, w] of C.walkers.entries()){
-    const stop = w.pauses || [], line = x => { let o = w.off + Math.sin(x * .11 + n * 2) * .22; for(const p of stop){ const d = Math.abs(x - p.x); if(d < p.reach) o += (p.off - w.off) * (.5 + .5 * Math.cos(d / p.reach * Math.PI)); }
+    const at = kinds[w.path || ""] = kinds[w.path || ""] || [];
+    const way = x => { if(!w.way) return w.off; let i = 0; while(i < w.way.length - 2 && x > w.way[i + 1][0]) i++; const [a, b] = [w.way[i], w.way[i + 1]], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * t * t * (3 - 2 * t); };
+    const stop = w.pauses || [], line = x => { let o = way(x) + Math.sin(x * .11 + n * 2) * .22; for(const p of stop){ const d = Math.abs(x - p.x); if(d < p.reach) o += (p.off - w.off) * (.5 + .5 * Math.cos(d / p.reach * Math.PI)); }
       if(w.from !== undefined && x < w.x0 + w.join) o += (w.from - w.off) * Math.pow(1 - (x - w.x0) / w.join, 2); return laneCentre(x) + o; };
     let x = w.x0, foot = 0;
     while(x < w.x1){ const z = line(x), dz = line(x + .3) - line(x - .3), a = Math.atan2(dz, .6), side = foot % 2 ? 1 : -1;
@@ -54,10 +58,10 @@ function layPrints(){
   // instance faces the wrong way and takes no light
   const other = geo.clone(); { const u = other.attributes.uv; for(let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), k = C.printScale;
-  for(const foot of [1, -1]){ const mine = at.filter(p => p[3] === foot), im = new THREE.InstancedMesh(foot > 0 ? geo : other, mat, mine.length);
+  for(const path in kinds) for(const foot of [1, -1]){ const at = kinds[path], mine = at.filter(p => p[3] === foot), im = new THREE.InstancedMesh(foot > 0 ? geo : other, mat, mine.length);
     mine.forEach(([x, z, a, , s], i) => { const e = .11, y = surface(x, z); n.set(surface(x - e, z) - surface(x + e, z), e * 2, surface(x, z - e) - surface(x, z + e)).normalize();
       q.setFromUnitVectors(up, n).multiply(q2.setFromAxisAngle(up, -a)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x + n.x * C.printLift, y + n.y * C.printLift, z + n.z * C.printLift), q, new THREE.Vector3(s * k, 1, s * k))); });
-    im.frustumCulled = false; im.renderOrder = 1; scene.add(im); }
+    im.frustumCulled = false; im.renderOrder = 1; im.visible = !path; if(path) groups.push([im, path]); scene.add(im); }
 }
 
 /* ------------------------------------------------- something cut and laid --- */
@@ -73,26 +77,48 @@ function layCutting(){
 
 export function buildTraces(){
   if(!C || typeof document === "undefined") return;
-  el = document.getElementById("voice"); layPrints(); layCutting();
-  const F = C.figure; if(F && figure){ man = { g: figure({ pose: "stand", live: true }), seen: 0, gone: false }; const z = laneCentre(F.x) + F.off; man.g.position.set(F.x, surface(F.x, z), z); man.g.rotation.y = F.turn; man.g.visible = false; scene.add(man.g); }
+  el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings();
+  if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", live: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); men.push(m); }
+}
+
+/* ------------------------------------------------------------ the drawings ---
+   Eleven of them, on stakes. The same clearing each time, and never quite. */
+function pinDrawings(){
+  const D = C.drawings; if(!D) return;
+  const wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), stake = new THREE.CylinderGeometry(.022, .030, 1.5, 6), sheet = new THREE.PlaneGeometry(.60, .46, 6, 4);
+  { const q = sheet.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, .035 * Math.sin(q.getX(i) * 6 + 1) + .02 * Math.sin(q.getY(i) * 9)); sheet.computeVertexNormals(); }
+  for(let n = 0; n < D.count; n++){
+    const c = document.createElement("canvas"); c.width = 384; c.height = 296; const g = c.getContext("2d"), r = (a, b) => (hash(a + n * 17, b) - .5), last = n === D.count - 1;
+    g.fillStyle = "#cfc4a6"; g.fillRect(0, 0, 384, 296); for(let i = 0; i < 260; i++){ g.fillStyle = `rgba(${90 + hash(i, n) * 60},${74 + hash(i, n) * 40},40,.05)`; g.beginPath(); g.arc(hash(i, n + 3) * 384, hash(i, n + 5) * 296, 4 + hash(i, 9) * 26, 0, 7); g.fill(); }
+    g.strokeStyle = "rgba(34,29,24,.82)"; g.lineCap = "round"; const line = (pts, w) => { g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x + r(i, x) * 3, y + r(i, y) * 3) : g.moveTo(x, y)); g.stroke(); };
+    const hz = 150 + r(1, 1) * 26; line([[14, hz], [110, hz - 8 + r(2, 1) * 14], [200, hz + 4], [300, hz - 6], [372, hz + 2]], 1.6);
+    for(let i = 0; i < 9; i++){ const x = 26 + i * 41 + r(i, 7) * 22, big = Math.abs(i - 4) / 4, y = hz + 14 + big * 56, t = 22 + big * 14 + r(i, 3) * 10; if(Math.abs(i - 4) < 1.1) continue; line([[x, y], [x + r(i, 5) * 10, 18 + r(i, 6) * 16]], 2 + big * 4); line([[x + 4 + big * 3, y], [x + 4 + r(i, 5) * 10, 20 + r(i, 6) * 16]], 1.2); for(let k = 0; k < 7; k++) line([[x, 34 + r(k, i) * 20], [x + (k - 3) * t * .42, 46 + Math.abs(k - 3) * 10 + r(k, i + 4) * 14]], 1.1); }
+    for(let i = 0; i < 46; i++){ const x = 10 + hash(i, n + 20) * 364, y = hz + 26 + hash(i, n + 21) * 104; line([[x, y], [x + r(i, 11) * 14, y - 8 - hash(i, 12) * 14]], .9); }
+    line([[150 + r(3, 3) * 14, 290], [176, hz + 40], [192, hz + 8]], 1.4); line([[250 + r(4, 3) * 14, 290], [214, hz + 40], [200, hz + 8]], 1.4);
+    if(last){ const x = 197, y = hz + 34; g.fillStyle = "rgba(30,25,20,.92)"; g.beginPath(); g.ellipse(x, y - 49, 7.5, 8.5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 10, y - 38); g.quadraticCurveTo(x, y - 44, x + 10, y - 38); g.lineTo(x + 8, y - 16); g.lineTo(x + 7, y + 4); g.lineTo(x + 2, y + 4); g.lineTo(x, y - 14); g.lineTo(x - 2, y + 4); g.lineTo(x - 7, y + 4); g.lineTo(x - 8, y - 16); g.closePath(); g.fill(); g.fillRect(x - 13, y - 36, 4, 22); g.fillRect(x + 9, y - 36, 4, 22); g.fillStyle = "#cfc4a6"; g.fillRect(x - 5, y - 53, 10, 6); g.fillRect(x - 4, y - 31, 8, 5); }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+    const x = D.x + n * D.every, z = laneCentre(x) + D.off + r(8, 8) * .3, y = surface(x, z), post = new THREE.Group(); post.position.set(x, y, z); post.rotation.set(r(5, 9) * .16, D.turn + r(6, 9) * .25, r(7, 9) * .16);
+    const st = new THREE.Mesh(stake, wood); st.position.y = .62; st.castShadow = true; post.add(st); const sh = new THREE.Mesh(sheet, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, specular: 0x111111, shininess: 4, emissive: 0x2a2418, emissiveMap: t })); sh.position.set(0, 1.16, .035); sh.castShadow = sh.receiveShadow = true; post.add(sh); scene.add(post);
+  }
 }
 
 /* --------------------------------------------------------------- reading --- */
 const facing = (o, near) => { const dx = o.x - S.px, dz = o.z - S.pz, d = Math.hypot(dx, dz); return d <= near || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d > .45; };
-const open = p => !p.done && (!p.after || list.some(q => q.id === p.after && q.done));
+const open = p => !p.done && (!p.path || p.path === S.path) && (!p.after || list.some(q => q.id === p.after && q.done));
 export function targetTrace(){
   for(const p of list) if(T[p.id].prompt && open(p) && Math.hypot(p.x - S.px, p.z - S.pz) <= p.r && facing(p, .9)) return { k: "trace", o: p, label: T[p.id].prompt };
   return null;
 }
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
   if(t.prompt){ queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
+  if(t.entry && S.path) S.log.push({ name: fill(t.entry.title), kind: fill(t.entry.kind), desc: fill(t.entry[S.path]), h: S.t / 60, x: p.x, z: p.z });
   say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet));
-function say(lines){ if(!lines) return; queue.push(...lines.map(fill)); }
+export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(fill)); }     // if he has outrun the words, let them go
 
-let wait = 0, notes = 0, stillFor = 0, moved = 0;
+let tick = 0, wait = 0, notes = 0, stillFor = 0, moved = 0;
 export function updateTraces(dt, cam){
   if(!C || !el) return;
   // one line at a time, each up for as long as it takes to read
@@ -107,9 +133,16 @@ export function updateTraces(dt, cam){
   // his own steps, a little late. Only in one stretch, and only when he stops.
   const E = C.echo; if(E && sound){ if(S.speed > 1){ moved += dt; stillFor = 0; } else { stillFor += dt; if(moved > E.afterWalking && stillFor > .12 && S.px > E.x0 && S.px < E.x1){ moved = 0; for(let i = 0; i < E.steps; i++) sound.stepBehind((.42 + i * .56), E.gain * (1 - i * .18)); const p = list.find(q => q.id === "echo"); if(p && !p.done){ p.wait = 0; setTimeout(() => readTrace(p), 2600); } } } }
 
-  if(man && !man.gone){ const F = C.figure, p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), ahead = facing({ x: p.x, z: p.z }, 0);
-    man.g.visible = d < F.range; if(man.g.head) man.g.head.rotation.y = 0;
-    if(man.g.visible && ahead && d < F.clear) { if(!man.seen && sound) sound.cue("figure"); man.seen += dt; }
+  // what the other one left, once there is another one
+  if(S.path) for(const [im, path] of groups) im.visible = path === S.path;
+
+  // somebody counting, one a second, under the ground
+  const K = C.counting; if(K && sound && S.path === K.path){ const z = laneCentre(K.x) + K.off, d = Math.hypot(K.x - S.px, z - S.pz); tick -= dt; if(d < K.range && tick <= 0){ tick = 1; const pan = d < 2 ? 0 : ((K.x - S.px) * Math.sin(S.camYaw) + (z - S.pz) * Math.cos(S.camYaw)) / d; sound.count(K.gain * Math.pow(1 - d / K.range, 1.3), pan); } }
+
+  for(const man of men){ if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
+    const p = man.g.position, d = Math.hypot(p.x - S.px, p.z - S.pz), ahead = facing({ x: p.x, z: p.z }, 0);
+    man.g.visible = d < F.range;
+    if(man.g.visible && ahead && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; }
     // he is not there the moment he is not looked at, or is nearly reached
     if(d < F.reach || (man.seen > F.minSeconds && !ahead) || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
 }

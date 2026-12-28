@@ -26,6 +26,7 @@ export function applyLook(dx,dy,lookSens,pitchSens){
   S.camPitch=Math.max(c.minPitch,Math.min(c.maxPitch,S.camPitch+dy*(pitchSens||c.pitchSensitivity)));
 }
 
+let blocked=null;
 export function initController(cfg, st, deps){
   config = cfg;
   story = st;
@@ -35,7 +36,7 @@ export function initController(cfg, st, deps){
   getPlayer = deps.getPlayer;
   getHands = deps.getHands;
   setHandPose = deps.setHandPose;
-  heightAt = deps.heightAt;
+  heightAt = deps.heightAt; blocked = deps.blocked;
   toast = deps.toast;
   visorEl = deps.visorEl;
   actions = deps.actions;
@@ -95,6 +96,7 @@ export function updateMovement(dt){
     const walkable=(nx,nz)=>{
       const run=Math.hypot(nx-S.px,nz-S.pz);
       if(run<1e-6)return true;
+      if(blocked&&blocked(nx,nz))return false;     // growth across the way
       return (heightAt(nx,nz)-y0)/run <= p.maxClimbGrade;
     };
     if(walkable(S.px+dx,S.pz+dz)){S.px+=dx;S.pz+=dz}

@@ -12,7 +12,7 @@
 // they are going the same way for the same reason, and the biosphere is surveyed by
 // catching up to them rather than by crossing their path.
 
-import * as terrainPath from "./terrain.js?v=26";
+import * as terrainPath from "./terrain.js?v=27";
 
 let THREE, scene, rand, heightAt, dawnX, tempAt, config;
 const DENS=[];
@@ -61,7 +61,7 @@ export function updateStriders(t, animT){
   if(animT === undefined) animT = t;
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),
         v=new THREE.Vector3(),sc=new THREE.Vector3();
-  const cx=dawnX(t)+config.striders.bandOffset;
+  const cx=Number.isFinite(config.striders.restX)?config.striders.restX:dawnX(t)+config.striders.bandOffset;
   strider.forEach(im=>{const {off,sc:sk,data}=im.userData;
     for(let i=0;i<data.length;i++){const d=data[i];
       const x=cx+d.dx,bob=Math.sin(animT*config.striders.bobRate*d.sp+d.ph)*config.striders.bobAmplitude;

@@ -198,12 +198,10 @@ console.log("\nTHE FLEET TRANSMISSION");
 {
   const ft = storyData.fleetTransmission;
   ok("it still carries its placeholder marker", typeof ft.marker === "string" && ft.marker.length > 0);
-  const src = readFileSync(join(here, "../src/ui/panels.js"), "utf8");
-  ok("panels.js still renders that marker verbatim rather than dropping it",
-     /ft\.marker/.test(src));
-  ok("it is still fired on a delay from config, not from a beat",
-     /config\.timing\.fleetTransmissionDelayMs/.test(src)
-     && typeof config.timing.fleetTransmissionDelayMs === "number");
+  const src = readFileSync(join(here, "../src/game/discs.js"), "utf8");
+  ok("and that marker is still shown, word for word, until there is a recording", /f\.marker/.test(src) && /f\.body/.test(src));
+  ok("it is lying on the trail to be found, not sent on a timer", config.discs.fleet && !config.timing.fleetTransmissionDelayMs);
+  ok("its words are the author's, untouched", ft.body.length === 3 && ft.body[2].includes("Find us somewhere with weather."));
 }
 
 if (failures) { console.error(`\nbriefing.test.js: ${failures} failure(s)`); process.exit(1); }

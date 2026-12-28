@@ -132,6 +132,17 @@ def find():
 def figure():                        # comes up to nothing
     m=Mix(9); b=air(6.2,60,700,6,.05)*.06; m.put(b,0,1,0,.3); m.put(sub(38.9,6.2,5.5,.06),0,.36); chord(m,['D3','Eb3','A3','Bb3'],0,6.2,.065,5.8,.06,.5,1.5); m.put(voice(N['D4'],6.2,5.4,.06,1,.3),0,.035,-.3,1.5); m.put(voice(N['Eb4'],6.2,5.6,.06,1,.3),0,.03,.3,1.5); return m.out(FAR)*env(len(m.a),.005,.5)[:,None]
 def calling(): m=Mix(6.5); m.put(call(.62,0,0,.22),.02,.5,0,2.4); return m.out(WOODS)*env(len(m.a),.005,1.2)[:,None]
+SCALE=['A3','C4','D4','E4','F4']
+def note(i):                         # one of the five, singing by itself
+    m=Mix(3.4); m.put(voice(N[SCALE[i]],1.15,.07,.75,1,.14),.01,.5,0,1.1); m.put(glass(N[SCALE[i]]*2,2.2),.01,.05,0,1.); return m.out(WOODS)*env(len(m.a),.004,.8)[:,None]
+def opening():                       # what it does when it is answered
+    m=Mix(13); [m.put(voice(N[x]*k,6.5-i*.4,1.2,3,1,.12),.2+i*.32,.055,(-.6,.6,-.2,.3,0)[i],1.6) for i,(x,k) in enumerate((('D3',1),('A3',1),('D4',1),('F4',1),('A4',1)))]
+    chord(m,['D2','A2','F3'],.2,9,.09,2,5); m.put(sub(36.7,8,2,4),0,.2)
+    for i in range(9): m.put(filt(slow(rec('twig_snap-%d'%(i%2+1)),R.uniform(.22,.45)),70,1100),.5+i*.42+R.uniform(0,.2),.16,R.uniform(-.8,.8),.8)
+    for i in range(7): m.put(filt(slow(rec('leaves-%d'%(i%5+1)),R.uniform(.4,.6)),200,2600),.6+i*.5,.10,R.uniform(-.8,.8),.5)
+    return m.out()*env(len(m.a),.01,3)[:,None]
+def count():                         # a number, through a good deal of earth
+    m=Mix(1.2); a=voice(98,.34,.03,.16,0,.05); b=voice(92,.30,.03,.2,1,.05); m.put(filt(a,None,420,4),.01,.6,0,.5); m.put(filt(b,None,420,4),.30,.5,0,.5); return m.out(WOODS)*env(len(m.a),.004,.4)[:,None]
 # ---- the place
 def scatter(m,xs,every,g,send,speed=(.9,1.1),lo=None,hi=None,I=None):
     t=R.uniform(0,every)
@@ -186,9 +197,10 @@ def save(n,x,lufs,kb,mono=False):
     y=norm(x,lufs); y=y.mean(1,keepdims=True) if mono else y; wav(y,'/tmp/snd/_o.wav'); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/snd/_o.wav','-b:a',f'{kb}k','-map_metadata','-1',OUT+n+'.mp3'],check=True); print(f'{n:9s}{len(y)/SR:7.2f}s peak {np.abs(y).max():.2f} {os.path.getsize(OUT+n+".mp3")//1024}KB',flush=True)
 if __name__=='__main__':
     want=sys.argv[1:]; W=lambda n: not want or n in want
-    for n,f,l,k in (('film',film,-17,128),('walk',walk,-20,96),('unease',unease,-21,96),('camp',camp,-20,96),('grave',grave,-20,96),('find',find,-22,80),('figure',figure,-18,96),('calling',calling,-22,80)):
+    for n,f,l,k in (('film',film,-17,128),('walk',walk,-20,96),('unease',unease,-21,96),('camp',camp,-20,96),('grave',grave,-20,96),('find',find,-22,80),('figure',figure,-18,96),('calling',calling,-22,80),('open',opening,-19,96),('count',count,-22,64)):
         if W(n): save(n,f(),l,k)
     for n,f,l,k in (('life',life,-24,88),('canopy',canopy,-24,72),('water',water,-25,72),('herd',herd,-22,72)):
         if W(n): save(n,loop(f()),l,k)
+    if W('notes'): [save('note%d'%i,note(i),-20,72) for i in range(5)]
     if W('steps'): [save(n,x,-20,64,True) for n,x in steps().items()]
     if W('calls'): [save(n,x,-22,64,False) for n,x in calls().items()]

@@ -249,22 +249,9 @@ function startGame(){
   document.getElementById("briefing").classList.remove("on");
   S.started = true;
   toast(story.toasts.viewHint, 6000);
-  setTimeout(transmission, config.timing.fleetTransmissionDelayMs);
 }
 
-// The fleet transmission is a protected placeholder block — its text is reproduced
-// verbatim from story.fleetTransmission and must not be rewritten (ref 756-767).
-function transmission(){
-  if(S.dead || S.ended) return;
-  const ft = story.fleetTransmission;
-  document.getElementById("msheet").innerHTML = `
-  <div class="lab">${ft.kicker}</div>
-  <h1 style="font-size:22px">${ft.titleTemplate.replace("{surveyor}", () => esc(S.name))}</h1><h2>${ft.subtitle}</h2>
-  <p class="body" style="opacity:.5;font-style:italic;font-size:13px">${ft.marker}</p>
-  ${ft.body.map(p => `<p class="body">${p}</p>`).join("\n")}
-  <button onclick="document.getElementById('msg').classList.remove('on')">${ft.button}</button>`;
-  document.getElementById("msg").classList.add("on");
-}
+// The message from the fleet is found now, not received: see game/discs.js.
 
 /* ---------- survey completion / naming ---------- */
 export function finishSurvey(c){

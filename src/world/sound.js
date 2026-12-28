@@ -78,7 +78,7 @@ export function initAudio(config, d) {
     filmGain = gain(A.music.filmGain); filmGain.connect(duck);
 
     for (const [n, into] of [["canopy", canopyGain], ["life", lifeLow], ["water", waterGain], ["herd", herdLow]]) bed(n, into);
-    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "calling", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
+    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "note0", "note1", "note2", "note3", "note4", "count", "open", "calling", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
     sm.lifeHz = A.life.lowpassHz; sm.herdHz = A.herd.lowpassHz;
     nextCall = between(A.calls.first); rest = A.music.firstAfter;
   } catch (e) {
@@ -237,8 +237,25 @@ function call() {
 /* ---------- for the traces ---------- */
 // The four notes, sung by nothing he can see.
 export function phrase(gain, pan) { if (!muted) try { once("calling", { gain, pan }); } catch (e) {} }
+// One note of the five. His own are plainer and closer than theirs.
+export function note(i, gain, pan, his) { if (!muted) try { once("note" + i, { gain, pan, hz: his ? 2600 : 0 }); } catch (e) {} }
+// Somebody counting, under the ground.
+export function count(gain, pan) { if (!muted) try { once("count", { gain, pan, rate: 0.96 + Math.random() * 0.08 }); } catch (e) {} }
 // One footfall that is not his, some way behind him.
 export function stepBehind(delay, gain) { if (!muted) try { lastSample = pick(A.foot.samples, lastSample); once(A.foot.samples[lastSample], { gain, delay, rate: 0.86, hz: 900, pan: 0 }); } catch (e) {} }
+
+// Somebody speaking. Everything else gets out of the way until they have finished. Resolves
+// to { stop, level } or to nothing; `began` is told how long it is the moment it starts.
+export function voiceOver(name, began) {
+  if (!ctx || dead) return Promise.resolve(null);
+  return fetch(`assets/voice/${name}.mp3${stamp}`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => {
+    const s = ctx.createBufferSource(), g = ctx.createGain(), an = ctx.createAnalyser(), d = new Uint8Array(256), t = ctx.currentTime, V = A.voice, hush = v => { const n = ctx.currentTime; for (const [k, base] of [[musicGain, A.music.gain]]) { k.gain.cancelScheduledValues(n); k.gain.setValueAtTime(k.gain.value, n); k.gain.linearRampToValueAtTime(base * v, n + V.fade); } };
+    an.fftSize = 256; s.buffer = b; g.gain.value = V.gain; s.connect(g); g.connect(an); an.connect(duck); s.start(t); hush(V.hush); let over = false;
+    const stop = () => { if (over) return; over = true; hush(1); stopPiece({ s, g }, 0.35); }; s.onended = () => { if (!over) { over = true; hush(1); } };
+    if (began) began(b.duration);
+    return { stop, level: () => { if (over) return 0; an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); return Math.min(1, m / 60); } };
+  }).catch(() => null);
+}
 
 export function toggleMute() {
   if (!ctx || dead) return;
