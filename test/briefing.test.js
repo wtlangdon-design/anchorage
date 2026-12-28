@@ -87,35 +87,28 @@ async function run(story) {
 console.log("THE LEGACY SHIM (no story.briefing.beats yet)");
 {
   const r = await run(storyData);
-  ok("four screens and a film", r.screens.length === 4 && storyData.briefing.beats.filter(b => b.kind === "film").length === 1, `${r.screens.length} screens`);
+  ok("two screens, with one unbroken film between them",
+     r.screens.length === 2 && storyData.briefing.beats.map(b => b.kind).join() === "commission,film,naming", `${r.screens.length} screens`);
   ok("beat 1 is the commission: its title and both fields, and no prose of its own",
      /id="i-n"/.test(r.screens[0]) && /id="i-s"/.test(r.screens[0]) && !/Nine ships/.test(r.screens[0]));
   // the fleet used to be a screen of text; it is the film's captions now
-  const caps = storyData.briefing.beats.find(b => b.kind === "film").shots.map(s => s.caption || "").join(" ");
+  const caps = storyData.briefing.beats.find(b => b.kind === "film").shots.flatMap(s => s.caption || []).join(" ");
   ok("the film tells the fleet, and in the right order",
      /Nine ships/.test(caps) && caps.indexOf("Nine ships") < caps.indexOf("gamble that has to work"));
   const known = readFileSync(join(here, "../src/ui/opening.js"), "utf8");
-  const shots = storyData.briefing.beats.flatMap(b => [...(b.shots || []), ...(b.arrival || []), ...(b.backdrop ? [{ shot: b.backdrop, seconds: 1 }] : [])]);
+  const shots = storyData.briefing.beats.flatMap(b => [...(b.shots || []), ...(b.arrival || []), ...(b.backdrop ? [{ shot: b.backdrop.shot || b.backdrop, seconds: 1 }] : [])]);
   ok("every shot in story.json is one the film knows how to draw",
      shots.every(s => new RegExp(`\\n  ${s.shot}(\\(|:)`).test(known) && s.seconds > 0), shots.map(s => s.shot).join(","));
   // photosensitivity: never more than two hard cuts inside any one second
   const film = storyData.briefing.beats.find(b => b.kind === "film").shots;
   ok("no shot is a flash: every one holds at least a second", film.every(s => s.seconds >= 1));
-  // Deliberately not pinned to the wording — the writer rewrites this prose and the
-  // test should care that the Meridian beat is third, not which nouns are in it.
-  ok("then the Meridian",
-     /two hundred years ago/.test(r.screens[1]) && /camps run/.test(r.screens[1]));
-  // This used to assert the descent beat was an unwritten marker. It is written
-  // now, so the assertion that matters is the opposite one: the beat carries real
-  // prose and no marker is showing. The marker machinery is still tested below,
-  // against a synthetic beat, so it cannot rot.
-  // Written, not "written in these words" — the point is that no marker shows and
-  // there is real prose there.
-  ok("beat 4 is the descent, and it is written",
-     !/not written yet/.test(r.screens[2]) && r.screens[2].replace(/<[^>]+>/g, "").length > 200);
-  ok("no beat in the authored opening is an unwritten slot",
-     !r.screens.some(s => /not written yet/.test(s)));
-  ok("beat 5 is the naming beat", /id="i-p"/.test(r.screens[3]));
+  // what used to be two screens of text is told over the pictures
+  ok("the film tells of the Meridian, the light, and where to walk, in that order",
+     caps.indexOf("Meridian") > 0 && caps.indexOf("Meridian") < caps.indexOf("light down there") && caps.indexOf("light down there") < caps.lastIndexOf("trail"));
+  ok("every caption is up long enough to read", film.every(s => { const c = [].concat(s.caption || []); return !c.length || c.every(l => l.replace(/<[^>]+>/g, "").length / (s.seconds / c.length) < 17); }));
+  ok("the film ends on the ground, and naming the world happens there",
+     storyData.briefing.beats[2].backdrop.shot === "world" && /id="i-p"/.test(r.screens[1]));
+  ok("no beat in the authored opening is an unwritten slot", !r.screens.some(s => /not written yet/.test(s)));
   // the whole point of phase 2: the manifest is not issued from orbit any more, so
   // nothing in the opening may claim it is
   ok("no screen lists the six findings or a countdown",
@@ -126,7 +119,7 @@ console.log("THE LEGACY SHIM (no story.briefing.beats yet)");
   ok("the audio context is created inside that one gesture, exactly once", r.audioStarted === 1);
   ok("every screen is advanced by the player", r.screens.every(s => /id="bnx"/.test(s)));
   ok("every screen shows how far through the sequence it is",
-     r.screens.every(s => (s.match(/border-radius:50%/g) || []).length === 4));
+     r.screens.every(s => (s.match(/border-radius:50%/g) || []).length === 2));
 }
 
 /* ---- 2. an authored beats array takes over ------------------------------- */

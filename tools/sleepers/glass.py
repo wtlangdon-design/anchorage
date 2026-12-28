@@ -42,7 +42,4 @@ def go(src,dst,W,H,seed,warm):
     Image.fromarray(np.uint8(np.clip(out,0,1)*255)).save(dst,quality=86,optimize=True)
 D='/home/claude/anchorage/assets/film/'
 go('/tmp/sl/pw.png',D+'sleeper_w.jpg',640,1370,3,True)
-for i in range(1,7): go(f'/tmp/sl/p{i}.png',D+f'sleeper_{i}.jpg',320,685,10+i,False)
-o=Image.new('RGB',(640+320*3,1370)); o.paste(Image.open(D+'sleeper_w.jpg'),(0,0))
-for i in range(6): o.paste(Image.open(D+f'sleeper_{i+1}.jpg'),(640+(i%3)*320,(i//3)*685))
-o.save('/tmp/sl/s.png')
+for i in range(1,25): go(f'/tmp/sl/p{i}.png',D+f'sleeper_{i}.jpg',320,685,10+i,False)

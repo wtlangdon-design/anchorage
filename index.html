@@ -228,6 +228,12 @@ body.film #hud,body.film #touch,body.film #visor,body.film #heat,body.film #toas
 body.film-held #hud,body.film-held #visor,body.film-held #touch{display:none!important}
 body.film-held #briefing{background:linear-gradient(90deg,rgba(3,5,9,.90) 0%,rgba(3,5,9,.86) 55%,rgba(3,5,9,.45) 100%)}
 body.film-held #briefing p.body{text-shadow:0 1px 10px #000}
+/* the first sight of the trail: it comes up out of the dark, and the question with it */
+body.film-held.on-trail #briefing{background:linear-gradient(90deg,rgba(3,5,9,.88) 0%,rgba(3,5,9,.74) 48%,rgba(3,5,9,.06) 100%);animation:trail 3.2s ease-out both}
+body.film-held.on-trail #bsheet{animation:trailText 1.6s 2s ease-out both;text-shadow:0 1px 12px #000}
+body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail #bsheet .hint{opacity:.95;color:#a9b8bd}
+@keyframes trail{from{box-shadow:inset 0 0 0 200vmax #000}to{box-shadow:inset 0 0 0 200vmax rgba(0,0,0,0)}}
+@keyframes trailText{from{opacity:0}to{opacity:1}}
 
 /* ---------- landscape only ---------- */
 #rotate{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
@@ -341,6 +347,6 @@ body.film-held #briefing p.body{text-shadow:0 1px 10px #000}
   }catch(e){}
 })();
 </script>
-<script type="module" src="src/main.js?v=22"></script>
+<script type="module" src="src/main.js?v=23"></script>
 </body>
 </html>

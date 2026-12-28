@@ -1230,6 +1230,6 @@
     "burnScatter": 160,
     "burnStep": 10
   },
-  "buildStamp": "BUILD 12-28 #22 · the astronaut",
+  "buildStamp": "BUILD 12-28 #23 · one film",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }

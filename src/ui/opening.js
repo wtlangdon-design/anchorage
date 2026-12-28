@@ -2,7 +2,7 @@
 // game itself: no video file, so it is sharp on every screen and costs nothing to load.
 //
 // WHAT PLAYS IS CONTENT. A film is a list of shots in story.json, each
-//   { "shot": "sleepers", "seconds": 8, "caption": "..." }
+//   { "shot": "sleepers", "seconds": 8, "caption": "..." }   (or a list of captions)
 // and this module knows how to draw each named shot and nothing about the order. Every shot
 // comes up out of black and goes back to it; nothing cuts in hard. Reorder, cut and
 // recaption freely; an unknown shot name is skipped.
@@ -32,7 +32,7 @@ let clock = 0, calm = false, baseExposure = 1;
 export function initOpening(config, storyData, deps){
   THREE = deps.THREE; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
   calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  loadMaps(); ["w", 1, 2, 3, 4, 5, 6].forEach(sleeper); ["stand", "sit"].forEach(p => suitFile(p).catch(() => {})); baseExposure = renderer.toneMappingExposure;
+  loadMaps(); ["w", ...Array.from({ length: SLEEPERS }, (_, i) => i + 1)].forEach(sleeper); ["stand", "sit"].forEach(p => suitFile(p).catch(() => {})); baseExposure = renderer.toneMappingExposure;
   cam = new THREE.PerspectiveCamera(O.fov, innerWidth / innerHeight, .05, 400);
   el = { root: document.getElementById("film"), cap: document.getElementById("film-cap"),
          black: document.getElementById("film-black"), skip: document.getElementById("film-skip") };
@@ -54,12 +54,15 @@ export function play(shots, done){
   startSound(); next();
 }
 // Leave one shot running behind the text. null clears it.
-export function hold(name){
-  held = name && MAKE[name] ? name : null;
+// The backdrop may also be the trail itself: { "shot": "world", "at": [...] }.
+export function hold(shot){
+  const q = typeof shot === "string" ? { shot } : shot;
+  held = q && MAKE[q.shot] ? q : null;
   document.body.classList.toggle("film-held", !!held);
+  document.body.classList.toggle("on-trail", !!held && held.shot === "world");
 }
 export function dispose(){
-  renderer.toneMappingExposure = baseExposure; held = null; document.body.classList.remove("film-held");
+  renderer.toneMappingExposure = baseExposure; held = null; document.body.classList.remove("film-held", "on-trail");
   for(const k in built) built[k].scene && built[k].scene.traverse(o => {
     if(o.geometry) o.geometry.dispose(); if(o.material) (o.material.map && o.material.map.dispose(), o.material.dispose()); });
   built = {}; shipParts = null; for(const k in people) delete people[k]; for(const k in suits) delete suits[k]; envs.forEach(e => e.dispose()); envs.length = 0; clones.length = 0;
@@ -70,8 +73,17 @@ function next(){
   if(film.i >= film.shots.length){ finish(); return; }
   const s = film.shots[film.i];
   el.cap.classList.remove("on");
-  if(s.caption) setTimeout(() => { if(film && film.shots[film.i] === s){ el.cap.innerHTML = s.caption; el.cap.classList.add("on"); } }, O.captionDelayMs);
+  film.line = -1;
   hit(s.shot);
+}
+// A caption is one line, or a list of lines that share the shot between them. Each comes
+// up a moment after its turn begins and is gone before the next.
+function captions(s){
+  const lines = [].concat(s.caption || []); if(!lines.length) return;
+  const each = s.seconds / lines.length, i = Math.min(lines.length - 1, Math.floor(film.t / each)), t = film.t - i * each, lead = O.captionDelayMs / 1000;
+  const on = t > lead && (i === lines.length - 1 || t < each - lead);
+  if(on && film.line !== i){ film.line = i; el.cap.innerHTML = lines[i]; }
+  el.cap.classList.toggle("on", on);
 }
 function finish(){
   if(!film) return;
@@ -92,6 +104,7 @@ export function frame(dt, world){
     k = Math.min(1, film.t / s.seconds);
     {
       const left = s.seconds - film.t, f = O.fadeSeconds;
+      captions(s);
       dim = s.open ? Math.max(1 - film.t / f, 0) : Math.max(1 - film.t / f, 1 - left / f, 0);
     }
   } else {
@@ -99,7 +112,7 @@ export function frame(dt, world){
     // at a time, so that no cut has to wait for its scenery
     if(warm === null) warm = [...new Set(((story.briefing && story.briefing.beats) || []).flatMap(b => [...(b.shots || []), ...(b.arrival || [])]).map(q => q.shot))].filter(n => n !== "world" && MAKE[n]);
     warmT += dt; if(warmT > O.warmEverySeconds && warm.length){ warmT = 0; const n = warm.shift(); if(!built[n]){ built[n] = MAKE[n](); renderer.compile(built[n].scene, cam); } }
-    s = { shot: held }; k = (Math.sin(clock * .05) + 1) / 2; }
+    s = held; k = (Math.sin(clock * .05) + 1) / 2; }
   el.black.style.opacity = dim * dim * (3 - 2 * dim);
   if(s.shot === "world"){ renderer.toneMappingExposure = baseExposure; world.look(s.at || [0, 0, 0, 0], k); return false; }
   const b = built[s.shot] || (built[s.shot] = MAKE[s.shot]());
@@ -297,7 +310,9 @@ const foilNormal = () => foilN || (foilN = tex.normalTexture("filmFoil", 256, (u
 
 /* A person behind frosted glass: one of the renders in assets/film. They are loaded as
    soon as the page opens, so they are there long before the film asks for them. */
-const people = {};
+const SLEEPERS = 24, people = {};
+// who looks like whom at a glance, in order: s short dark hair, l long dark hair, b shaved, g grey, f fair, a afro
+const LOOK = "slgasflfgsblbfggsblbssbg";
 function sleeper(id){
   if(people[id]) return people[id];
   const t = canvasTexture(8, 16, (g, w, hh) => { g.fillStyle = id === "w" ? "#8a5a30" : "#4a6672"; g.fillRect(0, 0, w, hh); });
@@ -383,7 +398,7 @@ const MAKE = {
   },
 
   sleepers(){
-    const s = stage(0x030608, .062), rows = 30, tiers = 3, N = rows * tiers * 2, kinds = 6;
+    const s = stage(0x030608, .062), rows = 30, tiers = 3, N = rows * tiers * 2;
     s.add(new THREE.HemisphereLight(lin(0x39525c), lin(0x05080a), .7));
     const frameM = worn(0x5d666a, 1, { metalness: .6 }), deck = sheet(0x2a3034, 1, { metalness: .85, roughness: .55 }), pipe = std(0x7c8488, { roughness: .35, metalness: .9 }), hose = std(0x0d1012, { roughness: .6, metalness: 0 });
     const inst = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); list.forEach((l, i) => im.setMatrixAt(i, m.compose(V(l[0], l[1], l[2]), q.setFromEuler(e.set(l[3] || 0, l[4] || 0, l[5] || 0)), V(1, 1, 1)))); im.frustumCulled = false; im.receiveShadow = true; s.add(im); return im; };
@@ -396,8 +411,16 @@ const MAKE = {
     inst(new THREE.BoxGeometry(.09, .13, .10), pipe, [...put(.06, .45, -.52), ...put(.06, 1.65, -.52), ...put(.06, .45, .52), ...put(.06, 1.65, .52)]);
     inst(new THREE.BoxGeometry(.22, .10, .03), std(0x0b0d0e, { roughness: .3 }), put(.08, -.02, -.30));
     inst(new THREE.CylinderGeometry(.035, .035, 2.3, 10), pipe, put(.12, 1.05, .69)); inst(new THREE.CylinderGeometry(.022, .022, 2.3, 8), hose, put(.07, 1.05, .74));
-    // glass, six different people in it
-    const c = new THREE.Color(), glass = []; for(let k = 0; k < kinds; k++){ const list = [], ids = []; put(.09, 1.05, 0).forEach((p, i) => { if(((h(i + 3) * kinds) | 0) === k){ list.push(p); ids.push(i); } }); if(!list.length) continue; const im = inst(new THREE.PlaneGeometry(.88, 1.92), glow(0xffffff, { map: sleeper(k + 1) }), list); im.setColorAt(0, c); glass.push([im, ids]); for(let i = 0; i < list.length; i++) im.setColorAt(i, c); }
+    // Glass, and the people in it. There are fewer renders than pods, so each pod takes
+    // whoever was last seen furthest away; the second time round they are mirrored.
+    const c = new THREE.Color(), glass = [], who = [], seen = Array.from({ length: SLEEPERS }, () => []);
+    const away = (q, j) => { const o = cells[j]; return Math.abs(o[3] - q[3]) + Math.abs(o[4] - q[4]) * .6 + (o[0] === q[0] ? 0 : 1.5); };
+    cells.forEach((q, i) => { let best = 0, far = -1;
+      for(let n = 0; n < SLEEPERS; n++){ let d = seen[n].reduce((m, j) => Math.min(m, away(q, j)), 99); // and nobody beside someone they could be mistaken for
+        for(let o = 0; o < SLEEPERS; o++) if(o !== n && LOOK[o] === LOOK[n]) d = seen[o].reduce((m, j) => Math.min(m, away(q, j) * 2.4), d); d += h(i * 31 + n * 7) * .9; if(d > far){ far = d; best = n; } }
+      who[i] = [best, seen[best].length % 2]; seen[best].push(i); });
+    const face = new THREE.PlaneGeometry(.88, 1.92), turned = face.clone(); { const u = turned.attributes.uv; for(let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
+    const panes = put(.09, 1.05, 0); for(let n = 0; n < SLEEPERS; n++) for(const m of [0, 1]){ const ids = cells.map((_, i) => i).filter(i => who[i][0] === n && who[i][1] === m); if(!ids.length) continue; const im = inst(m ? turned : face, glow(0xffffff, { map: sleeper(n + 1) }), ids.map(i => panes[i])); for(let i = 0; i < ids.length; i++) im.setColorAt(i, c); glass.push([im, ids]); }
     const status = inst(new THREE.BoxGeometry(.05, .016, .008), glow(0xffffff), put(.06, -.02, -.24)); for(let i = 0; i < N; i++) status.setColorAt(i, c);
     // the deck: gratings with a gutter down the middle, wet with what has dripped
     for(let r = 0; r < rows; r++){ for(const d of [-1, 1]) box(s, deck, 1.5, .06, 1.36, d * .93, -.04, -r * 1.42); if(r % 2 === 0){ box(s, frameM, 4.2, .16, .14, 0, 7.42, -r * 1.42); box(s, frameM, 3.9, .05, .07, 0, .0, -r * 1.42 - .7); } } box(s, std(0x050708, { roughness: .06, metalness: .9 }), .40, .05, rows * 1.42, 0, -.06, -rows * .71);
@@ -422,7 +445,7 @@ const MAKE = {
       const f = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 4, curveSegments: 14 }), frameM); f.position.set(x, 0, -.08); f.castShadow = f.receiveShadow = true; s.add(f); const gasket = f.clone(); gasket.material = hose; gasket.scale.set(.865, .93, .8); gasket.position.z = -.07; s.add(gasket);
       const g = new THREE.Mesh(new THREE.PlaneGeometry(1.54, 3.30), glow(col, { map })); g.position.set(x, 0, -.045); s.add(g);
       for(const y of [-1.2, 0, 1.2]) for(const d of [-1, 1]){ box(s, pipe, .16, .20, .10, x + d * .94, y, .04); cyl(s, pipe, .035, .035, .05, x + d * .94, y, .11, Math.PI / 2, 0, 0, 18); } for(let i = 0; i < 28; i++){ const y = -1.7 + (i % 14) * .262; cyl(s, pipe, .014, .014, .016, x + (i < 14 ? -1 : 1) * .855, y, .068, Math.PI / 2, 0, 0, 6); } return g; };
-    const glass = pane(0, sleeper("w"), 0xffffff); const cold = [pane(-2.12, sleeper(2), 0x3c4a50), pane(2.12, sleeper(5), 0x3c4a50)];
+    const glass = pane(0, sleeper("w"), 0xffffff); const cold = [pane(-2.12, sleeper(14), 0x3c4a50), pane(2.12, sleeper(17), 0x3c4a50)];
     for(let i = 0; i < 7; i++) cable(s, i % 2 ? hose : pipe, [[-1.02 + i * .02, 2.2, -.05], [-1.06 - h(i) * .05, .8, .06 + h(i + 1) * .08], [-1.05 + h(i + 2) * .05, -.6, .05 + h(i + 3) * .06], [-1.03, -2.2, .0]], .014 + h(i + 4) * .016); for(let i = 0; i < 5; i++) cable(s, i % 2 ? hose : pipe, [[1.04, 2.2, -.05], [1.09 + h(i) * .04, .3, .06 + h(i + 1) * .07], [1.05, -2.2, 0]], .013 + h(i + 6) * .015);
     // a plate with no name on it that anyone could read from here
     box(s, std(0xb9b4a4, { roughness: .4, metalness: .8 }), .34, .10, .01, .48, -1.70, .075); box(s, glow(0x4dff86), .05, .012, .006, -.42, -1.70, .078); lamp(s, 0x4dff86, .22, -.42, -1.70, .10, .35);
@@ -439,7 +462,7 @@ const MAKE = {
     const s = stage(0x000000); stars(s, 1500, 380, .8); const p = planet(30, V(1, .16, -.30)); p.position.set(15, -8, -56); s.add(p);
     // on the dark side of the green, where there is nothing to make a light
     const at = V(-13.6, 9.6, 25.4).normalize().multiplyScalar(30.7).add(p.position), spot = lamp(s, 0xffd9a0, 1.5, at.x, at.y, at.z, 0), core = lamp(s, 0xffffff, .34, at.x, at.y, at.z, 0);
-    return { scene: s, update(t, k){ p.tick(clock); const on = .62 + .38 * Math.sin(clock * 1.7), up = Math.min(1, Math.max(0, (t - 1.2) / 2)); spot.material.opacity = on * .5 * up; core.material.opacity = on * up; cam.position.set(0, 0, 6 - k * 5); cam.lookAt(2.4 - k * 1.2, -.3, -40); drift(t, .5); } };
+    return { scene: s, update(t, k){ p.tick(clock); const on = .62 + .38 * Math.sin(clock * 1.7), up = film ? Math.min(1, Math.max(0, (k - .66) * 9)) : 1; spot.material.opacity = on * .5 * up; core.material.opacity = on * up; cam.position.set(0, 0, 6 - k * 5); cam.lookAt(2.4 - k * 1.2, -.3, -40); drift(t, .5); } };
   }
 };
 

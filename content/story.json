@@ -1,7 +1,7 @@
 {
   "_readme": "Every word the game says. Edit anything in here freely — nothing in this file is code. Two rules: keep the double quotes at the start and end of each block of text, and if you need a line break inside a paragraph use <br><br>. Text in <em>...</em> comes out in the warm dawn colour. HTML attributes use single quotes on purpose so you never have to escape anything.",
   "briefing": {
-    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Any screen can have a \"backdrop\" shot behind it. The naming beat's \"arrival\" plays just before the player can move.",
+    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption, or a list of captions that share the shot. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Any screen can have a \"backdrop\" shot behind it. The naming beat comes last, on the trail itself; it may carry an \"arrival\", shots to play before the player can move.",
     "beats": [
       {
         "id": "commission",
@@ -52,32 +52,26 @@
           },
           {
             "shot": "planet",
-            "seconds": 8,
-            "caption": "There should not be a light down there."
+            "seconds": 18,
+            "caption": [
+              "Another ship came here, two hundred years ago. The <em>Meridian</em>. Six crew.",
+              "They filed a recommendation. No fleet ever came.",
+              "There should not be a light down there."
+            ]
+          },
+          {
+            "shot": "entry",
+            "seconds": 13,
+            "caption": [
+              "Behind the dawn, everything burns. Ahead of it there is one strip of green.",
+              "One trail runs west through it. Their camps are on that trail, ahead of you."
+            ]
+          },
+          {
+            "shot": "black",
+            "seconds": 1.8
           }
         ]
-      },
-      {
-        "id": "meridian",
-        "kind": "text",
-        "subtitle": "Read this before you go down",
-        "body": [
-          "One more thing. There was a survey here two hundred years ago. The <em>Meridian</em>, six crew, commanded by Ilse Vantaa. They filed a recommendation and no fleet ever came.",
-          "Their camps run west along the trail, ahead of you. So does everything else they left."
-        ],
-        "button": "Continue",
-        "backdrop": "planet"
-      },
-      {
-        "id": "descent",
-        "kind": "text",
-        "body": [
-          "You come in low. Behind the dawn line the ground is bare and black, ninety days of ash going cold. Ahead of it, in the twilight, a strip of green two thousand kilometres long is coming up as you watch — and it will be full canopy by the time you are down, and ash again by the time you leave. Nothing here stands still long enough to be mapped twice.",
-          "There is one way into it. The herd tramples a trail west through the new growth every ninety days, and it is the only ground on this planet a person can walk. You are landing on the trail because there is nowhere else to land.",
-          "There is a light on that trail. Small, steady, and two hundred years old. Nothing in the <em>Meridian</em>'s filed record accounts for a light."
-        ],
-        "button": "Continue",
-        "backdrop": "planet"
       },
       {
         "id": "naming",
@@ -91,29 +85,15 @@
         "hint": "This is the name the fleet will read.",
         "defaultPlanetName": "Meridian's World",
         "button": "Step outside",
-        "backdrop": "planet",
-        "arrival": [
-          {
-            "shot": "entry",
-            "seconds": 5
-          },
-          {
-            "shot": "black",
-            "seconds": 1.6
-          },
-          {
-            "shot": "world",
-            "seconds": 4.5,
-            "at": [
-              -1262,
-              0,
-              0,
-              0.12,
-              4
-            ],
-            "open": true
-          }
-        ]
+        "backdrop": {
+          "shot": "world",
+          "at": [
+            -1258,
+            0,
+            0,
+            0
+          ]
+        }
       }
     ],
     "skipButton": "Skip"
