@@ -14,35 +14,35 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=21";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=21";
-import * as terrain from "./world/terrain.js?v=21";
-import * as sky from "./world/sky.js?v=21";
-import * as grass from "./world/grass.js?v=21";
-import * as jungle from "./world/jungle.js?v=21";
-import * as minimap from "./ui/minimap.js?v=21";
-import * as floor from "./world/floor.js?v=21";
-import * as lens from "./world/lens.js?v=21";
-import * as opening from "./ui/opening.js?v=21";
-import * as debug from "./ui/debug.js?v=21";
-import * as fauna from "./world/fauna.js?v=21";
-import * as props from "./world/props.js?v=21";
-import * as sound from "./world/sound.js?v=21";
-import * as textures from "./world/textures.js?v=21";
-import { applyWorldScale } from "./world/scale.js?v=21";
-import { initGait, poseFor } from "./player/gait.js?v=21";
-import * as rig from "./player/rig.js?v=21";
-import * as controller from "./player/controller.js?v=21";
-import * as suit from "./player/suit.js?v=21";
-import * as clock from "./game/clock.js?v=21";
-import * as manifest from "./game/manifest.js?v=21";
-import * as story from "./game/story.js?v=21";
-import * as endings from "./game/endings.js?v=21";
-import * as hud from "./ui/hud.js?v=21";
-import * as compass from "./ui/compass.js?v=21";
-import * as chart from "./ui/chart.js?v=21";
-import * as panels from "./ui/panels.js?v=21";
-import * as touch from "./ui/touch.js?v=21";
+import { initNoise, rand, fbm } from "./world/noise.js?v=22";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=22";
+import * as terrain from "./world/terrain.js?v=22";
+import * as sky from "./world/sky.js?v=22";
+import * as grass from "./world/grass.js?v=22";
+import * as jungle from "./world/jungle.js?v=22";
+import * as minimap from "./ui/minimap.js?v=22";
+import * as floor from "./world/floor.js?v=22";
+import * as lens from "./world/lens.js?v=22";
+import * as opening from "./ui/opening.js?v=22";
+import * as debug from "./ui/debug.js?v=22";
+import * as fauna from "./world/fauna.js?v=22";
+import * as props from "./world/props.js?v=22";
+import * as sound from "./world/sound.js?v=22";
+import * as textures from "./world/textures.js?v=22";
+import { applyWorldScale } from "./world/scale.js?v=22";
+import { initGait, poseFor } from "./player/gait.js?v=22";
+import * as rig from "./player/rig.js?v=22";
+import * as controller from "./player/controller.js?v=22";
+import * as suit from "./player/suit.js?v=22";
+import * as clock from "./game/clock.js?v=22";
+import * as manifest from "./game/manifest.js?v=22";
+import * as story from "./game/story.js?v=22";
+import * as endings from "./game/endings.js?v=22";
+import * as hud from "./ui/hud.js?v=22";
+import * as compass from "./ui/compass.js?v=22";
+import * as chart from "./ui/chart.js?v=22";
+import * as panels from "./ui/panels.js?v=22";
+import * as touch from "./ui/touch.js?v=22";
 
 const THREE = window.THREE;
 
@@ -57,8 +57,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=21").then(r => r.json()),
-    fetch("content/story.json?v=21").then(r => r.json())
+    fetch("content/config.json?v=22").then(r => r.json()),
+    fetch("content/story.json?v=22").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
