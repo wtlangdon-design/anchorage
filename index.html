@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Anchorage — v5</title>
+<title>The Anchorage</title>
 <style>
 :root{
   --ink:#C8D4DC; --signal:#8FC6D4; --dawnlight:#FFE9C0;
@@ -60,7 +60,7 @@ canvas{display:block}
 #prompt b{color:var(--dawnlight);font-weight:400}
 #pbar{height:3px;background:rgba(143,198,212,.18);margin-top:7px;width:190px;position:relative;display:none}
 #pbar i{position:absolute;inset:0 auto 0 0;background:var(--dawnlight);width:0}
-#keys{right:14px;top:14px;font-size:9px;letter-spacing:.12em;opacity:.34;line-height:1.8;text-align:right}
+#keys{position:absolute;right:14px;top:14px;font-size:9px;letter-spacing:.12em;opacity:.34;line-height:1.8;text-align:right}
 #fps{position:absolute;right:14px;top:104px;font-size:10px;letter-spacing:.1em;opacity:.5;
   text-align:right;display:none;font-variant-numeric:tabular-nums;color:var(--signal)}
 #toast{position:fixed;left:50%;bottom:158px;transform:translateX(-50%);z-index:6;
@@ -131,7 +131,6 @@ canvas{touch-action:none}
   #task{width:min(238px,44vw);padding:7px 8px}
   .row{grid-template-columns:1fr 40px 46px;font-size:10px}
   #keys{display:none}                       /* the buttons say it instead */
-  #top{width:min(430px,78vw)}
   #cmpwrap{height:34px}#sfwrap{height:16px}
   #sfnote{top:44px;font-size:8px}
   .overlay{padding:14px}
@@ -191,6 +190,9 @@ body.touch #gauges .g{margin-bottom:0;width:74px}
 body.touch #read{bottom:auto;top:12px}
 body.touch #tbtns{flex-direction:row;right:12px;bottom:12px;gap:8px}
 body.touch #more-panel{flex-direction:row;right:12px;bottom:74px}
+/* the compass is centred, so it may only be as wide as the gap between its neighbours */
+@media (min-width:821px) and (max-width:1030px){ body:not(.touch) #top{width:calc(100vw - 596px)} }
+body.touch #top{width:clamp(180px,calc(100vw - 2*min(238px,38vw) - 48px),430px)}
 body.touch #task{width:min(238px,38vw);font-size:9px;pointer-events:auto;cursor:pointer}
 /* On a phone the manifest is a glance, not a wall. Collapsed it shows the
    clock and the count; tap it for the whole thing. */
@@ -302,6 +304,6 @@ body.touch #task.open{max-height:78vh;overflow-y:auto}
 <script>if(!window.THREE){document.body.innerHTML=
 '<div style="padding:40px;font-family:monospace;color:#C8D4DC">Could not load the 3D library from the network. Try reloading.</div>'}</script>
 
-<script type="module" src="src/main.js?v=16"></script>
+<script type="module" src="src/main.js?v=17"></script>
 </body>
 </html>

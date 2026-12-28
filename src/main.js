@@ -14,31 +14,31 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=16";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=16";
-import * as terrain from "./world/terrain.js?v=16";
-import * as sky from "./world/sky.js?v=16";
-import * as grass from "./world/grass.js?v=16";
-import * as jungle from "./world/jungle.js?v=16";
-import * as debug from "./ui/debug.js?v=16";
-import * as fauna from "./world/fauna.js?v=16";
-import * as props from "./world/props.js?v=16";
-import * as sound from "./world/sound.js?v=16";
-import * as textures from "./world/textures.js?v=16";
-import { applyWorldScale } from "./world/scale.js?v=16";
-import { initGait, poseFor } from "./player/gait.js?v=16";
-import * as rig from "./player/rig.js?v=16";
-import * as controller from "./player/controller.js?v=16";
-import * as suit from "./player/suit.js?v=16";
-import * as clock from "./game/clock.js?v=16";
-import * as manifest from "./game/manifest.js?v=16";
-import * as story from "./game/story.js?v=16";
-import * as endings from "./game/endings.js?v=16";
-import * as hud from "./ui/hud.js?v=16";
-import * as compass from "./ui/compass.js?v=16";
-import * as chart from "./ui/chart.js?v=16";
-import * as panels from "./ui/panels.js?v=16";
-import * as touch from "./ui/touch.js?v=16";
+import { initNoise, rand, fbm } from "./world/noise.js?v=17";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=17";
+import * as terrain from "./world/terrain.js?v=17";
+import * as sky from "./world/sky.js?v=17";
+import * as grass from "./world/grass.js?v=17";
+import * as jungle from "./world/jungle.js?v=17";
+import * as debug from "./ui/debug.js?v=17";
+import * as fauna from "./world/fauna.js?v=17";
+import * as props from "./world/props.js?v=17";
+import * as sound from "./world/sound.js?v=17";
+import * as textures from "./world/textures.js?v=17";
+import { applyWorldScale } from "./world/scale.js?v=17";
+import { initGait, poseFor } from "./player/gait.js?v=17";
+import * as rig from "./player/rig.js?v=17";
+import * as controller from "./player/controller.js?v=17";
+import * as suit from "./player/suit.js?v=17";
+import * as clock from "./game/clock.js?v=17";
+import * as manifest from "./game/manifest.js?v=17";
+import * as story from "./game/story.js?v=17";
+import * as endings from "./game/endings.js?v=17";
+import * as hud from "./ui/hud.js?v=17";
+import * as compass from "./ui/compass.js?v=17";
+import * as chart from "./ui/chart.js?v=17";
+import * as panels from "./ui/panels.js?v=17";
+import * as touch from "./ui/touch.js?v=17";
 
 const THREE = window.THREE;
 
@@ -53,8 +53,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=16").then(r => r.json()),
-    fetch("content/story.json?v=16").then(r => r.json())
+    fetch("content/config.json?v=17").then(r => r.json()),
+    fetch("content/story.json?v=17").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -366,11 +366,12 @@ function animate() {
 
   // animation only, so these ride the wall clock and keep running through the
   // grace period: the world has to be alive before the clock is.
-  // the dawn line's position is what turns the jungle from a model into one day of
-  // growth: still coming up ahead of it, full at it, browning and then burning behind
-  jungle.setGrowth(dawnX(S.t), S.animT);
   grass.setWind(S.animT);                    // ref 1177
   controller.updateCamera(dt);               // ref 1179-1194
+  // after the camera, because all three draw only what this frame's camera can see
+  jungle.setGrowth(dawnX(S.t), S.animT, cam);
+  terrain.followPlayer(S.px);
+  sky.followCamera(cam);
   sky.updateDust(S.px, S.pz, gy, S.animT);   // ref 1195-1196
   // the herd's band is pinned to the dawn line (mission time, so it holds still
   // during the grace period); their gait is animation (wall clock, so they walk)

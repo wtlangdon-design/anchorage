@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=16";
+import * as tex from "./textures.js?v=17";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=16";
+import * as terrainPath from "./terrain.js?v=17";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -508,8 +508,9 @@ export function buildPlaces(){
     };
     for(let j = 0; j < N; j++) for(let i = 0; i < N; i++){
       const a = j * (N + 1) + i, b = a + 1, c2 = a + N + 1, d = c2 + 1;
-      if(inside(a) && inside(b) && inside(c2)) idx.push(a, c2, b);
-      if(inside(b) && inside(c2) && inside(d)) idx.push(b, c2, d);
+      // the shoreline is where the ground cuts the water, so let the water run on under it
+      if((inside(a) || inside(b) || inside(c2))) idx.push(a, c2, b);
+      if((inside(b) || inside(c2) || inside(d))) idx.push(b, c2, d);
     }
     if(!idx.length) return null;
     const g = new THREE.BufferGeometry();
@@ -524,7 +525,7 @@ export function buildPlaces(){
    for(let a = 0; a < 6.283; a += .35) for(let r = 0; r <= W.radius; r += W.radius / 6)
      lo = Math.min(lo, heightAt(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r));
    surfaceMesh(c.x, c.z, W.radius, lo + W.depth,
-     new THREE.MeshBasicMaterial({color:0xbcd8e0, transparent:true, opacity:W.opacity}), false);}
+     new THREE.MeshPhongMaterial({color:0x10201d, specular:0x9a9070, shininess:90, transparent:true, opacity:.86}), false);}
 
   {const c = config.sites.season, F = config.props.frost;
    surfaceMesh(c.x, c.z, F.radius, F.lift,

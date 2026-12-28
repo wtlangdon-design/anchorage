@@ -360,7 +360,7 @@
     "readoutElevation": "Elevation",
     "dawnBehindTemplate": "{km} km behind",
     "dawnAheadTemplate": "{km} km ahead",
-    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK &nbsp; C — VIEW<br>E — SURVEY / READ<br>M — CHART &nbsp; L — LOGBOOK<br>T — TRANSMIT<br>F — FPS &nbsp; V — MUTE",
+    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — SURVEY / READ<br>M — CHART &nbsp; L — LOGBOOK<br>T — TRANSMIT<br>F — FPS &nbsp; V — MUTE",
     "promptSurveying": "Surveying — hold still",
     "promptSurveyTemplate": "survey · {name}",
     "promptReadMarker": "read the marker",
@@ -403,7 +403,7 @@
     "logKindConfession": "Recovered confession"
   },
   "toasts": {
-    "viewHint": "Press <b>C</b> to switch between the visor and over the shoulder.",
+    "viewHint": "Follow the trail west.",
     "visorOn": "Visor view.",
     "visorOff": "Over the shoulder.",
     "nothingHere": "Nothing here.",

@@ -24,7 +24,7 @@
 //     shader chunk is `#elif defined( USE_BUMPMAP )`. So there is no second normal
 //     slot to put a larger-scale relief in. See the note above buildTerrain.
 
-import * as tex from "./textures.js?v=16";
+import * as tex from "./textures.js?v=17";
 
 // TODO(lead): lift into config.json (suggested home: terrain.surface).
 // Nothing here touches the world PRNG: `seed` below is the texture hash's seed,
@@ -51,7 +51,7 @@ const TUNING = {
   patchPeriod: 3, patchOctaves: 2, patchBreakPeriod: 14,
   exposureLow: 0.30, exposureSpan: 0.45,
   roughMin: 0.74, roughMax: 1.0,
-  groundRoughness: 0.98, // material value the map multiplies
+  groundSpecular: 0x14120c, groundShininess: 12, // damp earth, not a mirror
 
   // --- far hills: 18 cones sharing one material, 2100-3700 m out and 82-99% fog.
   hillColour: 0x443c34,  // was a literal in buildFarHills
@@ -505,6 +505,14 @@ export function heightAt(x, z){
 // all three are out. The 20 m tile is the compromise: large enough that only ~4
 // repeats are inside the ~80 m of ground that reads as detailed from eye height,
 // small enough that a 512 map still gives ~4 cm texels.
+let ground=null;
+export function followPlayer(px){
+  if(!ground)return;
+  const view=config.terrain.viewRange, cell=LX/SEGX;
+  const a=Math.max(0,Math.floor((px-view+LX/2)/cell)), b=Math.min(SEGX,Math.ceil((px+view+LX/2)/cell));
+  ground.setDrawRange(a*SEGZ*6,Math.max(0,b-a)*SEGZ*6);
+}
+
 export function buildTerrain(){
   const P=config.terrain.palette, D=P.slopeSampleDistance;
   // A STRIP, not a square: the world is 2800 x 460 now. PlaneGeometry's second
@@ -533,6 +541,11 @@ export function buildTerrain(){
   }
   geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
   geo.computeVertexNormals();
+  // Same triangles, reordered column by column along the trail, so that followPlayer can
+  // draw one contiguous slice of them. The other 2.6 km is behind the fog.
+  const ix=[],row=SEGX+1;
+  for(let a=0;a<SEGX;a++)for(let b=0;b<SEGZ;b++){const p=a+row*b,q=p+row;ix.push(p,q,p+1,q,q+1,p+1)}
+  geo.setIndex(ix);ground=geo;
 
   // PlaneGeometry UVs run 0..1 across each dimension, so on a strip the two repeat
   // counts differ — one tile per tileMetres in BOTH directions, or the ground's
@@ -540,14 +553,12 @@ export function buildTerrain(){
   const repX = LX / TUNING.tileMetres, repZ = LZ / TUNING.tileMetres;
   const normalMap = tex.normalTexture("groundNormal", tex.sizeFor("groundNormal", 512),
     groundHeight, TUNING.normalStrength, { repeat: [repX, repZ] });
-  const roughnessMap = tex.texture("groundRough", tex.sizeFor("groundRough", 256),
-    size => tex.greyPixels(size, groundRoughness), { repeat: [repX, repZ] });
-
-  const mat = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: TUNING.groundRoughness,   // the map scales this down, never up
-    metalness: 0,
-    normalMap, roughnessMap,
+  // Phong and not Standard: the sun is low and dead ahead for the whole walk, and at that
+  // grazing angle a physically-based ground turns into a white mirror whatever its
+  // roughness says. This is wet earth; it wants a little sheen and no more.
+  const mat = new THREE.MeshPhongMaterial({
+    vertexColors: true, normalMap,
+    specular: TUNING.groundSpecular, shininess: TUNING.groundShininess,
     dithering: true                      // the fog gradient bands badly without it
   });
   mat.normalScale.set(TUNING.normalScale, TUNING.normalScale);

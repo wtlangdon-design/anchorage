@@ -20,6 +20,7 @@
   },
   "terrain": {
     "noiseSeed": 7731,
+    "viewRange": 80,
     "baseFrequency": 0.0008,
     "baseAmplitude": 44,
     "detailFrequency": 0.0038,
@@ -50,33 +51,33 @@
     "palette": {
       "_note": "Ground colour, baked into the terrain mesh once at load. Costs nothing at runtime — change these freely. Each triple is r,g,b in 0..1. 'ash' is the flat ground, 'rock' is what steep slopes show, 'broadWarm' drifts the tone slowly across the map so large areas are not one flat colour.",
       "ash": [
-        0.163,
-        0.138,
-        0.11
+        0.07,
+        0.06,
+        0.036
       ],
       "dustFrequency": 0.018,
       "dustGain": [
-        0.07,
-        0.058,
-        0.044
+        0.04,
+        0.04,
+        0.02
       ],
       "fineFrequency": 0.09,
       "fineGain": [
         0.03,
-        0.026,
-        0.022
+        0.028,
+        0.016
       ],
       "broadFrequency": 0.0022,
       "broadOctaves": 2,
       "broadWarm": [
-        0.034,
         0.02,
-        0.004
+        0.018,
+        0.002
       ],
       "rock": [
-        0.101,
-        0.098,
-        0.101
+        0.055,
+        0.055,
+        0.045
       ],
       "rockBlend": 0.62,
       "slopeSampleDistance": 6,
@@ -392,16 +393,17 @@
     }
   },
   "sky": {
+    "domeScale": 0.027,
     "_note": "The sky gradient, baked into the sky shader at load. Triples are r,g,b in 0..1. 'haze' should stay close to render.fogColour — that match is what makes the ground fade into the sky instead of ending at a visible line. 'dither' hides banding in the gradient on 8-bit screens; set it to 0 to switch that off.",
     "horizon": [
-      0.44,
-      0.385,
-      0.33
+      0.31,
+      0.33,
+      0.23
     ],
     "mid": [
-      0.13,
-      0.148,
-      0.19
+      0.15,
+      0.18,
+      0.16
     ],
     "zenith": [
       0.026,
@@ -409,22 +411,14 @@
       0.068
     ],
     "haze": [
-      0.435,
-      0.378,
-      0.322
+      0.26,
+      0.29,
+      0.2
     ],
     "hazeAmount": 0.34,
     "hazePower": 3.0,
-    "sunCore": [
-      1.0,
-      0.78,
-      0.44
-    ],
-    "sunWash": [
-      0.9,
-      0.52,
-      0.26
-    ],
+    "sunCore": [1, 0.88, 0.66],
+    "sunWash": [0.72, 0.5, 0.3],
     "dither": 0.0045,
     "upScale": 1.55,
     "upBias": 0.05,
@@ -903,7 +897,7 @@
     "sunIntensity": 2.9,
     "hemisphereSky": "0x86a06e",
     "hemisphereGround": "0x2e2a1c",
-    "hemisphereIntensity": 0.62,
+    "hemisphereIntensity": 0.95,
     "bounceColour": "0x4e6b3a",
     "bounceIntensity": 0.34,
     "dustCount": 2600,
@@ -957,64 +951,67 @@
     }
   },
   "jungle": {
-    "_note": "THE JUNGLE. Everything that fills the trail, and all of it INSTANCED — one draw call per layer, not one per plant. Five layers, each a count and a size range:\n  canopy      the roof. Wide low-poly crowns on tall stems, thickest where the path.segments canopy value is high and absent where it breaks.\n  trunk       what holds the canopy up. Tapered columns, leaning.\n  understory  the WALL. Dense mid-height mass standing on the bank at the trail's edge; this is what the player reads as impassable, and it is why the containment bank underneath only has to be a couple of metres tall.\n  fern        knee-to-chest growth spilling onto the trail itself.\n  litter      fallen fronds and debris flat on the ground.\nGROWTH STATE is not baked. Every layer's vertex shader is handed the dawn line's position each frame and scales and tints each instance by how far behind that line it stands: still coming up ahead of it, full at it, browning behind it, black in the burn. One uniform a frame; the GPU does the rest. growthRise/growthFull/growthBurn are those distances in metres BEHIND the dawn line.\nTHE CANOPY IS THE SHADE MECHANIC. A rock wall cannot shade a corridor whose sun sits at +x along it, but a roof can. terrain.shadeAt returns the greater of the terrain's own occlusion and the canopy's, and climate.js is untouched — it takes occlusion as a parameter and always did. gapFrequency/gapDepth are the holes in the roof: where the canopy breaks the sun gets in and that ground cooks on schedule.",
+    "_note": "THE JUNGLE. Everything that fills the trail, all of it instanced. Each kind of plant is a layer with a count, a size range and two colours (colour is the shaded base of a leaf, tipColour the lit end). treefern, understory (broad leaves) and shrub are the WALL and share their settings: bandInner/bandOuter is how far from the lane they stand, crowd pushes them toward it, nearScale/fullAt keeps them low beside the lane and tall behind, open is how many still stand in a clearing. trunk and crown are one tree. canopy is the roof, vine hangs from it. lane is the trodden line down the middle where nothing grows; clear is the bare radius kept around camps, graves, sites and the shelter. chunkLength/viewRange: only the plants inside the fog are drawn. If the game is slow, lower the counts here before anything else. THE CANOPY IS THE SHADE MECHANIC: terrain.shadeAt takes the greater of the ground's own shadow and canopyAt, which reads path.segments, not these counts.",
     "canopy": {
       "count": 5200,
-      "minHeight": 13,
-      "heightRange": 9,
-      "minRadius": 5.0,
-      "radiusRange": 4.5,
+      "minHeight": 7.5,
+      "heightRange": 6,
+      "minRadius": 3.2,
+      "radiusRange": 2.8,
       "spread": 26,
-      "lean": 0.22,
-      "colour": "0x24401A",
-      "tipColour": "0x527F2C",
-      "_spreadNote": "spread is how far off the trail centreline the canopy may sit, doubled. It was 150, which put the roof at |z| ~ 143 — on top of the outer walls at |z| 140, not over the trail. Keep it near the trail width or there is no roof and no shade."
+      "colour": "0x1A3212",
+      "tipColour": "0x4F7F2B"
     },
     "trunk": {
-      "count": 2600,
-      "minHeight": 12,
-      "heightRange": 10,
-      "minRadius": 0.22,
-      "radiusRange": 0.5,
-      "spread": 34,
-      "lean": 0.1,
-      "colour": "0x3A2F22",
-      "_spreadNote": "How far beyond the trail edge trunks may stand. Was 150, which threw them past the terrain edge at |z| 170 entirely."
+      "count": 3600,
+      "minHeight": 9,
+      "heightRange": 9,
+      "minRadius": 0.16,
+      "radiusRange": 0.42,
+      "inner": 2.2,
+      "spread": 40,
+      "lean": 0.16,
+      "colour": "0x453F2F"
     },
     "understory": {
-      "count": 9000,
-      "minHeight": 3.2,
-      "heightRange": 3.4,
-      "minRadius": 1.1,
-      "radiusRange": 1.6,
-      "bandInner": 0.2,
-      "bandOuter": 26,
-      "colour": "0x2C4A1B",
-      "tipColour": "0x6E9B33"
+      "count": 11000,
+      "minHeight": 1.7,
+      "heightRange": 2.3,
+      "nearScale": 0.5,
+      "fullAt": 6,
+      "bandInner": 0.3,
+      "bandOuter": 30,
+      "crowd": 1.8,
+      "open": 0.45,
+      "colour": "0x1C3B1A",
+      "tipColour": "0x4F8A34"
     },
     "fern": {
-      "count": 7000,
-      "minScale": 0.55,
-      "scaleRange": 1.1,
-      "reach": 7,
-      "colour": "0x35591F",
-      "tipColour": "0x7FAE3A"
+      "count": 30000,
+      "minScale": 0.45,
+      "scaleRange": 0.8,
+      "reach": 14,
+      "scatter": 0.55,
+      "bank": 42,
+      "bankScale": 1.7,
+      "colour": "0x234A18",
+      "tipColour": "0x74A33A"
     },
     "litter": {
-      "count": 4200,
+      "count": 9000,
       "minScale": 0.6,
-      "scaleRange": 1.4,
-      "reach": 10,
-      "colour": "0x4A3F26"
+      "scaleRange": 0.8,
+      "reach": 6,
+      "colour": "0x5A4426",
+      "tipColour": "0x8E7040"
     },
-    "_growthNote": "The jungle stands in the twilight band AHEAD of you — it survived the night — and the dawn BURNS it behind you. growthMinScale is how tall the growth still stands at the far end of the route; keep it high or the trail ahead renders as stubs and there is no jungle. growthFull is how many metres behind the dawn line the growth stays full before it starts browning; growthBurn is where it is gone. Keep growthBurn near (lethal+lethalMargin)/k = 1280, so the black ground and the lethal ground arrive together.",
+    "_growthNote": "The burn. growthFull is how many metres behind the dawn line the growth stays green before it browns; growthBurn is where it is black. Keep growthBurn near (lethal+lethalMargin)/k = 1280, so the black ground and the lethal ground arrive together. burnScatter is how unevenly neighbouring plants turn; brownColour and burnColour are what they turn to.",
     "growthRise": -1200,
     "growthFull": 500,
     "growthBurn": 1280,
-    "growthMinScale": 0.85,
     "brownColour": "0x7a6330",
     "burnColour": "0x241d16",
-    "_canopyNote": "How the roof turns into occlusion. `canopy` on each path segment is the cover over the TRAIL, which is the thinnest cover anywhere: the herd breaks the growth down along it every ninety days, so the roof there is torn and the sun gets in. offBoost is how much more cover you get by stepping off the trail into growth nothing has walked through, reaching its full extra by offFull metres out. That gradient is doing real work — it makes the DETOURS the shaded places and the main line the exposed one, so safe forward progress is also hot progress. The gap field then punches holes in whatever is left, so a nominally closed stretch still has sun coming through in places. gapDepth is how deep those holes go.",
+    "_canopyNote": "How the roof turns into occlusion. `canopy` on each path segment is the cover over the TRAIL, which is the thinnest cover anywhere: the herd breaks the growth down along it every ninety days, so the roof there is torn and the sun gets in. offBoost is how much more cover you get by stepping off the trail into growth nothing has walked through, reaching its full extra by offFull metres out. That gradient is doing real work \u2014 it makes the DETOURS the shaded places and the main line the exposed one, so safe forward progress is also hot progress. The gap field then punches holes in whatever is left, so a nominally closed stretch still has sun coming through in places. gapDepth is how deep those holes go.",
     "gapFrequency": 0.021,
     "gapOctaves": 2,
     "gapGain": 3.2,
@@ -1026,21 +1023,91 @@
       "minRadius": 1.4,
       "radiusRange": 3.6,
       "lift": 0.06,
-      "opacity": 0.62,
-      "colour": "0x2c3a2e",
+      "opacity": 0.78,
+      "colour": "0x1b2a24",
       "reach": 6,
-      "wetDepth": 1.6
+      "wetDepth": 1.6,
+      "glint": "0x8a7a58",
+      "shininess": 60
     },
-    "_meshNote": "EVERY LAYER IS ONE DRAW CALL. 26k plants in six InstancedMeshes, against 598 individually-drawn rocks before this pass and 300 after it. If you raise a count, you are buying instances, not draw calls — that is the trade this module exists to make.",
+    "_meshNote": "Each layer is cut into chunks along the trail and only the ones near and in front of the camera are drawn: about 60 draw calls and half a million triangles at a time, wherever you stand.",
     "offBoost": 0.46,
     "offFull": 34,
-    "_note_growth": "WHERE THE ONE DAY SITS, in metres BEHIND the dawn line. Negative is ahead of it. These have to be set against where the player actually STANDS relative to that line, which is not obvious: the lethal edge trails the dawn line by about 550 m, so a player running from the heat spends the whole timed run somewhere between 380 m ahead of the line and a few hundred behind it, depending entirely on how much they stop to survey. growthRise was -90 at first, which put the entire visible world inside the 18% stubble zone for anyone who kept walking. At -1000 the growth comes up across the player's whole range instead: young and thin ahead of them, full right behind the line, browning after growthFull, black by growthBurn — which lands in the same place the ground turns lethal. Sprint hard enough and you outrun the growth into bare ground, which is real and is meant to be.",
-    "_lightNote": "These colours and render.hemisphereIntensity are what make the jungle READABLE. The canopy shadows everything under it, so a dark green understory in its own shadow renders as black — the forest was fully built, correctly sized and drawing 348k triangles, and simply could not be seen. If it looks flat or washed out, lower hemisphereIntensity first, then these colours.",
-    "emissiveStrength": 0.2,
-    "_emissiveNote": "Foliage is flat planes with one horizontal normal and the ground decals lie flat, so under a low raking sun they receive almost no diffuse light and render black. A little self-illumination is what makes the jungle readable at all; it is also how leaves actually behave. Lower it if the jungle looks flat or glowing, raise it if it goes dark.",
-    "instanceTint": 0.3,
-    "_tintNote": "instanceTint: how much each plant's colour varies from its neighbours, 0 = every plant identical. Flat uniform colour is what made the jungle read as cardboard."
+    "_note_growth": "WHERE THE ONE DAY SITS, in metres BEHIND the dawn line. Negative is ahead of it. These have to be set against where the player actually STANDS relative to that line, which is not obvious: the lethal edge trails the dawn line by about 550 m, so a player running from the heat spends the whole timed run somewhere between 380 m ahead of the line and a few hundred behind it, depending entirely on how much they stop to survey. growthRise was -90 at first, which put the entire visible world inside the 18% stubble zone for anyone who kept walking. At -1000 the growth comes up across the player's whole range instead: young and thin ahead of them, full right behind the line, browning after growthFull, black by growthBurn \u2014 which lands in the same place the ground turns lethal. Sprint hard enough and you outrun the growth into bare ground, which is real and is meant to be.",
+    "_lightNote": "How bright the jungle is comes from render.hemisphereIntensity (the shade) and render.sunIntensity (the shafts), then these colours. translucency is how much a leaf glows with the sun behind it.",
+    "_emissiveNote": "wind: speed, then how far each height of plant moves. nearFade: a leaf closer to the visor than this many metres thins out instead of filling the screen. alphaTest: lower makes leaves fuller at a distance, higher makes them thinner.",
+    "instanceTint": 0.5,
+    "_tintNote": "instanceTint: how much each plant's colour varies from its neighbours, 0 = every plant identical. Flat uniform colour is what made the jungle read as cardboard.",
+    "treefern": {
+      "count": 6500,
+      "minHeight": 3.0,
+      "heightRange": 3.2,
+      "nearScale": 0.55,
+      "fullAt": 7,
+      "bandInner": 1.0,
+      "bandOuter": 44,
+      "crowd": 1.5,
+      "open": 0.45,
+      "colour": "0x1E3A14",
+      "tipColour": "0x5C8A2E"
+    },
+    "shrub": {
+      "count": 20000,
+      "minHeight": 1.1,
+      "heightRange": 2.0,
+      "nearScale": 0.5,
+      "fullAt": 6,
+      "bandInner": 0.2,
+      "bandOuter": 46,
+      "crowd": 1.5,
+      "open": 0.5,
+      "colour": "0x1B3314",
+      "tipColour": "0x567D2C"
+    },
+    "crown": {
+      "minRadius": 3.2,
+      "radiusRange": 2.2,
+      "colour": "0x1C3613",
+      "tipColour": "0x4C7A2A"
+    },
+    "vine": {
+      "count": 3200,
+      "minLength": 2.5,
+      "lengthRange": 6,
+      "clearance": 2.9,
+      "lowest": 1.0,
+      "colour": "0x20391A",
+      "tipColour": "0x4C7430"
+    },
+    "lane": {
+      "halfWidth": 1.5,
+      "margin": 2.2,
+      "frequency": 0.017,
+      "straight": 25,
+      "gain": 2.2
+    },
+    "clear": {
+      "camp": 6,
+      "grave": 3.2,
+      "site": 4.5,
+      "shelter": 9,
+      "spawn": 2.6
+    },
+    "wind": {
+      "speed": 1.1,
+      "low": 0.05,
+      "tall": 0.035,
+      "high": 0.02,
+      "hang": 0.05
+    },
+    "alphaTest": 0.35,
+    "nearFade": 0.8,
+    "translucency": 0.75,
+    "chunkLength": 25,
+    "viewRange": 50,
+    "burnScatter": 160,
+    "burnStep": 10
   },
-  "buildStamp": "BUILD 07-30 #16 · foliage colour",
+  "buildStamp": "BUILD 12-28 #17 · jungle rebuilt",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }

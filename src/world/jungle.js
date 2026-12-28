@@ -1,4 +1,4 @@
-import * as tex from "./textures.js?v=16";
+import * as tex from "./textures.js?v=17";
 
 // world/jungle.js — what fills the trail.
 //
@@ -8,22 +8,23 @@ import * as tex from "./textures.js?v=16";
 // arrives. The player is walking inside that one day. Ahead of them it is still
 // coming up; behind them it is burning.
 //
-// FIVE LAYERS, FIVE DRAW CALLS. Everything is a THREE.InstancedMesh — one geometry,
-// one material, one draw call per layer, however many thousand plants are in it.
-// Nothing here creates a mesh per object; that is the whole reason a jungle this
-// dense can cost less than the rock corridor it replaced.
+// LAYERS AND CHUNKS. Each kind of plant is one geometry and one material, built once
+// and instanced. Each layer is cut into chunks along the trail, and only the chunks
+// inside the fog are drawn: the fog closes at about sixty metres and the trail is
+// 2.8 km long, so a chunk that is not drawn is a chunk nobody could have seen. That
+// is what pays for real leaves instead of flat cards.
 //
-//   canopy      the roof, and the shade mechanic
-//   trunk       what holds it up
-//   understory  the WALL — the dense mid-height mass on the bank at the trail's edge
-//   fern        knee-to-chest growth spilling onto the trail
-//   litter      fallen fronds flat on the ground
-//   water       standing water in the low ground, since dawn just passed
+//   canopy, vine      the roof, and the shade mechanic
+//   trunk, crown      what holds it up
+//   treefern, broadleaf, shrub   the WALL, from the lane's edge outward
+//   fern              knee-high growth spilling onto the lane
+//   litter            fallen leaves flat on the ground
+//   water             standing water in the low ground, since dawn just passed
 //
-// GROWTH STATE IS NOT BAKED. Each layer's vertex shader is handed the dawn line's
-// position once a frame and scales and tints every instance by how far behind that
-// line it stands. One uniform per layer per frame and the GPU does the rest — which
-// is the only way this can be per-plant without being per-object.
+// THE LANE. The floor of the trail is up to twenty metres wide; laneAt() is the
+// trodden line down it, three or four metres across, and nothing standing is placed
+// on it. Plants have no collision, so this narrows what you see and not what you can
+// walk on.
 //
 // THE CANOPY IS THE SHADE. A rock wall cannot shade a corridor whose sun sits at +x
 // along it; a roof can. canopyAt() is what terrain.shadeAt folds into its occlusion,
@@ -35,8 +36,8 @@ import * as tex from "./textures.js?v=16";
 
 let THREE, scene, rand, heightAt, fbm, config, plan;
 let J, LX, LZ;
-const layers = [];          // every InstancedMesh, so the downgrade can thin them
-const shaders = [];         // every compiled shader, so the dawn uniform can be set
+const layers = [];          // every chunk of every layer: { name, mesh, full, x, tints, dawn }
+const shaders = [];         // every compiled foliage shader, so the wind can be driven
 
 export function initJungle(cfg, story, deps){
   THREE = deps.THREE; scene = deps.scene; rand = deps.rand;
@@ -79,10 +80,10 @@ export function canopyAt(x, z){
 /* ------------------------------------------------------------- what you hear ---
    Two more pure queries, for the soundfield. They are here rather than in the
    audio module because they are facts about the planet, not about the mix, and
-   because growthAt has to agree with the growth shader below to the decimal — if
+   because growthAt has to agree with ageTint below — if
    the insects are loud where the plants are drawn black, the world is lying. */
 
-// How alive the growth is at this x, 0..1. Exactly what the vertex shader computes:
+// How alive the growth is at this x, 0..1. The burn ageTint paints:
 // nothing ahead of growthRise, rising to full at the dawn line, browning after
 // growthFull, gone by growthBurn. `behind` is metres BEHIND the dawn line, so it is
 // negative ahead of it.
@@ -106,347 +107,556 @@ export function wetnessAt(x, z){
 
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
-/* ---------------------------------------------------------------- shaders ---
-   GLSL wants "1.0", never "1" — config numbers go through these. */
-const f = n => Number(n).toFixed(5);
-const hex = v => { const n = Number(v);
-  return `vec3(${f(((n >> 16) & 255) / 255)},${f(((n >> 8) & 255) / 255)},${f((n & 255) / 255)})`; };
+/* ------------------------------------------------------------- the lane --- */
 
-// The growth shader, shared by every standing layer. `age` runs 0 at the dawn line
-// to 1 deep in the burn; `rise` runs 0 ahead of the line to 1 at it.
-//
-// One subtlety worth knowing: instanceMatrix[3] is the instance's translation, so
-// instanceMatrix[3][0] is its world x. That is how each plant knows where it stands
-// without a per-instance attribute of its own.
-/* The growth shader is gone.
- *
- * It injected hand-written GLSL into three's Lambert shader to do three things:
- * a base-to-tip colour gradient, browning and burning behind the dawn line, and a
- * per-vertex growth scale. It was written blind, nobody ever saw it render, and it
- * made every plant invisible for thirteen builds. All three effects are achievable
- * with stock three.js features that are far harder to get wrong:
- *
- *   base-to-tip gradient -> baked into the geometry as vertex colours, once
- *   browning and burning -> per-instance colour, refreshed when the band moves
- *   growth scale         -> dropped; it was never visible and it cost us the module
- *
- * If you want the shader back, it is in git history at build #13.
- */
-function tintByHeight(geo, baseHex, tipHex){
-  const pos = geo.getAttribute("position");
-  let lo = Infinity, hi = -Infinity;
-  for(let i = 0; i < pos.count; i++){ const y = pos.getY(i); if(y < lo) lo = y; if(y > hi) hi = y; }
-  const span = Math.max(1e-6, hi - lo);
-  const base = new THREE.Color(Number(baseHex)), tip = new THREE.Color(Number(tipHex));
-  const c = new THREE.Color(), arr = [];
-  for(let i = 0; i < pos.count; i++){
-    c.copy(base).lerp(tip, Math.pow((pos.getY(i) - lo) / span, 0.85));
-    arr.push(c.r, c.g, c.b);
+// The trodden line: where along z it runs at this x, and how wide it is.
+function laneAt(x, p){
+  const L = J.lane;
+  const room = Math.max(0, p.halfWidth - L.halfWidth - L.margin);
+  // straight where the player wakes up, so the first thing they see is the way on
+  const settle = Math.max(0, Math.min(1, (x - config.player.spawn.x - L.straight) / L.straight));
+  const sway = Math.max(-1, Math.min(1, fbm(x * L.frequency, 9.7, 2) * L.gain)) * settle;
+  return { z: p.centre + sway * room, half: L.halfWidth };
+}
+
+// The centre of the lane, for anything that needs to stand on it.
+export const laneCentre = x => laneAt(x, plan(x)).z;
+
+// Things the player has to be able to see and stand at: never grow over them.
+let CLEAR = [];
+function collectClear(){
+  const c = J.clear, out = [];
+  const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
+  all(config.camps, c.camp); all(config.graves, c.grave); all(config.sites, c.site);
+  out.push([config.shelter.x, config.shelter.z, c.shelter]);
+  out.push([config.player.spawn.x, config.player.spawn.z, c.spawn]);
+  return out;
+}
+// `pad` is how far the plant itself reaches.
+function blocked(x, z, p, pad){
+  for(const c of CLEAR){ const dx = x - c[0], dz = z - c[1], r = c[2] + pad; if(dx * dx + dz * dz < r * r) return true; }
+  const l = laneAt(x, p);
+  if(Math.abs(z - l.z) < l.half + pad) return true;
+  // the walk out to a finding at the head of a pocket
+  for(const k in config.sites){ const s = config.sites[k];
+    if(s && Number.isFinite(s.x) && Math.abs(x - s.x) < l.half + pad && (z - l.z) * (z - s.z) < 0) return true; }
+  return false;
+}
+
+/* -------------------------------------------------------------- textures ---
+   White leaves on nothing, with their own shading, so the vertex colour decides the
+   green. Drawn with the base at the bottom of the canvas: canvas textures are flipped,
+   so the bottom of the drawing is v=0, which is where a leaf joins its stem. */
+
+const grey = v => `rgb(${v},${v},${v})`;
+// one pointed leaf from (x,y) along angle a
+function drawLeaf(ctx, x, y, a, len, wid, v){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = grey(v); ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(len * .25, -wid, len * .7, -wid * .8, len, 0);
+  ctx.bezierCurveTo(len * .7, wid * .8, len * .25, wid, 0, 0); ctx.fill();
+  // half the leaf is turned from the light, and the vein catches it
+  ctx.fillStyle = grey(Math.round(v * .78)); ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(len * .25, wid, len * .7, wid * .8, len, 0); ctx.fill();
+  ctx.restore();
+}
+const STRIP = .07;
+const leafTexture = (name, size, draw) => {
+  const t = tex.drawTexture(name, tex.sizeFor(name, size), (ctx, s) => {
+    // the bottom strip is kept for bark: a tube on a leaf material samples the solid
+    // patch there, and a leaf starts just above it (STRIP)
+    ctx.save(); ctx.scale(1, 1 - STRIP); draw(ctx, s); ctx.restore();
+    ctx.fillStyle = grey(200); ctx.fillRect(0, s * (1 - STRIP * .8), s, s * STRIP);
+  }, {});
+  if(t){ t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.premultiplyAlpha = true; t.needsUpdate = true; }
+  return t;
+};
+
+// A fern frond: paired leaflets swept toward the tip, longest a third of the way up.
+const frondTexture = () => leafTexture("frond", 256, (ctx, s) => {
+  const n = 17;
+  for(let i = 0; i < n; i++){
+    const t = i / n, y = s * (.97 - t * .9);
+    const len = s * .49 * Math.pow(Math.sin(Math.PI * Math.min(1, .2 + t * .82)), .8);
+    const wid = s * .030 * (1 - t * .35), v = 205 + (i * 37 % 50);
+    drawLeaf(ctx, s / 2, y, -.42 - t * .35, len, wid, v);
+    drawLeaf(ctx, s / 2, y, Math.PI + .42 + t * .35, len, wid, v - 18);
   }
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(arr, 3));
-  return geo;
-}
+  ctx.strokeStyle = grey(170); ctx.lineWidth = s * .018; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(s / 2, s); ctx.lineTo(s / 2, s * .05); ctx.stroke();
+});
 
-// Flat quads read as pale cardboard slabs. An alpha mask cut into the quad is what
-// turns a rectangle into a leaf, and it is the single technique that separates
-// "green blocks" from "foliage". Painted in code, no asset files.
-function addPlanarUVs(geo){
-  if(geo.getAttribute("uv")) return geo;
-  const p = geo.getAttribute("position");
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for(let i = 0; i < p.count; i++){
-    const x = p.getX(i), y = p.getY(i);
-    if(x < x0) x0 = x; if(x > x1) x1 = x;
-    if(y < y0) y0 = y; if(y > y1) y1 = y;
+// A broad leaf: one blade, ribbed, torn at the edge the way wind tears a banana leaf.
+const broadTexture = () => leafTexture("broadleaf", 256, (ctx, s) => {
+  const m = s / 2;
+  ctx.fillStyle = grey(215); ctx.beginPath(); ctx.moveTo(m, s);
+  ctx.bezierCurveTo(s * -.08, s * .78, s * .02, s * .3, m, s * .01);
+  ctx.bezierCurveTo(s * .98, s * .3, s * 1.08, s * .78, m, s); ctx.fill();
+  ctx.globalCompositeOperation = "source-atop";
+  for(let i = 0; i < 26; i++){
+    const y = s * (1.02 - i * .042);
+    ctx.strokeStyle = i % 2 ? grey(178) : grey(240); ctx.lineWidth = s * .011;
+    for(const d of [-1, 1]){ ctx.beginPath(); ctx.moveTo(m, y);
+      ctx.quadraticCurveTo(m + d * s * .25, y - s * .07, m + d * s * .52, y - s * .2); ctx.stroke(); }
   }
-  const sx = Math.max(1e-6, x1 - x0), sy = Math.max(1e-6, y1 - y0), uv = [];
-  for(let i = 0; i < p.count; i++)
-    uv.push((p.getX(i) - x0) / sx, (p.getY(i) - y0) / sy);
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  return geo;
-}
+  ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.fillRect(m, 0, m, s);
+  ctx.strokeStyle = grey(255); ctx.lineWidth = s * .022;
+  ctx.beginPath(); ctx.moveTo(m, s); ctx.lineTo(m, s * .03); ctx.stroke();
+  ctx.globalCompositeOperation = "destination-out";
+  for(const [d, y, w] of [[-1, .30, .10], [-1, .52, .15], [-1, .70, .08], [1, .24, .09], [1, .44, .13], [1, .63, .16]]){
+    ctx.beginPath(); ctx.moveTo(m + d * s * .16, s * (y + .07));
+    ctx.lineTo(m + d * s * .55, s * (y - .12)); ctx.lineTo(m + d * s * .55, s * (y - .12 + w)); ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+});
 
-// A frond: central rib, leaflets stepping out and shortening toward the tip.
-function frondMask(){
-  return tex.texture("frond", tex.sizeFor("frond", 128), (size) => tex.fillPixels(size, (x, y, a, i) => {
-      const u = x / size, v = y / size;            // v=0 base, v=1 tip
-      const dx = Math.abs(u - 0.5);
-      const taper = Math.pow(1 - v, 0.55);          // narrows toward the tip
-      const rib = dx < 0.035 * taper + 0.008;
-      // leaflets: a comb along the rib, alternating, shrinking with height
-      const comb = Math.pow(Math.abs(Math.sin((v * 30 + (u > 0.5 ? 0.5 : 0)) * Math.PI)), 0.6);
-      const reach = 0.30 * taper * (0.18 + 0.82 * comb);   // deeper gaps between leaflets
-      const leaf = dx < reach && v < 0.985;
-      const on = rib || leaf;
-      a[i] = a[i + 1] = a[i + 2] = 255;
-      a[i + 3] = on ? 255 : 0;
-    }), { srgb: false });
-}
+// A spray: a twig with many small leaves. Shrubs, canopy and vines are made of these.
+const sprayTexture = () => leafTexture("spray", 256, (ctx, s) => {
+  ctx.strokeStyle = grey(120); ctx.lineWidth = s * .012;
+  const twig = (x0, y0, a, len, n) => {
+    const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    for(let i = 1; i <= n; i++){
+      const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+      const v = 165 + ((i * 53 + Math.round(a * 40)) % 85 + 85) % 85;
+      drawLeaf(ctx, x, y, a - .85, s * .17, s * .042, v);
+      drawLeaf(ctx, x, y, a + .85, s * .16, s * .042, v - 22);
+    }
+    drawLeaf(ctx, x1, y1, a, s * .15, s * .04, 235);
+  };
+  const m = s / 2, up = -Math.PI / 2;
+  twig(m, s * .80, up - .95, s * .36, 4); twig(m, s * .80, up + .95, s * .36, 4);
+  twig(m, s * .60, up - .75, s * .38, 4); twig(m, s * .60, up + .75, s * .38, 4);
+  twig(m, s * .98, up, s * .80, 7);
+});
 
-// A canopy crown seen from below: dense in the middle, ragged at the rim.
-function crownMask(){
-  return tex.texture("crown", tex.sizeFor("crown", 128), (size) => tex.fillPixels(size, (x, y, a, i) => {
-      const u = x / size, v = y / size;
-      const dx = u - 0.5, dy = v - 0.5;
-      const r = Math.hypot(dx, dy) * 2;
-      const ang = Math.atan2(dy, dx);
-      const ragged = 0.78 + 0.20 * Math.sin(ang * 7) + 0.10 * Math.sin(ang * 17 + 1.3);
-      const gap = tex.fbmTile(u * 6, v * 6, 6, 3, 21) > 0.72;   // holes to see sky through
-      a[i] = a[i + 1] = a[i + 2] = 255;
-      a[i + 3] = (r < ragged && !gap) ? 255 : 0;
-    }), { srgb: false });
-}
-
-// Scattered fallen leaves, so the ground decals are not solid plates.
-function litterMask(){
-  return tex.texture("litterleaves", tex.sizeFor("litterleaves", 128), (size) => tex.fillPixels(size, (x, y, a, i) => {
-      const u = x / size, v = y / size;
-      const n = tex.fbmTile(u * 5, v * 5, 5, 3, 7);
-      a[i] = a[i + 1] = a[i + 2] = 255;
-      a[i + 3] = n > 0.52 ? 255 : 0;
-    }), { srgb: false });
-}
-
-function foliageMaterial(baseHex, mask){
+/* -------------------------------------------------------------- material ---
+   Stock Lambert, plus three small edits: wind, light through the leaf, and thinning
+   out the leaf right in front of the visor. Every edit is a string replace against a
+   named three.js chunk; if one ever fails to match, that effect is lost and the plant
+   still draws. (An earlier shader here made every plant invisible for thirteen builds
+   because nobody looked. Look at it after you change it.) */
+function foliageMaterial(map, wind){
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  // alphaTest, not transparent: no sorting cost, no blend order bugs, and it cuts a
-  // leaf silhouette out of the quad instead of leaving a solid slab.
-  if(mask){ m.map = mask; m.alphaTest = 0.45; }
-  // Foliage is flat planes with one horizontal normal; under a raking sun they take
-  // almost no diffuse light. A little self-illumination is what makes a jungle read,
-  // and it is also how leaves behave.
-  if(J.emissiveStrength > 0)
-    m.emissive = new THREE.Color(Number(baseHex)).multiplyScalar(J.emissiveStrength);
+  if(map){ m.map = map; m.alphaTest = J.alphaTest; }
+  const W = J.wind, g = n => Number(n).toFixed(5);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uT = { value: 0 };
+    if(wind > 0) sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+      `#include <begin_vertex>
+       #ifdef USE_INSTANCING
+         float ph = instanceMatrix[3][0] * 0.31 + instanceMatrix[3][2] * 0.23;
+         float bend = ${g(wind)} * dot(position, position);
+         transformed.x += sin(uT * ${g(W.speed)} + ph + position.z * 2.0) * bend;
+         transformed.y += sin(uT * ${g(W.speed * 1.7)} + ph * 1.7 + position.x * 3.0) * bend * 0.5;
+         transformed.z += cos(uT * ${g(W.speed * .8)} + ph * 1.3) * bend * 0.7;
+       #endif`);
+    let fs = sh.fragmentShader;
+    if(map){
+      // the map is premultiplied so its edges do not go dark as it shrinks with distance
+      fs = fs.replace("#include <map_fragment>",
+        `vec4 leaf = texture2D(map, vUv);
+         diffuseColor *= vec4(leaf.rgb / max(leaf.a, 0.02), leaf.a);
+         #ifdef USE_FOG
+           if(fogDepth < ${g(J.nearFade)} && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > fogDepth / ${g(J.nearFade)}) discard;
+         #endif`);
+      // a leaf with the sun behind it glows; both faces see both lights
+      fs = fs.replace("( gl_FrontFacing ) ? vLightFront : vLightBack", `vLightFront + vLightBack * ${g(J.translucency)}`)
+             .replace("( gl_FrontFacing ) ? vIndirectFront : vIndirectBack", "vIndirectFront");
+    }
+    sh.fragmentShader = fs;
+    shaders.push(sh);
+  };
+  m.customProgramCacheKey = () => "jungle" + (map ? 1 : 0) + "/" + wind;
   return m;
 }
 
-
 /* -------------------------------------------------------------- geometry ---
-   Low-poly and cheap. Every one of these is built ONCE and instanced, so the
-   vertex count here is paid once no matter how many thousands stand on the trail. */
+   Built once each and instanced. Everything is made of one thing: a leaf that leaves
+   its stem at an angle and bends over under its own weight. The shapes are art, so
+   they are written here and not in config; h() is a fixed scatter for arranging the
+   leaves of one plant, not a random stream. */
 
-// A crown: one squashed cone of leaf mass. Six sides is plenty under this fog.
-function crownGeometry(){
-  return new THREE.ConeGeometry(1, 1, 6, 1, true);
+const h = n => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+const mesh = () => ({ p: [], n: [], c: [], u: [], i: [] });
+function finish(o){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(o.p, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(o.n, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(o.c, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(o.u, 2));
+  g.setIndex(o.i); return g;
 }
-// A tapered column. Five sides, open-ended — nobody sees the top of a trunk under a canopy.
-function trunkGeometry(){
-  return new THREE.CylinderGeometry(0.55, 1, 1, 5, 1, true);
+const rgb = v => new THREE.Color(Number(v)).convertSRGBToLinear();
+
+// o: x,y,z root · az heading · pitch angle off the horizon at the root · droop how far
+// it bends by the tip · len · wid · segs · fold how far the edges lift · dark 0..1 shade at the root
+function leaf(m, base, tip, o){
+  const { x = 0, y = 0, z = 0, az, pitch, droop, len, wid, segs = 4, fold = .25, dark = .45, v = 1 } = o;
+  const ca = Math.cos(az), sa = Math.sin(az), start = m.p.length / 3;
+  let r = 0, up = 0;
+  for(let k = 0; k <= segs; k++){
+    const t = k / segs, a = pitch - droop * t;
+    if(k){ const am = pitch - droop * (t - .5 / segs); r += Math.cos(am) * len / segs; up += Math.sin(am) * len / segs; }
+    const nr = -Math.sin(a), ny = Math.cos(a);          // out of the leaf's upper face
+    const shade = (dark + (1 - dark) * Math.min(1, t * 1.6)) * v;
+    for(const e of [-1, 0, 1]){
+      const w = e * wid * .5, lift = Math.abs(e) * wid * fold * .5;
+      const rr = r + nr * lift, yy = up + ny * lift;
+      m.p.push(x + ca * rr - sa * w, y + yy, z + sa * rr + ca * w);
+      let nx = ca * nr + sa * e * fold, nyy = ny + .55, nz = sa * nr - ca * e * fold;
+      const l = Math.hypot(nx, nyy, nz) || 1; m.n.push(nx / l, nyy / l, nz / l);
+      const q = Math.pow(t, .8);
+      m.c.push((base.r + (tip.r - base.r) * q) * shade, (base.g + (tip.g - base.g) * q) * shade, (base.b + (tip.b - base.b) * q) * shade);
+      m.u.push((e + 1) / 2, STRIP + .012 + t * (.985 - STRIP));
+    }
+    if(k) for(const e of [0, 1]){ const b = start + k * 3 + e, d = b - 3; m.i.push(d, d + 1, b, d + 1, b + 1, b); }
+  }
 }
-// A frond: two crossed quads, so it has mass from every angle for four triangles.
-function frondGeometry(){
-  const p = [], idx = [];
-  const quad = (ax, az) => {
-    const b = p.length / 3;
-    p.push(-ax, 0, -az, ax, 0, az, ax, 1, az, -ax, 1, -az);
-    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  };
-  quad(0.5, 0); quad(0, 0.5);
+// A tapered tube through points [x,y,z,r].
+function tube(m, col, pts, sides, dark = 1){
+  const start = m.p.length / 3;
+  pts.forEach((q, k) => { for(let s = 0; s <= sides; s++){
+    const a = s / sides * Math.PI * 2, rib = 1 + .1 * Math.sin(a * 3 + 1);
+    m.p.push(q[0] + Math.cos(a) * q[3] * rib, q[1], q[2] + Math.sin(a) * q[3] * rib);
+    m.n.push(Math.cos(a), .15, Math.sin(a));
+    const v = (.72 + .28 * h(s % sides + 11) ) * (k === 0 ? dark : 1) * (.85 + .3 * h(k * 7 + s % sides));
+    m.c.push(col.r * v, col.g * v, col.b * v); m.u.push(.5, STRIP * .3);
+    if(k && s){ const b = start + k * (sides + 1) + s, d = b - sides - 1; m.i.push(d - 1, b - 1, d, d, b - 1, b); }
+  } });
+}
+
+function fernGeometry(a, b){
+  const m = mesh(), n = 9;
+  for(let i = 0; i < n; i++) leaf(m, a, b, { az: i * 2.4 + h(i) * .5, pitch: 1.25 - (i / n) * .55, droop: 1.35 + h(i + 20) * .6,
+    len: .85 + h(i + 40) * .35, wid: .36, segs: 4, v: .8 + h(i + 60) * .35 });
+  return finish(m);
+}
+function treefernGeometry(a, b, bark){
+  const m = mesh(), n = 13, top = .62;
+  tube(m, bark, [[0, 0, 0, .05], [.015, .3, .01, .032], [0, top, 0, .036]], 6, .6);
+  for(let i = 0; i < n; i++) leaf(m, a, b, { y: top - .01, az: i * 2.4 + h(i) * .4, pitch: 1.15 - (i / n) * .85, droop: 1.15 + h(i + 5) * .5,
+    len: .62 + h(i + 9) * .2, wid: .22, segs: 5, v: .8 + h(i + 3) * .35 });
+  return finish(m);
+}
+function broadleafGeometry(a, b){
+  const m = mesh(), n = 9;
+  for(let i = 0; i < n; i++){
+    const az = i * 2.4 + h(i) * .6, st = .12 + h(i + 8) * .30, r = .05 + h(i + 2) * .05;
+    const x = Math.cos(az) * r, z = Math.sin(az) * r;
+    tube(m, a, [[0, 0, 0, .012], [x, st, z, .008]], 3, .5);
+    leaf(m, a, b, { x, y: st, z, az, pitch: 1.35 - (i / n) * .7, droop: 1.3 + h(i + 30) * .7,
+      len: .55 + h(i + 50) * .25, wid: .20 + h(i + 70) * .07, segs: 5, fold: .3, dark: .55, v: .75 + h(i + 90) * .4 });
+  }
+  return finish(m);
+}
+function shrubGeometry(a, b){
+  const m = mesh(), n = 20;
+  for(let i = 0; i < n; i++){
+    const az = i * 2.4, lv = i / n, r = .22 * (1 - lv * .6) * h(i + 4);
+    leaf(m, a, b, { x: Math.cos(az) * r, y: lv * .55, z: Math.sin(az) * r, az: az + h(i) - .5,
+      pitch: .35 + lv * .9 + h(i + 6) * .3, droop: .5 + h(i + 7) * .5, len: .46 + h(i + 15) * .16, wid: .42, segs: 2,
+      dark: .35 + lv * .4, v: .65 + lv * .4 + h(i + 33) * .15 });
+  }
+  return finish(m);
+}
+// Unit height, foot at the origin, ending where the crown sits.
+function trunkGeometry(col){
+  const m = mesh(), pts = [[0, 0, 0, 1.9], [0, .02, 0, 1.35], [0, .07, 0, 1.02]];
+  for(let k = 1; k <= 5; k++){ const t = .07 + k * .186; pts.push([Math.sin(t * 2.6) * .9, t, Math.sin(t * 3.7 + 1) * .5 - .42, 1 - t * .5]); }
+  const last = pts[pts.length - 1]; for(const q of pts){ q[0] -= last[0] * q[1]; q[2] -= last[2] * q[1]; }
+  tube(m, col, pts, 8, .55);
+  return finish(m);
+}
+// Radius about 1, hung from the top of a trunk.
+function crownGeometry(a, b){
+  const m = mesh(), n = 15;
+  for(let i = 0; i < n; i++) leaf(m, a, b, { az: i * 2.4 + h(i) * .4, pitch: .95 - (i / n) * .95, droop: .9 + h(i + 5) * .6,
+    len: .95 + h(i + 9) * .3, wid: .34, segs: 5, dark: .4, v: .7 + h(i + 3) * .4 });
+  return finish(m);
+}
+// A loose raft of sprays: the roof, with sky through it.
+function canopyGeometry(a, b){
+  const m = mesh(), n = 22;
+  for(let i = 0; i < n; i++){
+    const az = i * 2.4, r = Math.sqrt(i / n) * .62;
+    leaf(m, a, b, { x: Math.cos(az) * r, y: (h(i) - .5) * .34, z: Math.sin(az) * r, az: az + (h(i + 1) - .5) * 1.6,
+      pitch: .35 - h(i + 2) * .5, droop: .5 + h(i + 3) * .5, len: .5 + h(i + 4) * .2, wid: .46, segs: 2, dark: .6, v: .6 + h(i + 5) * .5 });
+  }
+  return finish(m);
+}
+// Hangs from the origin down to -1.
+function vineGeometry(a, b, bark){
+  const m = mesh();
+  for(let s = 0; s < 3; s++){
+    const ox = (h(s) - .5) * .16, oz = (h(s + 9) - .5) * .16, len = .6 + h(s + 4) * .4;
+    tube(m, bark, [[ox, 0, oz, .0035], [ox * 1.3, -len * .5, oz * .6, .0028], [ox, -len, oz, .002]].reverse(), 3);
+    for(let i = 0; i < 7; i++) leaf(m, a, b, { x: ox, y: -len * (.22 + i * .125), z: oz, az: i * 2.4 + s, pitch: -.2, droop: .9,
+      len: .085, wid: .075, segs: 1, dark: .7, v: .7 + h(i + s * 7) * .4 });
+  }
+  return finish(m);
+}
+// Fallen leaves, scattered over a metre or so, each lying nearly flat.
+function litterGeometry(a, b){
+  const m = mesh();
+  for(let i = 0; i < 9; i++){ const az = i * 2.4, r = Math.sqrt(i / 9) * .8;
+    leaf(m, a, b, { x: Math.cos(az) * r, y: .01 + h(i) * .02, z: Math.sin(az) * r, az: h(i + 3) * 6.28, pitch: .22, droop: .4,
+      len: .3 + h(i + 6) * .25, wid: .13 + h(i + 2) * .08, segs: 2, dark: .8, v: .5 + h(i + 5) * .7 }); }
+  return finish(m);
+}
+function pondGeometry(){
+  const p = [0, 0, 0], n = [0, 1, 0], idx = [], s = 18;
+  for(let i = 0; i < s; i++){ const a = i / s * Math.PI * 2, r = .5 * (.82 + .18 * Math.sin(a * 2 + 1) + .1 * Math.sin(a * 5));
+    p.push(Math.cos(a) * r, 0, Math.sin(a) * r); n.push(0, 1, 0); idx.push(0, (i + 1) % s + 1, i + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  g.setIndex(idx); g.computeVertexNormals();
-  return g;
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3));
+  g.setIndex(idx); return g;
 }
-// Flat on the ground, so one quad is the whole thing.
-function litterGeometry(){
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(
-    [-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5], 3));
-  // Wound the other way this produced a normal of (0,-1,0) — a flat decal lying on
-  // the ground with its face pointing INTO it, so it took no light from above and
-  // rendered black. Reversed, the normal is (0,+1,0).
-  g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals();
-  return g;
+
+// Where a plant's foot goes: the ground as it is DRAWN. The mesh is coarser than heightAt
+// (four metres by two), and on a bank the two disagree by more than a root's depth, which
+// buries some plants and floats others. So read the same triangle the player sees.
+let corner = null;
+function footing(x, z){
+  const w = config.world, nx = w.segmentsX, nz = w.segmentsZ, cx = LX / nx, cz = LZ * 2 / nz;
+  if(!corner) corner = new Map();
+  const at = (a, b) => { const k = a * 4096 + b; let v = corner.get(k);
+    if(v === undefined) corner.set(k, v = heightAt(a * cx - LX / 2, b * cz - LZ)); return v; };
+  const u = (x + LX / 2) / cx, v = (z + LZ) / cz;
+  const a = Math.max(0, Math.min(nx - 1, Math.floor(u))), b = Math.max(0, Math.min(nz - 1, Math.floor(v)));
+  const s = u - a, t = v - b;
+  return s + t < 1 ? at(a, b) * (1 - s - t) + at(a, b + 1) * t + at(a + 1, b) * s
+                   : at(a + 1, b + 1) * (s + t - 1) + at(a, b + 1) * (1 - s) + at(a + 1, b) * (1 - t);
 }
 
 /* ----------------------------------------------------------------- build ---
    The draw order is the PRNG order. Every layer takes exactly the same number of
-   draws per candidate whether or not the candidate is used, so retuning a count
-   moves that layer and nothing before it. */
+   draws per candidate whether or not the candidate is used, so retuning where plants
+   may stand never moves what is built after them. */
 
 let PLACED = null;   // counts, for the report and the tests
 
 function place(count, pick){
-  // pick(x, z, p) returns a Matrix4-ready {pos, rotY, scale} or null to skip. The
-  // draws happen before the decision, so the count is fixed.
   const out = [];
   const x0 = -LX / 2 + 20, x1 = LX / 2 - 20;
   for(let i = 0; i < count; i++){
     const x = x0 + rand() * (x1 - x0);
-    const r1 = rand(), r2 = rand(), r3 = rand(), r4 = rand();
-    const p = plan(x);
-    const o = pick(x, p, r1, r2, r3, r4);
-    if(o) out.push(o);
+    const r1 = rand(), r2 = rand(), r3 = rand(), r4 = rand(), r5 = rand();
+    const o = pick(x, plan(x), r1, r2, r3, r4);
+    if(o){ o.tint = r5; out.push(o); }
   }
   return out;
 }
 
-function build(name, geo, mat, list, cast){
-  // One central bound for every layer. Previously only the trunk layer checked its
-  // z at all, and it checked against the world's LENGTH instead of its half-width,
-  // so four of the six layers could be placed outside the walls the player stands
-  // between — or off the terrain entirely. Anything non-finite is dropped too: a NaN
-  // in an instance matrix silently kills the whole draw call, not just that instance.
+function build(name, geo, mat, list, opt = {}){
+  // One central bound for every layer. Anything non-finite is dropped too: a NaN in an
+  // instance matrix silently kills the whole draw call, not just that instance.
   const limit = LZ;
   list = list.filter(o => o
     && Number.isFinite(o.x) && Number.isFinite(o.y) && Number.isFinite(o.z)
     && Number.isFinite(o.sx) && Number.isFinite(o.sy)
     && Math.abs(o.z) <= limit);
-  const im = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(),
-        v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0),
-        tintC = new THREE.Color();
-  list.forEach((o, i) => {
-    q.setFromAxisAngle(up, o.rotY);
-    v.set(o.x, o.y, o.z); sc.set(o.sx, o.sy, o.sx);
-    m.compose(v, q, sc); im.setMatrixAt(i, m);
-    // a flat uniform green reads as cardboard; a little variation reads as a plant
-    if(im.setColorAt && J.instanceTint > 0){
-      const t = 1 - J.instanceTint * 0.5 + rand() * J.instanceTint;
-      tintC.setRGB(t, t * (0.94 + rand() * 0.12), t * 0.9);
-      im.setColorAt(i, tintC);
-    }
-  });
-  im.count = list.length;
-  im.instanceMatrix.needsUpdate = true;
-  if(im.instanceColor) im.instanceColor.needsUpdate = true;
-  im.frustumCulled = false;      // the instances span the whole trail; one bounds test would keep them all
-  im.castShadow = !!cast; im.receiveShadow = true;
-  scene.add(im);
-  layers.push({ name, mesh: im, full: list.length });
-  return im;
+  const size = J.chunkLength, chunks = new Map();
+  for(const o of list){ const k = Math.floor(o.x / size); if(!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(o); }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(),
+        v = new THREE.Vector3(), sc = new THREE.Vector3();
+  let depth = null;
+  if(opt.cast && mat.map) depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: J.alphaTest });
+  for(const [k, items] of chunks){
+    const im = new THREE.InstancedMesh(geo, mat, items.length);
+    const tints = opt.plain ? null : new Float32Array(items.length);
+    items.forEach((o, i) => {
+      e.set(o.tiltX || 0, o.rotY, o.tiltZ || 0); q.setFromEuler(e);
+      v.set(o.x, o.y, o.z); sc.set(o.sx, o.sy, o.sx);
+      m.compose(v, q, sc); im.setMatrixAt(i, m);
+      if(tints){ tints[i] = o.tint; im.setColorAt(i, WHITE()); }
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.frustumCulled = false;     // three would test the one plant at the origin, not the chunk
+    im.castShadow = !!opt.cast; im.receiveShadow = true;
+    if(depth) im.customDepthMaterial = depth;
+    scene.add(im);
+    layers.push({ name, mesh: im, full: items.length, x: (k + .5) * size, items, tints, dawn: null });
+  }
+  return list.length;
 }
+let _white; const WHITE = () => _white || (_white = new THREE.Color(1, 1, 1));
 
 export function buildJungle(){
-  const counts = {};
+  const n = {}, tau = Math.PI * 2;
+  CLEAR = collectClear();
+  const frond = frondTexture(), broad = broadTexture(), spray = sprayTexture();
+  const bark = rgb(J.trunk.colour), W = J.wind;
+  const tilt = (o, a, b, k) => { o.tiltX = (a - .5) * k; o.tiltZ = (b - .5) * k; return o; };
 
-  // 1. the understory: the wall. Standing on the bank just outside the trail's edge,
-  // on both sides, thickest right at the edge and thinning outward.
+  // 1. the wall. Three kinds of plant, all placed the same way: from the lane's edge
+  // outward, crowding toward it, low beside the lane and tall behind.
+  const wall = (U, pad) => place(U.count, (x, p, r1, r2, r3, r4) => {
+    const side = r1 < .5 ? 1 : -1, l = laneAt(x, p);
+    const floor = side > 0 ? p.edgePlus : p.edgeMinus;
+    const from = l.z + side * (l.half + U.bandInner);
+    // in a pocket the floor runs a hundred metres out; there the wall lines the pocket's head too
+    const pocket = Math.abs(floor - p.centre) > p.halfWidth + 6;
+    const span = pocket && r4 < .6 ? Math.abs(floor - from) + U.bandOuter : U.bandOuter;
+    const out = Math.pow(r2, U.crowd) * span, z = from + side * out;
+    const s = (U.minHeight + r3 * U.heightRange) * (U.nearScale + (1 - U.nearScale) * Math.min(1, out / U.fullAt));
+    if(Math.abs(z) > LZ || blocked(x, z, p, s * pad)) return null;
+    // a clearing is thinner than a tunnel
+    if(out < U.fullAt * 2 && ((r3 * 7.13 + r1 * 3.7) % 1) > U.open + (1 - U.open) * p.canopy) return null;
+    return tilt({ x, z, y: footing(x, z) - .06, rotY: r4 * tau, sx: s * (.9 + r2 * .25), sy: s }, r2 * 7 % 1, r4 * 5 % 1, .22);
+  });
+  { const U = J.treefern;
+    n.treefern = build("treefern", treefernGeometry(rgb(U.colour), rgb(U.tipColour), bark), foliageMaterial(frond, W.tall), wall(U, .3)); }
+  { const U = J.understory;
+    n.understory = build("understory", broadleafGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(broad, W.tall), wall(U, .3)); }
+  { const U = J.shrub;
+    n.shrub = build("shrub", shrubGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(spray, W.tall), wall(U, .35)); }
+
+  // 2. trees: a trunk and the crown it carries, from one placement
   {
-    const U = J.understory;
-    const list = place(U.count, (x, p, r1, r2, r3, r4) => {
-      const side = r1 < 0.5 ? 1 : -1;
-      const edge = side > 0 ? p.edgePlus : p.edgeMinus;
-      // r2^2 biases toward the trail's edge: that is where the wall has to read
-      const out = U.bandInner + r2 * r2 * (U.bandOuter - U.bandInner);
-      const z = edge + side * out;
-      const h = U.minHeight + r3 * U.heightRange;
-      return { x, z, y: heightAt(x, z) - 0.2, rotY: r4 * 6.28,
-               sx: U.minRadius + r3 * U.radiusRange, sy: h };
+    const T = J.trunk, C = J.crown;
+    const list = place(T.count, (x, p, r1, r2, r3, r4) => {
+      const side = r1 < .5 ? 1 : -1, l = laneAt(x, p);
+      const z = l.z + side * (l.half + T.inner + r2 * r2 * T.spread);
+      if(Math.abs(z) > LZ || blocked(x, z, p, T.inner)) return null;
+      return tilt({ x, z, y: footing(x, z) - .5, rotY: r4 * tau, sx: T.minRadius + r3 * r3 * T.radiusRange,
+                    sy: T.minHeight + r3 * T.heightRange }, r2 * 9 % 1, r4 * 3 % 1, T.lean);
     });
-    counts.understory = list.length;
-    build("understory", addPlanarUVs(tintByHeight(frondGeometry(), U.colour, U.tipColour)),
-      foliageMaterial(U.colour, frondMask()), list, false);
+    n.trunk = build("trunk", trunkGeometry(bark), foliageMaterial(null, 0), list, { cast: true });
+    const up = new THREE.Vector3(), eu = new THREE.Euler();
+    n.crown = build("crown", crownGeometry(rgb(C.colour), rgb(C.tipColour)), foliageMaterial(frond, W.high), list.map(o => {
+      up.set(0, o.sy, 0).applyEuler(eu.set(o.tiltX, o.rotY, o.tiltZ));
+      const s = C.minRadius + o.tint * C.radiusRange;
+      return { x: o.x + up.x, y: o.y + up.y - .1, z: o.z + up.z, rotY: o.rotY * 3, sx: s, sy: s, tint: o.tint };
+    }), { cast: true });
   }
 
-  // 2. trunks, out in the growth beyond the understory
+  // 3. the roof. Its density follows the segment's own canopy value, so a clearing is a
+  // clearing: this is the layer the shade term is a model of. Vines hang out of it.
   {
-    const Tk = J.trunk;
-    const list = place(Tk.count, (x, p, r1, r2, r3, r4) => {
-      const side = r1 < 0.5 ? 1 : -1;
-      const edge = side > 0 ? p.edgePlus : p.edgeMinus;
-      const z = edge + side * (4 + r2 * Tk.spread);
-      if(Math.abs(z) > LZ) return null;
-      const h = Tk.minHeight + r3 * Tk.heightRange;
-      return { x, z, y: heightAt(x, z) - 0.5, rotY: r4 * 6.28,
-               sx: Tk.minRadius + r3 * Tk.radiusRange, sy: h };
-    });
-    counts.trunk = list.length;
-    build("trunk", tintByHeight(trunkGeometry(), Tk.colour, Tk.colour),
-      foliageMaterial(Tk.colour, null), list, true);
+    const C = J.canopy, V = J.vine;
+    const over = (p, r) => p.centre + (r * 2 - 1) * (p.halfWidth + C.spread * .5);
+    n.canopy = build("canopy", canopyGeometry(rgb(C.colour), rgb(C.tipColour)), foliageMaterial(spray, W.high),
+      place(C.count, (x, p, r1, r2, r3, r4) => {
+        if(r1 > p.canopy) return null;
+        const z = over(p, r2), s = C.minRadius + r4 * C.radiusRange;
+        return tilt({ x, z, y: heightAt(x, z) + C.minHeight + r3 * C.heightRange, rotY: r4 * tau, sx: s, sy: s }, r1 * 5 % 1, r3 * 7 % 1, .5);
+      }), { cast: true });
+    n.vine = build("vine", vineGeometry(rgb(V.colour), rgb(V.tipColour), bark), foliageMaterial(spray, W.hang),
+      place(V.count, (x, p, r1, r2, r3, r4) => {
+        if(r1 > p.canopy) return null;
+        const z = over(p, r2), top = C.minHeight + r4 * C.heightRange * .5, l = laneAt(x, p);
+        // over the lane they stop above head height; off it they come down to the ferns
+        const low = Math.abs(z - l.z) < l.half + 1 ? V.clearance : V.lowest;
+        const s = Math.min(top - low, V.minLength + r3 * V.lengthRange);
+        return s <= 0 ? null : { x, z, y: heightAt(x, z) + top, rotY: r4 * tau * 3, sx: s, sy: s };
+      }));
   }
 
-  // 3. the canopy. Its density follows the segment's own canopy value, so a clearing
-  // is a clearing: this is the layer the shade term is a model of.
-  {
-    const C = J.canopy;
-    const list = place(C.count, (x, p, r1, r2, r3, r4) => {
-      const cover = p.canopy;
-      if(r1 > cover) return null;              // a clearing gets no roof
-      const side = r2 < 0.5 ? 1 : -1;
-      const z = p.centre + side * (r3 * (p.halfWidth + C.spread * 0.5));
-      const h = C.minHeight + r3 * C.heightRange;
-      return { x, z, y: heightAt(x, z) + h, rotY: r4 * 6.28,
-               sx: C.minRadius + r4 * C.radiusRange, sy: -(h * 0.42) };
-    });
-    counts.canopy = list.length;
-    build("canopy", addPlanarUVs(tintByHeight(crownGeometry(), C.colour, C.tipColour)),
-      foliageMaterial(C.colour, crownMask()), list, true);
-  }
-
-  // 4. ferns, on the trail itself — the only layer the player walks through
+  // 4. ferns, thickest where the lane's edge is
   {
     const F = J.fern;
-    const list = place(F.count, (x, p, r1, r2, r3, r4) => {
-      const z = p.centre + (r1 * 2 - 1) * (p.halfWidth + F.reach);
-      const s = F.minScale + r2 * F.scaleRange;
-      return { x, z, y: heightAt(x, z) - 0.05, rotY: r3 * 6.28, sx: s, sy: s * (1.3 + r4 * 0.9) };
-    });
-    counts.fern = list.length;
-    build("fern", addPlanarUVs(tintByHeight(frondGeometry(), F.colour, F.tipColour)),
-      foliageMaterial(F.colour, frondMask()), list, false);
+    n.fern = build("fern", fernGeometry(rgb(F.colour), rgb(F.tipColour)), foliageMaterial(frond, W.low),
+      place(F.count, (x, p, r1, r2, r3, r4) => {
+        const side = r1 < .5 ? 1 : -1, l = laneAt(x, p);
+        const floor = Math.abs((side > 0 ? p.edgePlus : p.edgeMinus) - l.z);
+        // some of them climb the banks, or a bend in the trail faces you with bare earth
+        const wide = r4 < F.scatter;
+        const out = l.half + (wide ? r2 * Math.max(floor, F.bank) : r2 * r2 * F.reach), z = l.z + side * out;
+        const s = (wide ? F.bankScale : 1) * (F.minScale + r3 * F.scaleRange) * Math.min(1, .55 + (out - l.half) * .3);
+        if(Math.abs(z) > LZ || blocked(x, z, p, s * .3)) return null;
+        return tilt({ x, z, y: footing(x, z) - .04, rotY: r4 * tau * 5, sx: s, sy: s * (.85 + r1 * .4) }, r2 * 9 % 1, r3 * 5 % 1, .3);
+      }));
   }
 
-  // 5. litter, flat on the trail
+  // 5. litter, flat on the trail, lane included: it is what tells you where to walk
   {
     const L = J.litter;
-    const list = place(L.count, (x, p, r1, r2, r3, r4) => {
-      const z = p.centre + (r1 * 2 - 1) * (p.halfWidth + L.reach);
-      const s = L.minScale + r2 * L.scaleRange;
-      return { x, z, y: heightAt(x, z) + 0.03, rotY: r3 * 6.28, sx: s * (1 + r4), sy: s };
-    });
-    counts.litter = list.length;
-    build("litter", addPlanarUVs(tintByHeight(litterGeometry(), L.colour, L.colour)),
-      foliageMaterial(L.colour, litterMask()), list, false);
+    n.litter = build("litter", litterGeometry(rgb(L.colour), rgb(L.tipColour)), foliageMaterial(broad, 0),
+      place(L.count, (x, p, r1, r2, r3) => {
+        const z = laneAt(x, p).z + (r1 * 2 - 1) * L.reach, s = L.minScale + r2 * L.scaleRange;
+        return { x, z, y: footing(x, z) + .015, rotY: r3 * tau, sx: s, sy: s };
+      }));
   }
 
-  // 6. standing water, in the low ground. Not growth, so it gets no growth shader —
-  // the water was here before the jungle and will be here after it burns.
+  // 6. standing water, in the low ground. Not growth, so it does not brown or burn:
+  // the water was here before the jungle and will be here after it.
   {
-    const W = J.water;
-    const list = place(W.count, (x, p, r1, r2, r3, r4) => {
-      const z = p.centre + (r1 * 2 - 1) * (p.halfWidth + W.reach);
-      const y = heightAt(x, z);
-      // is this a hollow? compare with the trail's own floor line, which the plan
-      // knows, so a pond only appears where the ground actually dips below it
-      if(y > p.floor - W.pondBelow) return null;
-      return { x, z, y: y + W.lift, rotY: r3 * 6.28,
-               sx: W.minRadius + r2 * W.radiusRange, sy: 1 };
-    });
-    counts.water = list.length;
-    const im = new THREE.InstancedMesh(litterGeometry(),
-      new THREE.MeshLambertMaterial({ color: Number(W.colour), transparent: true,
-        opacity: W.opacity, side: THREE.DoubleSide }), Math.max(1, list.length));
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(),
-          v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    list.forEach((o, i) => { q.setFromAxisAngle(up, o.rotY);
-      v.set(o.x, o.y, o.z); sc.set(o.sx, 1, o.sx); m.compose(v, q, sc); im.setMatrixAt(i, m); });
-    im.count = list.length; im.instanceMatrix.needsUpdate = true;
-    im.frustumCulled = false; im.receiveShadow = true;
-    scene.add(im);
-    layers.push({ name: "water", mesh: im, full: list.length });
+    const P = J.water;
+    n.water = build("water", pondGeometry(), new THREE.MeshPhongMaterial({ color: rgb(P.colour), specular: rgb(P.glint),
+      shininess: P.shininess, transparent: true, opacity: P.opacity, depthWrite: false }),
+      place(P.count, (x, p, r1, r2, r3) => {
+        const z = p.centre + (r1 * 2 - 1) * (p.halfWidth + P.reach), y = heightAt(x, z);
+        // is this a hollow? compare with the trail's own floor line, which the plan knows
+        if(y > p.floor - P.pondBelow) return null;
+        return { x, z, y: y + P.lift, rotY: r3 * tau, sx: P.minRadius + r2 * P.radiusRange, sy: 1 };
+      }), { plain: true });
   }
-
-  PLACED = counts;
+  PLACED = n; corner = null;
 }
 
-// Called once a frame. uDawn is where the dawn line is NOW, which is what turns the
-// whole jungle from a static model into one day of growth. Mission time, not the wall
-// clock: the growth state is a fact about the planet, not an animation.
-export function setGrowth(dawnLineX, animT){
-  // The per-frame growth/burn was a shader uniform. With the shader gone this is a
-  // no-op; the burn is a per-instance colour question now, and is not wired yet.
-  // Kept so main.js keeps its call site and the wiring stays obvious.
+/* ------------------------------------------------------------ the one day ---
+   The burn is per-plant colour. Leaves are green in the geometry, so the tint is the
+   ratio that turns a mid-green into the brown or the char, faded in by age. Only the
+   chunks being drawn are repainted, and only when the dawn line has moved enough to
+   show. */
+let BROWN = null, BURN = null;
+const tintC = { r: 0, g: 0, b: 0 };
+function ageTint(l, dawnLineX){
+  if(!BROWN){
+    const mid = rgb(J.fern.colour).lerp(rgb(J.fern.tipColour), .5), over = v => { const c = rgb(v); return [c.r / mid.r, c.g / mid.g, c.b / mid.b]; };
+    BROWN = over(J.brownColour); BURN = over(J.burnColour);
+  }
+  const col = l.mesh.instanceColor, spread = J.instanceTint;
+  l.items.forEach((o, i) => {
+    // plants do not all turn on the same metre
+    const age = clamp01((dawnLineX - o.x - J.growthFull + (o.tint - .5) * J.burnScatter) / Math.max(1, J.growthBurn - J.growthFull));
+    const a = clamp01(age * 2), b = clamp01(age * 2 - 1), bark = l.name === "trunk" || l.name === "litter";
+    const t = 1 - spread * .5 + o.tint * spread, w = (o.tint * 7.31 % 1 - .5) * spread;
+    const mix = k => { const brown = bark ? 1 : 1 + (BROWN[k] - 1) * a; return brown + ((bark ? .35 : BURN[k]) - brown) * b; };
+    tintC.r = mix(0) * t * (1 + w); tintC.g = mix(1) * t; tintC.b = mix(2) * t * (1 - w * .6);
+    col.setXYZ(i, tintC.r, tintC.g, tintC.b);
+  });
+  col.needsUpdate = true; l.dawn = dawnLineX;
 }
 
-// Render-only, as with the grass: every plant was generated and still shades and
-// still burns, we simply stop drawing some of them.
+// Called once a frame, after the camera has moved. dawnLineX is where the dawn line is
+// NOW and is mission time; animT is the wall clock and only drives the wind. The camera
+// decides which chunks are drawn: near enough to beat the fog, and in front of it.
+let frustum = null, pv = null, box = null;
+export function setGrowth(dawnLineX, animT, cam){
+  for(const s of shaders) s.uniforms.uT.value = animT || 0;
+  if(cam && !frustum){ frustum = new THREE.Frustum(); pv = new THREE.Matrix4(); box = new THREE.Box3(); }
+  if(cam){ cam.updateMatrixWorld(); pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pv); }
+  const half = J.chunkLength / 2, see = J.viewRange + half;
+  for(const l of layers){
+    let on = !cam || Math.abs(l.x - cam.position.x) < see;
+    // something that casts a shadow still has to cast it from behind you
+    if(on && cam && !l.mesh.castShadow){
+      box.min.set(l.x - half - 4, cam.position.y - 40, -LZ); box.max.set(l.x + half + 4, cam.position.y + 40, LZ);
+      on = frustum.intersectsBox(box);
+    }
+    l.mesh.visible = on;
+    if(on && l.tints && (l.dawn === null || Math.abs(dawnLineX - l.dawn) > J.burnStep)) ageTint(l, dawnLineX);
+  }
+}
+
+// Render-only, as with the grass: every plant was generated and still shades, we
+// simply stop drawing some of them. The roof and the trees thin less, because a gap
+// overhead shows and a missing fern does not.
 export function applyDowngrade(mult){
   // A missing multiplier used to become NaN, and an instance count of NaN draws
   // NOTHING. That blanked the whole jungle on phones. Absent means "no reduction".
   const _m = Number.isFinite(mult) ? Math.max(0, Math.min(1, mult)) : 1;
-
-  for(const l of layers) l.mesh.count = Math.max(1, Math.floor(l.full * _m));
+  for(const l of layers){
+    const k = l.name === "trunk" || l.name === "crown" || l.name === "canopy" ? Math.sqrt(_m) : _m;
+    l.mesh.count = Math.max(1, Math.floor(l.full * k));
+  }
 }
 
-export function stats(){ return { layers: layers.map(l => ({ name: l.name, count: l.full, uuid: l.mesh.uuid })), placed: PLACED }; }
+export function stats(){
+  const by = {};
+  for(const l of layers) (by[l.name] = by[l.name] || { name: l.name, count: 0, uuid: l.mesh.uuid }).count += l.full;
+  return { layers: Object.values(by), placed: PLACED };
+}

@@ -14,7 +14,7 @@
 //             which never touches the world PRNG, so the maps below cannot move
 //             a single rock.
 
-import * as tex from "./textures.js?v=16";
+import * as tex from "./textures.js?v=17";
 
 let THREE, scene, rand, config;
 let SUNDIR, SUNC = 1, SUNS = 0.055;
@@ -143,7 +143,14 @@ function dustMotePixels(size){
   });
 }
 
+// The camera's far plane follows the fog, so a dome four kilometres out was never drawn
+// and the sky was simply black. The dome, the sun and its glare are the same scene at
+// 1/37 scale, carried along with the camera: a sky has no parallax, so nobody can tell.
+let dome = null;
+export function followCamera(cam){ if(dome) dome.position.copy(cam.position); }
+
 export function buildSky(){
+  dome=new THREE.Group();dome.scale.setScalar(config.sky.domeScale);scene.add(dome);
   const K = config.sky, T = TUNING;
   const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
     uniforms:{sd:{value:new THREE.Vector3(SUNDIR.x*SUNC,SUNS,SUNDIR.z*SUNC).normalize()}},
@@ -169,7 +176,7 @@ export function buildSky(){
       // a gradient this smooth bands on 8-bit displays; one pixel of noise hides it
       c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*${f(K.dither)};
       gl_FragColor=vec4(c,1.);}`});
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(4800,32,20),mat));
+  const skyMesh=new THREE.Mesh(new THREE.SphereGeometry(4800,32,20),mat);skyMesh.renderOrder=-10;skyMesh.frustumCulled=false;dome.add(skyMesh);
   // transparent so the feathered rim of the map can eat the polygon edge; the
   // colour is unchanged, so with textures disabled this is the old flat disc.
   const disc=new THREE.Mesh(new THREE.CircleGeometry(78,36),
@@ -177,7 +184,7 @@ export function buildSky(){
       map:tex.texture("sunDisc",tex.sizeFor("sunDisc",128),sunDiscPixels,{srgb:true}),
       transparent:true,depthWrite:false}));
   const sdx=4200*SUNC, sdy=4200*SUNS;
-  disc.position.set(sdx,sdy,0);disc.lookAt(0,sdy,0);scene.add(disc);
+  disc.position.set(sdx,sdy,0);disc.lookAt(0,0,0);dome.add(disc);
 }
 
 /* drifting dust — cheap, and it does more for atmosphere than anything else here */
@@ -205,11 +212,11 @@ export function buildGlare(){
       // camera and the horizon, so this was free. In a canyon it painted the
       // sun through solid rock.
       depthTest:(TUNING.glareDepthTest!==false)}));
-    sp.scale.set(s,s,1);sp.position.set(4200,200,0);
+    sp.scale.set(s,s,1);sp.position.set(4150*SUNC,4150*SUNS,0);
     // an unmapped sprite is a solid white square 1500 units across. if the map
     // could not be made, the sprite stays in the scene but stays out of the frame.
     if(!map)sp.visible=false;
-    scene.add(sp);
+    dome.add(sp);
   });
 }
 
