@@ -1,4 +1,4 @@
-import * as tex from "./textures.js?v=17";
+import * as tex from "./textures.js?v=18";
 
 // world/jungle.js — what fills the trail.
 //

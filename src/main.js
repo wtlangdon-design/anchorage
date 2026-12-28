@@ -14,31 +14,32 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=17";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=17";
-import * as terrain from "./world/terrain.js?v=17";
-import * as sky from "./world/sky.js?v=17";
-import * as grass from "./world/grass.js?v=17";
-import * as jungle from "./world/jungle.js?v=17";
-import * as debug from "./ui/debug.js?v=17";
-import * as fauna from "./world/fauna.js?v=17";
-import * as props from "./world/props.js?v=17";
-import * as sound from "./world/sound.js?v=17";
-import * as textures from "./world/textures.js?v=17";
-import { applyWorldScale } from "./world/scale.js?v=17";
-import { initGait, poseFor } from "./player/gait.js?v=17";
-import * as rig from "./player/rig.js?v=17";
-import * as controller from "./player/controller.js?v=17";
-import * as suit from "./player/suit.js?v=17";
-import * as clock from "./game/clock.js?v=17";
-import * as manifest from "./game/manifest.js?v=17";
-import * as story from "./game/story.js?v=17";
-import * as endings from "./game/endings.js?v=17";
-import * as hud from "./ui/hud.js?v=17";
-import * as compass from "./ui/compass.js?v=17";
-import * as chart from "./ui/chart.js?v=17";
-import * as panels from "./ui/panels.js?v=17";
-import * as touch from "./ui/touch.js?v=17";
+import { initNoise, rand, fbm } from "./world/noise.js?v=18";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=18";
+import * as terrain from "./world/terrain.js?v=18";
+import * as sky from "./world/sky.js?v=18";
+import * as grass from "./world/grass.js?v=18";
+import * as jungle from "./world/jungle.js?v=18";
+import * as opening from "./ui/opening.js?v=18";
+import * as debug from "./ui/debug.js?v=18";
+import * as fauna from "./world/fauna.js?v=18";
+import * as props from "./world/props.js?v=18";
+import * as sound from "./world/sound.js?v=18";
+import * as textures from "./world/textures.js?v=18";
+import { applyWorldScale } from "./world/scale.js?v=18";
+import { initGait, poseFor } from "./player/gait.js?v=18";
+import * as rig from "./player/rig.js?v=18";
+import * as controller from "./player/controller.js?v=18";
+import * as suit from "./player/suit.js?v=18";
+import * as clock from "./game/clock.js?v=18";
+import * as manifest from "./game/manifest.js?v=18";
+import * as story from "./game/story.js?v=18";
+import * as endings from "./game/endings.js?v=18";
+import * as hud from "./ui/hud.js?v=18";
+import * as compass from "./ui/compass.js?v=18";
+import * as chart from "./ui/chart.js?v=18";
+import * as panels from "./ui/panels.js?v=18";
+import * as touch from "./ui/touch.js?v=18";
 
 const THREE = window.THREE;
 
@@ -53,8 +54,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=17").then(r => r.json()),
-    fetch("content/story.json?v=17").then(r => r.json())
+    fetch("content/config.json?v=18").then(r => r.json()),
+    fetch("content/story.json?v=18").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -173,7 +174,9 @@ function init() {
 
   chart.initChart(config, story_data, { S, manifest, storyMod: story, heightAt: terrain.heightAt, dawnX });
 
+  opening.initOpening(config, story_data, { THREE, renderer, tex: textures });
   panels.initPanels(config, story_data, {
+    opening,
     S, manifest, storyMod: story,
     toast: hud.toast, esc: hud.esc, mmss: hud.mmss, renderManifest: hud.renderManifest, rand, lostAtT,
     // built from inside the "Step outside" click — browsers only allow it there
@@ -308,9 +311,15 @@ function interact() {
 let last = performance.now(), fA = 0, fN = 0, tuned = false, manT = 0;
 function animate() {
   requestAnimationFrame(animate);
-  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+  const now = performance.now(), real = (now - last) / 1000, dt = Math.min(.05, real); last = now;
   const paused = !!document.querySelector(".overlay.on");
   if (paused) controller.clearKeys();
+
+  // the film takes the whole frame, except when the shot IS the world: then it only
+  // borrows the camera, and the rest of this function draws it. It keeps real time, so a
+  // slow machine drops frames of it instead of playing it in slow motion.
+  let borrowed = null;
+  if (opening.active() && opening.frame(Math.min(.25, real), { look: (at, k) => { borrowed = [at, k]; } })) return;
 
   // automatic quality downgrade if the first ~140 frames run below target fps (ref 1098-1101)
   const dg = config.render.downgrade;
@@ -368,9 +377,17 @@ function animate() {
   // grace period: the world has to be alive before the clock is.
   grass.setWind(S.animT);                    // ref 1177
   controller.updateCamera(dt);               // ref 1179-1194
+  if (borrowed) {
+    const [[x, z, yaw = 0, pitch = 0, creep = 0], k] = borrowed;
+    const ex = x + Math.cos(yaw) * creep * k, ez = z - Math.sin(yaw) * creep * k, ey = terrain.heightAt(ex, ez) + config.player.camera.firstPersonEyeHeight;
+    cam.position.set(ex, ey, ez); cam.lookAt(ex + Math.cos(yaw), ey + pitch, ez - Math.sin(yaw)); cam.updateMatrixWorld();
+    sun.target.position.set(ex, ey, ez); sun.target.updateMatrixWorld();
+    sun.position.set(ex + SUNDIR.x * SUN_D * SUN_COS, ey + SUN_D * SUN_SIN, ez + SUNDIR.z * SUN_D * SUN_COS);
+  }
+  rig.getHands().visible = !borrowed;
   // after the camera, because all three draw only what this frame's camera can see
   jungle.setGrowth(dawnX(S.t), S.animT, cam);
-  terrain.followPlayer(S.px);
+  terrain.followPlayer(cam.position.x);
   sky.followCamera(cam);
   sky.updateDust(S.px, S.pz, gy, S.animT);   // ref 1195-1196
   // the herd's band is pinned to the dawn line (mission time, so it holds still

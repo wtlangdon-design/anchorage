@@ -1,7 +1,7 @@
 {
   "_readme": "Every word the game says. Edit anything in here freely — nothing in this file is code. Two rules: keep the double quotes at the start and end of each block of text, and if you need a line break inside a paragraph use <br><br>. Text in <em>...</em> comes out in the warm dawn colour. HTML attributes use single quotes on purpose so you never have to escape anything.",
   "briefing": {
-    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\".",
+    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Under half a second is a flash. Any screen can have a \"backdrop\" shot behind it. The naming beat's \"arrival\" plays just before the player can move.",
     "beats": [
       {
         "id": "commission",
@@ -15,16 +15,77 @@
         "vesselLabel": "Survey vessel",
         "vesselPlaceholder": "name your ship",
         "defaultShipName": "Kittiwake",
-        "button": "Sign the commission"
+        "button": "Sign the commission",
+        "backdrop": "fleet"
       },
       {
-        "id": "fleet",
-        "kind": "text",
-        "body": [
-          "Nine ships. Forty thousand people, asleep. They launched before anyone had found them a destination — deliberately, so no committee could defer the programme the way the last one was deferred.",
-          "You are the part of that gamble that has to work."
-        ],
-        "button": "Continue"
+        "id": "passage",
+        "kind": "film",
+        "shots": [
+          {
+            "shot": "fleet",
+            "seconds": 6.5,
+            "caption": "Nine ships. They left before anyone had found them somewhere to go."
+          },
+          {
+            "shot": "pod",
+            "seconds": 0.22
+          },
+          {
+            "shot": "sleepers",
+            "seconds": 7.5,
+            "caption": "Forty thousand people, asleep."
+          },
+          {
+            "shot": "world",
+            "seconds": 0.3,
+            "at": [
+              -846,
+              -60,
+              2.6,
+              -0.05,
+              0
+            ]
+          },
+          {
+            "shot": "pod",
+            "seconds": 6
+          },
+          {
+            "shot": "corridor",
+            "seconds": 7,
+            "caption": "You were sent ahead. One ship. One surveyor."
+          },
+          {
+            "shot": "entry",
+            "seconds": 0.25
+          },
+          {
+            "shot": "suit",
+            "seconds": 5.5
+          },
+          {
+            "shot": "world",
+            "seconds": 0.35,
+            "at": [
+              -1200,
+              0,
+              0,
+              0.05,
+              0
+            ]
+          },
+          {
+            "shot": "cockpit",
+            "seconds": 7,
+            "caption": "You are the part of the gamble that has to work."
+          },
+          {
+            "shot": "planet",
+            "seconds": 8,
+            "caption": "There should not be a light down there."
+          }
+        ]
       },
       {
         "id": "meridian",
@@ -34,7 +95,8 @@
           "One more thing. There was a survey here two hundred years ago. The <em>Meridian</em>, six crew, commanded by Ilse Vantaa. They filed a recommendation and no fleet ever came.",
           "Their camps run west along the trail, ahead of you. So does everything else they left."
         ],
-        "button": "Continue"
+        "button": "Continue",
+        "backdrop": "planet"
       },
       {
         "id": "descent",
@@ -44,7 +106,8 @@
           "There is one way into it. The herd tramples a trail west through the new growth every ninety days, and it is the only ground on this planet a person can walk. You are landing on the trail because there is nowhere else to land.",
           "There is a light on that trail. Small, steady, and two hundred years old. Nothing in the <em>Meridian</em>'s filed record accounts for a light."
         ],
-        "button": "Continue"
+        "button": "Continue",
+        "backdrop": "planet"
       },
       {
         "id": "naming",
@@ -57,9 +120,33 @@
         "placeholder": "name the world",
         "hint": "This is the name the fleet will read.",
         "defaultPlanetName": "Meridian's World",
-        "button": "Step outside"
+        "button": "Step outside",
+        "backdrop": "planet",
+        "arrival": [
+          {
+            "shot": "entry",
+            "seconds": 5
+          },
+          {
+            "shot": "black",
+            "seconds": 1.6
+          },
+          {
+            "shot": "world",
+            "seconds": 4.5,
+            "at": [
+              -1262,
+              0,
+              0,
+              0.12,
+              4
+            ],
+            "open": true
+          }
+        ]
       }
-    ]
+    ],
+    "skipButton": "Skip"
   },
   "sites": {
     "soil": {

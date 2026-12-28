@@ -950,6 +950,13 @@
       "opacity": 0.72
     }
   },
+  "opening": {
+    "_note": "The film at the start. What plays, for how long, and its captions are in story.json under briefing; these are how it plays.",
+    "fov": 46,
+    "fadeSeconds": 0.7,
+    "captionDelayMs": 900,
+    "volume": 0.22
+  },
   "jungle": {
     "_note": "THE JUNGLE. Everything that fills the trail, all of it instanced. Each kind of plant is a layer with a count, a size range and two colours (colour is the shaded base of a leaf, tipColour the lit end). treefern, understory (broad leaves) and shrub are the WALL and share their settings: bandInner/bandOuter is how far from the lane they stand, crowd pushes them toward it, nearScale/fullAt keeps them low beside the lane and tall behind, open is how many still stand in a clearing. trunk and crown are one tree. canopy is the roof, vine hangs from it. lane is the trodden line down the middle where nothing grows; clear is the bare radius kept around camps, graves, sites and the shelter. chunkLength/viewRange: only the plants inside the fog are drawn. If the game is slow, lower the counts here before anything else. THE CANOPY IS THE SHADE MECHANIC: terrain.shadeAt takes the greater of the ground's own shadow and canopyAt, which reads path.segments, not these counts.",
     "canopy": {
@@ -1108,6 +1115,6 @@
     "burnScatter": 160,
     "burnStep": 10
   },
-  "buildStamp": "BUILD 12-28 #17 · jungle rebuilt",
+  "buildStamp": "BUILD 12-28 #18 · the passage",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }

@@ -83,10 +83,10 @@ console.log("\nAUDIO STILL UNLOCKS FROM A TAP (iOS needs a real gesture)");
   // may await or defer. briefing.test.js separately drives a real click and counts
   // the call; this checks the shape that makes that possible.
   const p = src("ui/panels.js");
-  const start = p.slice(p.indexOf("function startGame()"));
+  const start = p.slice(p.indexOf("S.planet = document.getElementById"));
   ok("leaving the briefing goes through startGame()", p.includes("function startGame()"));
-  ok("startAudio is called synchronously inside it, before the game is marked started",
-     start.indexOf("startAudio()") >= 0 && start.indexOf("startAudio()") < start.indexOf("S.started = true"),
+  ok("startAudio is called synchronously by the tap, before the arrival film and before the game starts",
+     start.indexOf("startAudio()") >= 0 && start.indexOf("startAudio()") < start.indexOf("opening.play(") && start.indexOf("startAudio()") < start.indexOf("S.started = true"),
      "must be in the same call stack as the gesture");
   const naming = p.slice(p.indexOf('beat.kind === "naming"'));
   const go = naming.slice(naming.indexOf("const go = () =>"), naming.indexOf("document.getElementById(\"bnx\").onclick = go"));

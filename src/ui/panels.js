@@ -11,7 +11,7 @@ let config, story, S, manifest, storyMod;
 // mmss and lostAtT used to be here for the old briefing's countdown listing. That
 // listing is gone — the manifest is not issued from orbit any more — so they are
 // deliberately not taken from deps. main.js still passes them; harmless.
-let toast, esc, renderManifest, rand, startAudio;
+let toast, esc, renderManifest, rand, startAudio, opening;
 
 let bstep = 0, bs = null, pending = null;
 
@@ -21,6 +21,7 @@ export function initPanels(cfg, storyArg, deps){
   toast = deps.toast; esc = deps.esc;
   renderManifest = deps.renderManifest; rand = deps.rand;
   startAudio = deps.startAudio;
+  opening = deps.opening || null;   // absent in the tests: films are then simply passed over
 
   bs = document.getElementById("bsheet");
 
@@ -82,9 +83,15 @@ export function closeOverlay(){ document.querySelectorAll(".overlay.on").forEach
    order in story.json is genuinely free:
 
      "commission"  the two name fields. Sets S.name and S.ship.
+     "film"        a list of shots, played by ui/opening.js. Not a screen: the player
+                   may skip it, and it moves on by itself.
      "text"        a title, a subtitle, any number of paragraphs, and a button.
      "naming"      the planet field. This is the beat that ENDS the briefing and
                    starts the game, wherever in the array it happens to sit.
+
+   Any screen may carry `"backdrop"`: a shot name to leave running behind the words. The
+   naming beat may carry `"arrival"`: shots to play between naming the world and standing
+   on it.
 
    Every field is optional except kind. A beat with no title renders without one; a
    beat with no button falls back to the next beat's, then to a bare marker. A beat
@@ -172,6 +179,15 @@ export function brief(){
   if(bstep >= BEATS.length) bstep = BEATS.length - 1;
   const beat = BEATS[bstep] || {};
   const nextBeat = BEATS[bstep + 1];
+  const last = BEATS.length - 1;
+  if(beat.kind === "film"){
+    const on = () => { if(bstep >= last) return; bstep++; brief(); };
+    if(opening) opening.play(beat.shots, on); else on();
+    return;
+  }
+  if(opening) opening.hold(beat.backdrop || null);
+  // a film is not a screen, so the dots do not count it
+  const screens = BEATS.filter(b => b.kind !== "film"), here = screens.indexOf(beat);
 
   const head = (beat.title ? `<h1>${beat.title}</h1>` : "")
              + (beat.subtitle ? `<h2>${beat.subtitle}</h2>` : "");
@@ -194,7 +210,7 @@ export function brief(){
     <div style="height:16px"></div>
     <label class="lab">${beat.vesselLabel || ""}</label>
     <input type="text" id="i-s" placeholder="${beat.vesselPlaceholder || ""}">
-    <button id="bnx">${label}</button>${dots(bstep, BEATS.length)}`;
+    <button id="bnx">${label}</button>${dots(here, screens.length)}`;
     const go = () => {
       S.name = document.getElementById("i-n").value.trim() || beat.defaultSurveyorName || "Surveyor";
       S.ship = document.getElementById("i-s").value.trim() || beat.defaultShipName || "";
@@ -208,10 +224,12 @@ export function brief(){
     bs.innerHTML = `${head}${body}${slot}
     <input type="text" id="i-p" placeholder="${beat.placeholder || ""}">
     ${beat.hint ? `<div class="hint">${beat.hint}</div>` : ""}
-    <button id="bnx">${label}</button>${dots(bstep, BEATS.length)}`;
+    <button id="bnx">${label}</button>${dots(here, screens.length)}`;
     const go = () => {
       S.planet = document.getElementById("i-p").value.trim() || beat.defaultPlanetName || "";
-      startGame();
+      // the sound of the world has to be started by this very click
+      if(startAudio) startAudio();
+      if(opening) opening.play(beat.arrival, startGame); else startGame();
     };
     document.getElementById("bnx").onclick = go;
     document.getElementById("i-p").focus();
@@ -219,7 +237,7 @@ export function brief(){
 
   } else {
     bs.innerHTML = `${head}${body}${slot}
-    <button id="bnx">${label}</button>${dots(bstep, BEATS.length)}`;
+    <button id="bnx">${label}</button>${dots(here, screens.length)}`;
     document.getElementById("bnx").onclick = advance;
   }
 }
@@ -227,9 +245,7 @@ export function brief(){
 // Leaving the briefing. Unchanged from what step 3 used to do, lifted out so the
 // naming beat can sit anywhere in the array.
 function startGame(){
-  // the audio context has to be created inside the gesture that starts the game, or
-  // the browser refuses it. it fails silently if it fails at all.
-  if(startAudio) startAudio();
+  if(opening) opening.dispose();
   document.getElementById("briefing").classList.remove("on");
   S.started = true;
   toast(story.toasts.viewHint, 6000);
