@@ -214,6 +214,8 @@ export function brief(){
     const go = () => {
       S.name = document.getElementById("i-n").value.trim() || beat.defaultSurveyorName || "Surveyor";
       S.ship = document.getElementById("i-s").value.trim() || beat.defaultShipName || "";
+      // sound may only be started by a click, and the film needs it: so, this one
+      if(startAudio) startAudio();
       advance();
     };
     document.getElementById("bnx").onclick = go;
@@ -227,8 +229,6 @@ export function brief(){
     <button id="bnx">${label}</button>${dots(here, screens.length)}`;
     const go = () => {
       S.planet = document.getElementById("i-p").value.trim() || beat.defaultPlanetName || "";
-      // the sound of the world has to be started by this very click
-      if(startAudio) startAudio();
       if(opening) opening.play(beat.arrival, startGame); else startGame();
     };
     document.getElementById("bnx").onclick = go;

@@ -14,36 +14,36 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=25";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=25";
-import * as terrain from "./world/terrain.js?v=25";
-import * as sky from "./world/sky.js?v=25";
-import * as grass from "./world/grass.js?v=25";
-import * as jungle from "./world/jungle.js?v=25";
-import * as minimap from "./ui/minimap.js?v=25";
-import * as floor from "./world/floor.js?v=25";
-import * as lens from "./world/lens.js?v=25";
-import * as opening from "./ui/opening.js?v=25";
-import * as debug from "./ui/debug.js?v=25";
-import * as fauna from "./world/fauna.js?v=25";
-import * as props from "./world/props.js?v=25";
-import * as sound from "./world/sound.js?v=25";
-import * as traces from "./game/traces.js?v=25";
-import * as textures from "./world/textures.js?v=25";
-import { applyWorldScale } from "./world/scale.js?v=25";
-import { initGait, poseFor } from "./player/gait.js?v=25";
-import * as rig from "./player/rig.js?v=25";
-import * as controller from "./player/controller.js?v=25";
-import * as suit from "./player/suit.js?v=25";
-import * as clock from "./game/clock.js?v=25";
-import * as manifest from "./game/manifest.js?v=25";
-import * as story from "./game/story.js?v=25";
-import * as endings from "./game/endings.js?v=25";
-import * as hud from "./ui/hud.js?v=25";
-import * as compass from "./ui/compass.js?v=25";
-import * as chart from "./ui/chart.js?v=25";
-import * as panels from "./ui/panels.js?v=25";
-import * as touch from "./ui/touch.js?v=25";
+import { initNoise, rand, fbm } from "./world/noise.js?v=26";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=26";
+import * as terrain from "./world/terrain.js?v=26";
+import * as sky from "./world/sky.js?v=26";
+import * as grass from "./world/grass.js?v=26";
+import * as jungle from "./world/jungle.js?v=26";
+import * as minimap from "./ui/minimap.js?v=26";
+import * as floor from "./world/floor.js?v=26";
+import * as lens from "./world/lens.js?v=26";
+import * as opening from "./ui/opening.js?v=26";
+import * as debug from "./ui/debug.js?v=26";
+import * as fauna from "./world/fauna.js?v=26";
+import * as props from "./world/props.js?v=26";
+import * as sound from "./world/sound.js?v=26";
+import * as traces from "./game/traces.js?v=26";
+import * as textures from "./world/textures.js?v=26";
+import { applyWorldScale } from "./world/scale.js?v=26";
+import { initGait, poseFor } from "./player/gait.js?v=26";
+import * as rig from "./player/rig.js?v=26";
+import * as controller from "./player/controller.js?v=26";
+import * as suit from "./player/suit.js?v=26";
+import * as clock from "./game/clock.js?v=26";
+import * as manifest from "./game/manifest.js?v=26";
+import * as story from "./game/story.js?v=26";
+import * as endings from "./game/endings.js?v=26";
+import * as hud from "./ui/hud.js?v=26";
+import * as compass from "./ui/compass.js?v=26";
+import * as chart from "./ui/chart.js?v=26";
+import * as panels from "./ui/panels.js?v=26";
+import * as touch from "./ui/touch.js?v=26";
 
 const THREE = window.THREE;
 
@@ -58,8 +58,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=25").then(r => r.json()),
-    fetch("content/story.json?v=25").then(r => r.json())
+    fetch("content/config.json?v=26").then(r => r.json()),
+    fetch("content/story.json?v=26").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -181,12 +181,13 @@ function init() {
     lethalX: t => dawnX(t) - (config.climate.lethal + config.climate.lethalMargin) / config.climate.k });
   chart.initChart(config, story_data, { S, manifest, storyMod: story, heightAt: terrain.heightAt, dawnX });
 
-  opening.initOpening(config, story_data, { THREE, renderer, tex: textures, draw: (sc, c) => lens.draw(sc, c, null) });
+  sound.preload(["film", "canopy", "life", "water", ...config.audio.foot.samples]);
+  opening.initOpening(config, story_data, { THREE, sound, renderer, tex: textures, draw: (sc, c) => lens.draw(sc, c, null) });
   panels.initPanels(config, story_data, {
     opening,
     S, manifest, storyMod: story,
     toast: hud.toast, esc: hud.esc, mmss: hud.mmss, renderManifest: hud.renderManifest, rand, lostAtT,
-    // built from inside the "Step outside" click — browsers only allow it there
+    // built from inside the first click, on the commission — browsers only allow it there
     startAudio: () => sound.initAudio(config, {
       heightAt: terrain.heightAt, tempAt, getSoundfield: compass.soundfield
     })
@@ -313,9 +314,10 @@ function interact() {
   const t = currentTarget();
   if (!t) { hud.toast(story_data.toasts.nothingHere, 1500); return; }
   if (t.k === "crit") { panels.startSurvey(t.o); return; }
-  if (t.k === "grave") return story.readGrave(t.o);
-  if (t.k === "camp") return story.readCamp(t.o);
-  if (t.k === "last") return story.readLast();
+  if (t.k === "grave") { sound.cue("grave"); return story.readGrave(t.o); }
+  // his camp, and hers after it: the same piece, because it is the same mistake
+  if (t.k === "camp") { sound.cue("camp"); sound.setMood("unease"); return story.readCamp(t.o); }
+  if (t.k === "last") { sound.cue("camp"); return story.readLast(); }
   if (t.k === "trace") return traces.readTrace(t.o);
 }
 

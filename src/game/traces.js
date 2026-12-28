@@ -11,7 +11,7 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=25";
+import { laneCentre, surface } from "../world/floor.js?v=26";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let man = null;
@@ -30,9 +30,9 @@ function sole(){
   const c = document.createElement("canvas"); c.width = 64; c.height = 160; const g = c.getContext("2d");
   const outline = () => { g.beginPath(); g.moveTo(32, 5); g.bezierCurveTo(58, 5, 61, 40, 53, 72); g.bezierCurveTo(48, 92, 54, 108, 52, 128); g.bezierCurveTo(50, 160, 14, 160, 12, 128); g.bezierCurveTo(10, 106, 16, 92, 10, 70); g.bezierCurveTo(2, 38, 8, 5, 32, 5); g.closePath(); };
   // mud pushed up round the edge, catching the light on the far side
-  g.save(); g.shadowColor = "rgba(120,98,66,.75)"; g.shadowBlur = 4; g.shadowOffsetY = 3; g.shadowOffsetX = 2; outline(); g.fillStyle = "rgba(7,4,2,.80)"; g.fill(); g.restore();
+  g.save(); g.shadowColor = "rgba(66,54,36,.85)"; g.shadowBlur = 4; g.shadowOffsetY = 3; g.shadowOffsetX = 2; outline(); g.fillStyle = "rgba(2,1,1,.90)"; g.fill(); g.restore();
   outline(); g.clip(); 
-  g.fillStyle = "rgba(58,43,27,.60)"; for(let y = 12; y < 84; y += 11){ g.save(); g.translate(32, y); g.fillRect(-20, 0, 17, 5); g.fillRect(3, 0, 17, 5); g.restore(); } for(let y = 106; y < 146; y += 10) g.fillRect(17, y, 30, 5);
+  g.fillStyle = "rgba(34,27,17,.62)"; for(let y = 12; y < 84; y += 11){ g.save(); g.translate(32, y); g.fillRect(-20, 0, 17, 5); g.fillRect(3, 0, 17, 5); g.restore(); } for(let y = 106; y < 146; y += 10) g.fillRect(17, y, 30, 5);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
 }
 function layPrints(){
@@ -86,7 +86,7 @@ export function targetTrace(){
 }
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
   if(t.prompt){ queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
-  say(t.lines); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
+  say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet));
@@ -102,14 +102,14 @@ export function updateTraces(dt, cam){
 
   // four notes, off in the growth. They stop when he comes near them.
   const N = C.notes; if(N && sound){ const z = laneCentre(N.x) + N.off, dx = N.x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz);
-    notes -= dt; if(d < N.range && d > N.shy && notes <= 0){ notes = N.everySeconds; const pan = Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)); sound.phrase(N.hz, N.noteSeconds, N.gain * Math.min(1, 12 / d), pan); } }
+    notes -= dt; if(d < N.range && d > N.shy && notes <= 0){ notes = N.everySeconds; const pan = Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)); sound.phrase(N.gain * Math.min(1, 16 / d), pan); } }
 
   // his own steps, a little late. Only in one stretch, and only when he stops.
   const E = C.echo; if(E && sound){ if(S.speed > 1){ moved += dt; stillFor = 0; } else { stillFor += dt; if(moved > E.afterWalking && stillFor > .12 && S.px > E.x0 && S.px < E.x1){ moved = 0; for(let i = 0; i < E.steps; i++) sound.stepBehind((.42 + i * .56), E.gain * (1 - i * .18)); const p = list.find(q => q.id === "echo"); if(p && !p.done){ p.wait = 0; setTimeout(() => readTrace(p), 2600); } } } }
 
   if(man && !man.gone){ const F = C.figure, p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), ahead = facing({ x: p.x, z: p.z }, 0);
     man.g.visible = d < F.range; if(man.g.head) man.g.head.rotation.y = 0;
-    if(man.g.visible && ahead && d < F.clear) man.seen += dt;
+    if(man.g.visible && ahead && d < F.clear) { if(!man.seen && sound) sound.cue("figure"); man.seen += dt; }
     // he is not there the moment he is not looked at, or is nearly reached
     if(d < F.reach || (man.seen > F.minSeconds && !ahead) || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
 }

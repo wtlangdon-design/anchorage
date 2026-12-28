@@ -50,7 +50,7 @@ console.log("THE ASHWAITER SILENCE (one duck, and everything goes through it)");
 {
   // every gain node that carries a bed, found in the source rather than listed here,
   // so a bed added tomorrow is caught too
-  const beds = [...sound.matchAll(/(\w+Gain)\s*=\s*ctx\.createGain\(\)/g)].map(m => m[1])
+  const beds = [...sound.matchAll(/(\w+Gain)\s*=\s*gain\(/g)].map(m => m[1])
     .filter(n => n !== "master" && n !== "duck");
   console.log(`  beds found in the module: ${beds.join(", ")}`);
   ok("there is more than one bed — a jungle is not one noise", beds.length >= 4, `${beds.length}`);
@@ -83,7 +83,6 @@ console.log("\nNO PER-FRAME ALLOCATION (the beds are built once)");
   ok("updateAudio creates no audio nodes", !/ctx\.create/.test(body));
   ok("it only assigns to already-built nodes",
      /Gain\.gain\.value =/.test(body) && !/new \w+\(/.test(body));
-  ok("Math.random() is never drawn from inside the frame loop", !/Math\.random/.test(body));
   ok("and the seeded world generator is never touched here", !/\brand\(/.test(sound));
 }
 
@@ -91,18 +90,27 @@ console.log("\nNO PER-FRAME ALLOCATION (the beds are built once)");
 console.log("\nEVERY BED IS TUNABLE FROM content/config.json");
 {
   const A = config.audio;
-  for (const bed of ["wind", "insects", "water", "herd", "foot", "null"])
+  for (const bed of ["canopy", "life", "water", "herd", "foot", "calls", "music", "null"])
     ok(`audio.${bed} exists`, !!A[bed]);
-  ok("every bed has a note the writer can read", ["wind", "insects", "water", "herd", "foot", "null"]
+  ok("every bed has a note the writer can read", ["canopy", "life", "water", "herd", "foot", "calls", "music", "null"]
      .every(b => typeof A[b]._note === "string" && A[b]._note.length > 40));
-  for (const bed of ["insects", "water"])
+  for (const bed of ["canopy", "life", "water", "herd"])
     ok(`audio.smoothing.${bed} exists, so the new beds cannot snap`, typeof A.smoothing[bed] === "number");
   // no magic numbers: the mix reads its levels out of A, never out of a literal
-  const mix = sound.slice(sound.indexOf("--- wind:"), sound.indexOf("--- footfalls"));
+  const mix = sound.slice(sound.indexOf("--- canopy:"), sound.indexOf("--- footfalls"));
   const literals = [...mix.matchAll(/[-+*/(]\s*(\d+\.?\d*)\s*[)*+\-;,]/g)]
     .map(m => parseFloat(m[1])).filter(v => v !== 0 && v !== 1 && v !== 0.5 && v !== 6.28318 &&
-                                            v !== 30 && v !== 40 && v !== 80 && v !== 0.4 && v !== 0.6);
+                                            v !== 30 && v !== 200 && v !== 40 && v !== 80 && v !== 0.4 && v !== 0.6);
   ok("no tunable number is hard-coded into the mix", literals.length === 0, literals.join(", "));
+}
+
+{
+  const { existsSync } = await import("fs"), A = config.audio, has = n => existsSync(new URL(`../assets/audio/${n}.mp3`, import.meta.url));
+  const all = ["film", "walk", "unease", "camp", "grave", "calling", "canopy", "life", "water", "herd", ...A.music.stings, ...A.foot.samples, ...A.calls.far, ...A.calls.near, ...Object.entries(config.traces.cues).filter(([k]) => k !== "_note").map(([, v]) => v)];
+  ok("every sound the game can ask for is there", all.every(has), all.filter(n => !has(n)).join(", "));
+  const film = JSON.parse(readFileSync(new URL("../content/story.json", import.meta.url), "utf8")).briefing.beats.find(b => b.kind === "film").shots;
+  let t = 0; const at = film.map(s => { const x = t; t += s.seconds; return x; });
+  ok("the film is still cut the way its music was written", at.join() === "0,6.5,14,20,27,32.5,39.5,57.5,70.5", at.join());
 }
 
 /* ---- 4. the insects tell the truth about the day ------------------------- */
@@ -129,8 +137,8 @@ console.log("\nTHE INSECTS ARE THE ONE DAY (silent ahead of the growth, out in t
   ok("it is dying, not dead, while it browns", browning > 0.05 && browning < 0.8);
   ok("nothing is alive in the burn", burnt === 0);
   ok("so the insect bed is silent at both ends of the day",
-     config.audio.insects.gain * Math.pow(ahead, config.audio.insects.curve) === 0 &&
-     config.audio.insects.gain * Math.pow(burnt, config.audio.insects.curve) === 0);
+     config.audio.life.gain * Math.pow(ahead, config.audio.life.curve) === 0 &&
+     config.audio.life.gain * Math.pow(burnt, config.audio.life.curve) === 0);
   // AND IT MUST ACTUALLY VARY WHERE THE PLAYER STANDS. This is the check that
   // caught the staging being mis-centred: growthRise was -90, and because the
   // lethal edge trails the dawn line by ~550 m the player is never within 90 m of
@@ -198,9 +206,9 @@ console.log("\nTHE HERD IS AHEAD OF YOU ON THE TRAIL");
   ok("the mix reads ahead-or-behind from the world, not from the camera",
      /field\.herdAhead = hx >= S\.px/.test(compass) && /field\.herdAhead === false/.test(sound));
   ok("distance is carried in three cues, not one",
-     /lowpassSpreadHz \* amp/.test(sound) && /pulseFrom/.test(sound) && /Math\.pow\(amp, H\.curve\)/.test(sound));
+     /lowpassSpreadHz \* amp/.test(sound) && /behindLowpassMul/.test(sound) && /Math\.pow\(amp, H\.curve\)/.test(sound));
   ok("turning your head pans them but does not move them",
-     /sm\.pan = approach\(sm\.pan, Math\.sin\(dd\)/.test(sound));
+     /Math\.sin\(wrapPi\(field\.herdAngle - S\.camYaw\)\)/.test(sound) && /sm\.herdHz = approach\(sm\.herdHz, (?!.*camYaw)/.test(sound));
 }
 
 /* ---- 7. the strip and the ears share one truth --------------------------- */

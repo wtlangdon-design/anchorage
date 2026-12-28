@@ -30,15 +30,15 @@ let warm = null, warmT = 0;
 let clock = 0, calm = false, baseExposure = 1;
 
 export function initOpening(config, storyData, deps){
-  THREE = deps.THREE; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
+  THREE = deps.THREE; sound = deps.sound; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
   calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   loadMaps(); ["w", ...Array.from({ length: SLEEPERS }, (_, i) => i + 1)].forEach(sleeper); ["stand", "sit"].forEach(p => suitFile(p).catch(() => {})); baseExposure = renderer.toneMappingExposure;
   cam = new THREE.PerspectiveCamera(O.fov, innerWidth / innerHeight, .05, 400);
   el = { root: document.getElementById("film"), cap: document.getElementById("film-cap"),
          black: document.getElementById("film-black"), skip: document.getElementById("film-skip") };
   el.skip.textContent = (story.briefing && story.briefing.skipButton) || "";
-  el.skip.onclick = e => { e.stopPropagation(); finish(); };
-  addEventListener("keydown", e => { if(film && (e.key === "Escape" || e.key === " ")){ e.preventDefault(); finish(); } });
+  el.skip.onclick = e => { e.stopPropagation(); finish(true); };
+  addEventListener("keydown", e => { if(film && (e.key === "Escape" || e.key === " ")){ e.preventDefault(); finish(true); } });
 }
 
 /* ---------------------------------------------------------------- playing --- */
@@ -74,7 +74,6 @@ function next(){
   const s = film.shots[film.i];
   el.cap.classList.remove("on");
   film.line = -1;
-  hit(s.shot);
 }
 // A caption is one line, or a list of lines that share the shot between them. Each comes
 // up a moment after its turn begins and is gone before the next.
@@ -85,11 +84,11 @@ function captions(s){
   if(on && film.line !== i){ film.line = i; el.cap.innerHTML = lines[i]; }
   el.cap.classList.toggle("on", on);
 }
-function finish(){
+function finish(skipped){
   if(!film) return;
   const done = film.done; film = null;
   document.body.classList.remove("film"); el.cap.classList.remove("on"); el.black.style.opacity = 0;
-  stopSound(); done();
+  stopSound(skipped); done();
 }
 
 // Returns true if the frame has been drawn. `world` is { scene, cam, look } so that a
@@ -126,54 +125,11 @@ export function frame(dt, world){
 }
 
 /* ------------------------------------------------------------------ sound ---
-   A hull with nobody in it: a low drone that beats against itself, air moving, and a
-   knock somewhere aft on every cut. Its own small context, made inside the click that
-   signs the commission; if the browser will not give one, the film is silent. */
-let ac = null, bus = null;
-function startSound(){
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
-    bus.gain.linearRampToValueAtTime(O.volume, ac.currentTime + 3);
-    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.connect(bus);
-    for(const [f, g] of [[41, .5], [41.6, .5], [82.4, .28], [123.1, .12], [174.9, .05]]){
-      const o = ac.createOscillator(), a = ac.createGain(); o.type = "sawtooth"; o.frequency.value = f; a.gain.value = g * .4;
-      o.connect(a); a.connect(lp); o.start(); bus._o = (bus._o || []).concat(o);
-    }
-    const n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
-    n.buffer = noise(4); n.loop = true; nf.type = "bandpass"; nf.frequency.value = 520; nf.Q.value = .6; ng.gain.value = .05;
-    lfo.frequency.value = .22; lg.gain.value = .035; lfo.connect(lg); lg.connect(ng.gain);
-    n.connect(nf); nf.connect(ng); ng.connect(bus); n.start(); lfo.start(); bus._o.push(n, lfo);
-  } catch(e){ ac = null; bus = null; }
-}
-function noise(sec){
-  const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
-  let v = 1; for(let i = 0; i < d.length; i++){ v = (v * 16807) % 2147483647; d[i] = v / 1073741824 - 1; } return b;
-}
-function hit(kind){
-  if(!ac || !bus) return;
-  try {
-    const t = ac.currentTime, g = ac.createGain(); g.connect(bus);
-    const o = ac.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(kind === "entry" ? 70 : 96, t); o.frequency.exponentialRampToValueAtTime(34, t + 1.6);
-    o.connect(g); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1.1, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + 2.4);
-    o.start(); o.stop(t + 2.5);
-    // metal, answering
-    const m = ac.createOscillator(), mg = ac.createGain(); m.type = "triangle"; m.frequency.setValueAtTime(311, t + .5); m.frequency.linearRampToValueAtTime(287, t + 3);
-    mg.gain.setValueAtTime(.0001, t + .5); mg.gain.exponentialRampToValueAtTime(.05, t + 1.2); mg.gain.exponentialRampToValueAtTime(.0005, t + 3.4);
-    m.connect(mg); mg.connect(bus); m.start(t + .5); m.stop(t + 3.5);
-    if(kind === "entry"){
-      const n = ac.createBufferSource(), f = ac.createBiquadFilter(), eg = ac.createGain(); n.buffer = noise(4); n.loop = true; f.type = "lowpass"; f.frequency.value = 700;
-      eg.gain.setValueAtTime(.05, t); eg.gain.linearRampToValueAtTime(1.2, t + 4); n.connect(f); f.connect(eg); eg.connect(bus); n.start(); bus._o.push(n);
-    }
-  } catch(e){}
-}
-function stopSound(){
-  if(!ac || !bus) return;
-  const b = bus; bus = null;
-  try { b.gain.cancelScheduledValues(ac.currentTime); b.gain.setValueAtTime(b.gain.value, ac.currentTime);
-    b.gain.linearRampToValueAtTime(0, ac.currentTime + 1.2);
-    setTimeout(() => { (b._o || []).forEach(o => { try { o.stop(); } catch(e){} }); b.disconnect(); }, 1400); } catch(e){}
-}
+   One piece of music, written to these shots in this order (tools/audio/render.py, film).
+   Change how long a shot lasts and the music will no longer land with it. */
+let sound = null;
+const startSound = () => { if(sound && film.shots.length > 1) sound.playFilm(); };
+const stopSound = skipped => { if(sound) sound.stopFilm(skipped); };
 
 /* ------------------------------------------------------------------ props ---
    Art, so the shapes and colours are written here. h() is a fixed scatter: the film must

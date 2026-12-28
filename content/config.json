@@ -817,6 +817,12 @@
         "r": 20
       }
     },
+    "cues": {
+      "_note": "Which piece of music, if any, finding each thing starts. The names are in assets/audio.",
+      "prints": "find",
+      "third": "unease",
+      "halt": "find"
+    },
     "walkers": [
       {
         "x0": -1255.6,
@@ -881,22 +887,15 @@
       "off": -13,
       "range": 46,
       "shy": 15,
-      "everySeconds": 7.5,
-      "noteSeconds": 0.62,
-      "gain": 0.1,
-      "hz": [
-        293.66,
-        349.23,
-        329.63,
-        220.0
-      ]
+      "everySeconds": 9,
+      "gain": 0.85
     },
     "echo": {
       "x0": -1060,
       "x1": -560,
       "afterWalking": 3,
       "steps": 3,
-      "gain": 0.5
+      "gain": 0.34
     }
   },
   "deduction": {
@@ -928,97 +927,120 @@
     }
   },
   "audio": {
-    "_note": "Everything you hear is made from filtered noise at run time — there are no sound files. Gains are 0..1 and they add up, so raising several at once is how you get distortion. FOUR BEDS now, and they are the jungle: 'wind' is the canopy moving over your head, 'insects' is the stridulating mass in the growth around you, 'water' is what is standing in the low ground, and 'herd' is the animals ahead of you on the trail. All four pass through one duck gain that the ashwaiter null pulls to zero — see 'null'. Mute is V.",
-    "masterGain": 0.9,
-    "noiseSeconds": 3,
+    "_note": "What you hear. The sounds are files in assets/audio, made by tools/audio/render.py; these are how loud each is and when. Gains are 0..1. If something is too loud, it is here.",
+    "masterGain": 1.9,
+    "loopEdge": 0.25,
     "smoothing": {
-      "_note": "Seconds for a level to travel most of the way to its target. Small is twitchy, large is syrupy. 'null' is deliberately quicker than the rest — the silence should arrive faster than it leaves.",
-      "wind": 0.45,
-      "herd": 0.6,
+      "_note": "Seconds for a level to travel most of the way to its target. 'null' is quicker than the rest: the silence should arrive faster than you can name it.",
+      "canopy": 1.4,
+      "life": 1.6,
+      "water": 1.2,
+      "herd": 0.9,
       "null": 0.14,
       "mute": 0.08,
-      "pan": 0.25,
-      "insects": 0.7,
-      "water": 0.5
+      "pan": 0.35
     },
-    "wind": {
-      "_note": "THE CANOPY. Not open-sky wind any more: this is air moving through a roof of leaves eighteen metres up, so it is the loudest thing you hear under a closed canopy and it thins out where the canopy breaks. 'gain' is the level with no canopy at all; canopyGain is what a fully closed roof adds. Elevation and heat still add to it. Gusts are two slow sines beating against each other so the bed never loops audibly.",
-      "gain": 0.05,
-      "lowpassHz": 430,
-      "lowpassQ": 0.6,
-      "highpassHz": 60,
-      "elevationStart": 40,
-      "elevationRange": 95,
-      "elevationGain": 0.045,
-      "elevationLowpassAdd": 260,
-      "heatStart": 30,
-      "heatRange": 40,
-      "heatGain": 0.03,
-      "gustRate": 0.055,
-      "gustDepth": 0.35,
-      "canopyGain": 0.085,
-      "canopyLowpassAdd": -120,
-      "canopyCurve": 0.8,
-      "gustBeatRatio": 10.7,
-      "gustBeatPhase": 1.3
+    "canopy": {
+      "_note": "Air moving through the roof of leaves. floor is how much of it is left in a clearing; the gust numbers make it come and go so it never sits still.",
+      "gain": 0.15,
+      "floor": 0.45,
+      "curve": 0.8,
+      "gustRate": 0.035,
+      "gustDepth": 0.55,
+      "gustBeatRatio": 3.7
+    },
+    "life": {
+      "_note": "What lives in the growth, slowed down. Silent ahead of the growth, full in it, going out as it browns: it tells you where in the one day you are. canopyFloor is how much is left in a clearing.",
+      "gain": 0.42,
+      "curve": 1.5,
+      "canopyFloor": 0.5,
+      "lowpassHz": 1500,
+      "lowpassSpreadHz": 2200
+    },
+    "water": {
+      "_note": "Drips and trickles where the ground is low and wet.",
+      "gain": 0.3,
+      "curve": 1.2
     },
     "herd": {
-      "_note": "THE HERD, AHEAD OF YOU ON THE TRAIL. They trampled this path ninety days ago and they are walking it again now, in front of you, and the only way to know how far is to listen. Three cues, and they are all distance: level (curve above 1 keeps them felt rather than heard until you are close), brightness (lowpassSpreadHz opens up as you close, so far away is a rumble and near is hooves), and pulse — inside 'pulseFrom' metres the mass starts to come apart into individual animals. behindLowpassMul is the one cue that is direction rather than distance: a stereo panner cannot separate dead-ahead from dead-behind, but muffling can. Range comes from striders.audibleRange.",
-      "gain": 0.32,
-      "curve": 1.8,
-      "lowpassHz": 85,
-      "lowpassSpreadHz": 70,
-      "lowpassQ": 0.7,
-      "behindLowpassMul": 0.55,
-      "pulseFrom": 380,
-      "pulseRate": 1.9,
-      "pulseDepth": 0.34
+      "_note": "The herd ahead of you on the trail: footfalls you feel more than hear, and now and then a voice. lowpass opens as they get nearer; behind you they are muffled.",
+      "gain": 0.75,
+      "curve": 1.6,
+      "lowpassHz": 140,
+      "lowpassSpreadHz": 620,
+      "behindLowpassMul": 0.55
     },
     "foot": {
-      "_note": "One burst per footfall, fired off the gait phase so it lands with the foot rather than on a timer. 1.3g is in these numbers: low filter, slow decay, weight. 'phaseOffset' slides the hit earlier or later in the stride.",
+      "_note": "His own steps. They should be felt, not listened to. variation is how much one differs from the next.",
       "phaseOffset": 1.5708,
       "minSpeed": 0.6,
-      "burstSeconds": 0.055,
-      "attack": 0.006,
-      "filterQ": 0.9,
-      "variation": 0.12,
-      "walk": {
-        "gain": 0.13,
-        "filterHz": 200,
-        "decay": 0.19
-      },
-      "sprint": {
-        "gain": 0.2,
-        "filterHz": 265,
-        "decay": 0.13
-      }
+      "walkGain": 0.12,
+      "runGain": 0.2,
+      "variation": 0.16,
+      "pan": 0.1,
+      "samples": [
+        "step0",
+        "step1",
+        "step2",
+        "step3",
+        "step4",
+        "step5",
+        "step6",
+        "step7"
+      ]
+    },
+    "calls": {
+      "_note": "One thing, some way off, and then nothing for a while. first and every are seconds, from and to. nearChance is how often it is something moving close by instead. The gaps matter more than the sounds.",
+      "first": [
+        9,
+        14
+      ],
+      "every": [
+        16,
+        44
+      ],
+      "needsGrowth": 0.05,
+      "nearChance": 0.3,
+      "farGain": 0.42,
+      "nearGain": 0.2,
+      "far": [
+        "call0",
+        "call1",
+        "call2",
+        "call3",
+        "call4",
+        "call5",
+        "call6",
+        "call7"
+      ],
+      "near": [
+        "near0",
+        "near1",
+        "near2",
+        "near3",
+        "near4"
+      ]
+    },
+    "music": {
+      "_note": "The score. A piece plays, and then there is a rest of so many seconds (from, to) before another. Finding certain things starts a piece at once. stings are the short ones that lie on top.",
+      "gain": 0.52,
+      "filmGain": 0.85,
+      "firstAfter": 26,
+      "rest": [
+        45,
+        95
+      ],
+      "retry": 3,
+      "crossfade": 5,
+      "skipFade": 1.6,
+      "stings": [
+        "find",
+        "figure"
+      ]
     },
     "null": {
       "_note": "The ashwaiter silence. At full null everything is multiplied by zero — actual silence, not a quiet mix. 'curve' above 1 makes the drop bite earlier as you approach the den.",
       "curve": 1.6
-    },
-    "insects": {
-      "_note": "THE INSECTS. The floor of a jungle soundfield and the one bed that tells you where you are in the day: they are silent ahead of the growth, deafening in it, and they go out as it browns. Level is jungle.growthAt (the same curve the plants are drawn with) times the local canopy, so a break in the roof is quieter as well as hotter. 'stridulateRate' is the tremolo in Hz — a mass of animals rubbing, not one — and 'stridulateDepth' is how much of the level it swings. Band-passed high and narrow, which is what makes it read as insects and not as hiss.",
-      "gain": 0.115,
-      "curve": 1.25,
-      "bandHz": 3400,
-      "bandQ": 1.6,
-      "highpassHz": 1400,
-      "bandSpreadHz": 900,
-      "canopyFloor": 0.45,
-      "canopyGain": 0.55,
-      "stridulateRate": 5.7,
-      "stridulateDepth": 0.28
-    },
-    "water": {
-      "_note": "THE WATER. Water arrives at dawn, so there is standing water in every hollow behind the line. Level is jungle.wetnessAt — the same test the ponds are placed by — so you hear it exactly where it is. Band-passed mid-high with a little movement on the filter, which is as close to running water as filtered noise gets.",
-      "gain": 0.14,
-      "curve": 0.85,
-      "lowpassHz": 2100,
-      "lowpassQ": 0.8,
-      "highpassHz": 620,
-      "moveHz": 260,
-      "moveRate": 0.19
     }
   },
   "timing": {
@@ -1375,6 +1397,6 @@
     "burnScatter": 160,
     "burnStep": 10
   },
-  "buildStamp": "BUILD 12-28 #25 · you are not the first",
+  "buildStamp": "BUILD 12-28 #26 · sound",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
 }
