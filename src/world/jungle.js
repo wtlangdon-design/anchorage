@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=23";
-import * as earth from "./floor.js?v=23";
-import { laneAt, meshHeight as footing } from "./floor.js?v=23";
+import * as tex from "./textures.js?v=25";
+import * as earth from "./floor.js?v=25";
+import { laneAt, baseAt as footing } from "./floor.js?v=25";
 
 // world/jungle.js — what fills the trail.
 //

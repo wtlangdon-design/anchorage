@@ -180,7 +180,7 @@ export function knowsTruth(){ return S.knowTruth; }
 
 // Reading something files it as evidence: what it said, where it was standing,
 // and how far into the descent it was found. It does not conclude anything.
-function file(name, kind, body, x, z){
+export function file(name, kind, body, x, z){
   S.log.push({ name, kind, desc: String(body).replace(/<[^>]+>/g, " "), h: S.t / 60, x, z });
 }
 

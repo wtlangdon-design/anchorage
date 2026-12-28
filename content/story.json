@@ -440,7 +440,7 @@
     "logKindConfession": "Recovered confession"
   },
   "toasts": {
-    "viewHint": "Follow the trail west.",
+    "viewHint": "Follow the prints.",
     "visorOn": "Visor view.",
     "visorOff": "Over the shoulder.",
     "nothingHere": "Nothing here.",
@@ -459,5 +459,71 @@
   },
   "errors": {
     "threeFailedToLoad": "Could not load the 3D library from the network. Try reloading."
+  },
+  "traces": {
+    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook.",
+    "logKind": "Trace",
+    "arrive": {
+      "lines": [
+        "Yesterday this was ash. Everything here came up overnight.",
+        "So the boot prints are new."
+      ]
+    },
+    "prints": {
+      "prompt": "look closer",
+      "log": "Boot prints",
+      "lines": [
+        "One person, walking west. The edges have not dried.",
+        "You are the only person on this planet."
+      ]
+    },
+    "cutting": {
+      "prompt": "look at the stones",
+      "log": "Cut fern, on a grave",
+      "lines": [
+        "Somebody has laid cut fern on the grave. The stems are still wet.",
+        "She has been dead a hundred and ninety years."
+      ]
+    },
+    "second": {
+      "lines": [
+        "Two sets now. The second did not come up the trail. It came out of the trees."
+      ]
+    },
+    "notes": {
+      "lines": [
+        "Four notes. The same four, over and over. Nothing on the survey makes a sound like that."
+      ]
+    },
+    "third": {
+      "prompt": "look closer",
+      "log": "A third set",
+      "lines": [
+        "A third set. The heel is stamped with the name of a ship.",
+        "<em>{ship}</em>",
+        "You have not been this way."
+      ]
+    },
+    "halt": {
+      "prompt": "look closer",
+      "log": "Where the prints stop",
+      "lines": [
+        "All three stop here. They turned round and stood, facing the way you came.",
+        "There are no prints leading away."
+      ]
+    },
+    "echo": {
+      "lines": [
+        "You stopped walking. The footsteps took a moment longer."
+      ]
+    },
+    "camp": {
+      "prompt": "look inside the hut",
+      "log": "Camp five, the hut",
+      "lines": [
+        "The bed has been slept in. The lamp is still warm.",
+        "There are two cups."
+      ]
+    }
   }
 }

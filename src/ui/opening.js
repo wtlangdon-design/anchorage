@@ -332,7 +332,7 @@ const suitFile = pose => suits[pose] || (suits[pose] = fetch(`assets/film/suit_$
     for(let i = 0; i < p.n * 3; i++){ P[i] = pos[i] / 1e4; N[i] = nor[i] / 127; C[i] = Math.pow(ao[(i / 3) | 0] / 255, 1.5); } for(let i = 0; i < p.n * 2; i++) U[i] = uv[i] / 2500;
     const g = p.geo = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.BufferAttribute(U, 2)); g.setAttribute("color", new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(ind), 1)); });
   return head; }));
-function figure(o = {}){
+export function figure(o = {}){
   const g = new THREE.Group(), head = g.head = new THREE.Group(), c = { vertexColors: true }; g.add(head);
   const cloth = (col, k) => std(col, { ...c, roughness: .93, metalness: 0, normalMap: clothNormal(), normalScale: new THREE.Vector2(k, k) }), M = {
     cloth: cloth(0xd3d0c6, .32), glove: cloth(0xa3a6a8, .22), boot: cloth(0xb9b6ac, .30), strap: cloth(0x7d6238, .5),

@@ -24,8 +24,8 @@
 //     shader chunk is `#elif defined( USE_BUMPMAP )`. So there is no second normal
 //     slot to put a larger-scale relief in. See the note above buildTerrain.
 
-import * as tex from "./textures.js?v=23";
-import { groundMaterial, dry } from "./floor.js?v=23";
+import * as tex from "./textures.js?v=25";
+import { groundMaterial, dry } from "./floor.js?v=25";
 
 // TODO(lead): lift into config.json (suggested home: terrain.surface).
 // Nothing here touches the world PRNG: `seed` below is the texture hash's seed,
@@ -216,9 +216,19 @@ function bake(pcfg, segs){
       a = g; bseg = k < segs.length - 1 ? segs[k + 1] : g;
       f = clamp01(smooth(clamp01((x - (g.x1 - half)) / pcfg.blend)));
     }
-    CZ[i] = lerp(a.centre, bseg.centre, f);
+    // The centreline takes a longer run-up than the rest of the plan. The trail swings
+    // forty metres sideways between one segment and the next, and over `blend` alone that
+    // is a hairpin through its own bank. The floor is then widened by exactly as much as
+    // the turn foreshortens it, so the trail is as wide in a bend as out of one.
+    const cb = pcfg.centreBlend || pcfg.blend, ch = cb * 0.5;
+    let ca = g, cn = g, cu = 0;
+    if(x < g.x0 + ch && k > 0){ ca = segs[k - 1]; cu = 0.5 + (x - g.x0) / cb; }
+    else if(x > g.x1 - ch && k < segs.length - 1){ cn = segs[k + 1]; cu = (x - (g.x1 - ch)) / cb; }
+    cu = clamp01(cu);
+    CZ[i] = lerp(ca.centre, cn.centre, smooth(cu));
+    const turn = Math.hypot(1, (cn.centre - ca.centre) * 6 * cu * (1 - cu) / cb);
     CN[i] = lerp(a.canopy === undefined ? 0 : a.canopy, bseg.canopy === undefined ? 0 : bseg.canopy, f);
-    HW[i] = lerp(a.halfWidth, bseg.halfWidth, f);
+    HW[i] = lerp(a.halfWidth, bseg.halfWidth, f) * turn;
     RT[i] = lerp(a.ridgeTop, bseg.ridgeTop, f);
     FR[i] = lerp(a.relief, bseg.relief, f);
     // The floor is NOT blended: floorOf is already continuous across boundaries by

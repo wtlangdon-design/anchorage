@@ -97,7 +97,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle fauna props sky lens sound textures
   player/ rig gloves gait controller suit
-  game/   manifest story endings
+  game/   manifest story endings traces
   ui/     hud compass minimap chart panels opening touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0

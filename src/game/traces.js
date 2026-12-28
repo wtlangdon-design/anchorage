@@ -1,0 +1,115 @@
+// game/traces.js — signs that somebody has been here.
+//
+// THE RULE THE WHOLE THING HANGS ON: this ground burned to ash ninety days ago and the
+// jungle on it came up overnight. Nothing on it can be older than a day. So a boot print
+// is not a relic. It is recent.
+//
+// WHERE they are is config.json (traces); WHAT is said about them is story.json (traces),
+// and neither knows about the other except by id. A trace is one of two things:
+//   a place with a "prompt"  — he is offered it when he is close and facing it, like a grave
+//   a place without one      — the lines simply come to him as he reaches it
+// None of it is on the chart, the compass or the map. He has to notice.
+//
+// Nothing here draws from the world's random numbers.
+import { laneCentre, surface } from "../world/floor.js?v=25";
+
+let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
+let man = null;
+
+export function initTraces(config, story, deps){
+  ({ THREE, scene, S, sound, figure, file } = deps); C = config.traces; T = story.traces || {};
+  list = Object.keys((C && C.places) || {}).filter(id => T[id]).map(id => Object.assign({ id, done: false }, C.places[id]));
+  // a place may be given as metres off the trodden line rather than as a z
+  list.forEach(p => { if(!Number.isFinite(p.z)) p.z = laneCentre(p.x) + (p.off || 0); });
+}
+
+const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+/* ---------------------------------------------------------------- prints --- */
+function sole(){
+  const c = document.createElement("canvas"); c.width = 64; c.height = 160; const g = c.getContext("2d");
+  const outline = () => { g.beginPath(); g.moveTo(32, 5); g.bezierCurveTo(58, 5, 61, 40, 53, 72); g.bezierCurveTo(48, 92, 54, 108, 52, 128); g.bezierCurveTo(50, 160, 14, 160, 12, 128); g.bezierCurveTo(10, 106, 16, 92, 10, 70); g.bezierCurveTo(2, 38, 8, 5, 32, 5); g.closePath(); };
+  // mud pushed up round the edge, catching the light on the far side
+  g.save(); g.shadowColor = "rgba(120,98,66,.75)"; g.shadowBlur = 4; g.shadowOffsetY = 3; g.shadowOffsetX = 2; outline(); g.fillStyle = "rgba(7,4,2,.80)"; g.fill(); g.restore();
+  outline(); g.clip(); 
+  g.fillStyle = "rgba(58,43,27,.60)"; for(let y = 12; y < 84; y += 11){ g.save(); g.translate(32, y); g.fillRect(-20, 0, 17, 5); g.fillRect(3, 0, 17, 5); g.restore(); } for(let y = 106; y < 146; y += 10) g.fillRect(17, y, 30, 5);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+}
+function layPrints(){
+  const at = [];       // x, z, heading, left or right, size
+  for(const [n, w] of C.walkers.entries()){
+    const stop = w.pauses || [], line = x => { let o = w.off + Math.sin(x * .11 + n * 2) * .22; for(const p of stop){ const d = Math.abs(x - p.x); if(d < p.reach) o += (p.off - w.off) * (.5 + .5 * Math.cos(d / p.reach * Math.PI)); }
+      if(w.from !== undefined && x < w.x0 + w.join) o += (w.from - w.off) * Math.pow(1 - (x - w.x0) / w.join, 2); return laneCentre(x) + o; };
+    let x = w.x0, foot = 0;
+    while(x < w.x1){ const z = line(x), dz = line(x + .3) - line(x - .3), a = Math.atan2(dz, .6), side = foot % 2 ? 1 : -1;
+      if(hash(foot, n) > .05) at.push([x - Math.sin(a) * side * .12, z + Math.cos(a) * side * .12, a + side * .10 + (hash(foot, n + 9) - .5) * .12, side, w.size]);
+      x += Math.cos(a) * w.stride * (.94 + hash(foot, n + 4) * .12); foot++; }
+    // a pair side by side, where they stood
+    for(const q of [...stop.map(p => [p.x, laneCentre(p.x) + p.off, p.face]), ...(w.end ? [[w.end.x, laneCentre(w.end.x) + w.end.off, w.end.face]] : [])])
+      for(const side of [-1, 1]) at.push([q[0] - Math.sin(q[2]) * side * .16, q[1] + Math.cos(q[2]) * side * .16, q[2] + side * .13, side, w.size]);
+  }
+  const geo = new THREE.PlaneGeometry(.135, .335); geo.rotateX(-Math.PI / 2); geo.rotateY(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ map: sole(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  // a left foot is a right foot with its picture turned over, not its geometry: a mirrored
+  // instance faces the wrong way and takes no light
+  const other = geo.clone(); { const u = other.attributes.uv; for(let i = 0; i < u.count; i++) u.setX(i, 1 - u.getX(i)); }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), k = C.printScale;
+  for(const foot of [1, -1]){ const mine = at.filter(p => p[3] === foot), im = new THREE.InstancedMesh(foot > 0 ? geo : other, mat, mine.length);
+    mine.forEach(([x, z, a, , s], i) => { const e = .11, y = surface(x, z); n.set(surface(x - e, z) - surface(x + e, z), e * 2, surface(x, z - e) - surface(x, z + e)).normalize();
+      q.setFromUnitVectors(up, n).multiply(q2.setFromAxisAngle(up, -a)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x + n.x * C.printLift, y + n.y * C.printLift, z + n.z * C.printLift), q, new THREE.Vector3(s * k, 1, s * k))); });
+    im.frustumCulled = false; im.renderOrder = 1; scene.add(im); }
+}
+
+/* ------------------------------------------------- something cut and laid --- */
+function layCutting(){
+  const p = C.places.cutting; if(!p) return;
+  const c = document.createElement("canvas"); c.width = 64; c.height = 256; const g = c.getContext("2d"); g.lineCap = "round";
+  g.strokeStyle = "#a9bd6e"; g.lineWidth = 4; g.beginPath(); g.moveTo(32, 254); g.lineTo(32, 8); g.stroke();
+  for(let y = 200; y > 10; y -= 9) for(const d of [-1, 1]){ const l = 28 * Math.sin((210 - y) / 210 * 2.6 + .35); g.fillStyle = y % 2 ? "#6f9a3a" : "#82ad48"; g.beginPath(); g.moveTo(32, y); g.quadraticCurveTo(32 + d * l * .6, y - 9, 32 + d * l, y - 12); g.quadraticCurveTo(32 + d * l * .5, y + 1, 32, y + 4); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const mat = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, emissive: 0x1c2a0c });
+  const geo = new THREE.PlaneGeometry(.20, .78, 1, 6); { const q = geo.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, -.10 * Math.pow(q.getY(i) / .39, 2)); } geo.rotateX(-Math.PI / 2); geo.computeVertexNormals();
+  for(let i = 0; i < 5; i++){ const f = new THREE.Mesh(geo, mat); f.position.set(p.x + (i - 2) * .05, surface(p.x, p.z) + p.lift + i * .012, p.z + (i - 2) * .07); f.rotation.set(0, p.turn + (i - 2) * .16, .10); f.castShadow = f.receiveShadow = true; scene.add(f); }
+}
+
+export function buildTraces(){
+  if(!C || typeof document === "undefined") return;
+  el = document.getElementById("voice"); layPrints(); layCutting();
+  const F = C.figure; if(F && figure){ man = { g: figure({ pose: "stand", live: true }), seen: 0, gone: false }; const z = laneCentre(F.x) + F.off; man.g.position.set(F.x, surface(F.x, z), z); man.g.rotation.y = F.turn; man.g.visible = false; scene.add(man.g); }
+}
+
+/* --------------------------------------------------------------- reading --- */
+const facing = (o, near) => { const dx = o.x - S.px, dz = o.z - S.pz, d = Math.hypot(dx, dz); return d <= near || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d > .45; };
+const open = p => !p.done && (!p.after || list.some(q => q.id === p.after && q.done));
+export function targetTrace(){
+  for(const p of list) if(T[p.id].prompt && open(p) && Math.hypot(p.x - S.px, p.z - S.pz) <= p.r && facing(p, .9)) return { k: "trace", o: p, label: T[p.id].prompt };
+  return null;
+}
+export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
+  if(t.prompt){ queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
+  say(t.lines); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
+
+const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet));
+function say(lines){ if(!lines) return; queue.push(...lines.map(fill)); }
+
+let wait = 0, notes = 0, stillFor = 0, moved = 0;
+export function updateTraces(dt, cam){
+  if(!C || !el) return;
+  // one line at a time, each up for as long as it takes to read
+  if(line){ line.t -= dt; if(line.t <= 0){ el.classList.remove("on"); line = null; wait = C.gapSeconds; } }
+  else if((wait -= dt) <= 0 && queue.length){ const s = queue.shift(); line = { t: C.baseSeconds + s.replace(/<[^>]+>/g, "").length * C.secondsPerLetter }; el.innerHTML = s; el.classList.add("on"); }
+  for(const p of list) if(!T[p.id].prompt && !p.done && (p.x0 === undefined ? Math.hypot(p.x - S.px, p.z - S.pz) <= p.r : S.px >= p.x0) && open(p)){ p.wait = (p.wait || 0) + dt; if(p.wait >= (p.delay || 0)) readTrace(p); }
+
+  // four notes, off in the growth. They stop when he comes near them.
+  const N = C.notes; if(N && sound){ const z = laneCentre(N.x) + N.off, dx = N.x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz);
+    notes -= dt; if(d < N.range && d > N.shy && notes <= 0){ notes = N.everySeconds; const pan = Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)); sound.phrase(N.hz, N.noteSeconds, N.gain * Math.min(1, 12 / d), pan); } }
+
+  // his own steps, a little late. Only in one stretch, and only when he stops.
+  const E = C.echo; if(E && sound){ if(S.speed > 1){ moved += dt; stillFor = 0; } else { stillFor += dt; if(moved > E.afterWalking && stillFor > .12 && S.px > E.x0 && S.px < E.x1){ moved = 0; for(let i = 0; i < E.steps; i++) sound.stepBehind((.42 + i * .56), E.gain * (1 - i * .18)); const p = list.find(q => q.id === "echo"); if(p && !p.done){ p.wait = 0; setTimeout(() => readTrace(p), 2600); } } } }
+
+  if(man && !man.gone){ const F = C.figure, p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), ahead = facing({ x: p.x, z: p.z }, 0);
+    man.g.visible = d < F.range; if(man.g.head) man.g.head.rotation.y = 0;
+    if(man.g.visible && ahead && d < F.clear) man.seen += dt;
+    // he is not there the moment he is not looked at, or is nearly reached
+    if(d < F.reach || (man.seen > F.minSeconds && !ahead) || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
+}

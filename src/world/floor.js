@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=23";
+import * as tex from "./textures.js?v=25";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -52,6 +52,19 @@ export function meshHeight(x, z){
                    : at(a + 1, b + 1) * (s + t - 1) + at(a, b + 1) * (1 - s) + at(a + 1, b) * (1 - t);
 }
 
+// The ground as it is drawn. Along the trail that is the ground as it is WALKED: the coarse
+// mesh has four-metre tiles, and where the trail bends they lay solid bank across open
+// floor. Its lip, which is a step to a boot, is rounded off for the eye. Further out this
+// eases into the coarse mesh, which is hidden wherever the strip is standing in for it.
+const LIP = [[-.9, 1], [-.6, 2], [-.3, 3], [0, 4], [.3, 3], [.6, 2], [.9, 1]];
+export function baseAt(x, z){
+  const W = G.detail.stripHalfWidth, off = Math.abs(z - laneCentre(x));
+  if(off >= W) return meshHeight(x, z);
+  let y = 0; for(const [o, w] of LIP) y += heightAt(x, z + o) * w; y /= 16;
+  const f = smooth(W - G.detail.stripBlend, W, off);
+  return f > 0 ? y + (meshHeight(x, z) - y) * f : y;
+}
+
 // Where the water stands: one candidate every puddle.spacing metres, kept only where the
 // ground is level enough to hold it.
 let puddles = null;
@@ -64,7 +77,7 @@ function findPuddles(){
     if(x < config.player.spawn.x + P.clearOfSpawn) continue;
     const z = laneCentre(x) + (r3 * 2 - 1) * P.offLane;
     let lo = Infinity, hi = -Infinity;
-    for(let a = 0; a < 8; a++){ const h = meshHeight(x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    for(let a = 0; a < 8; a++){ const h = baseAt(x + Math.cos(a * .785) * r, z + Math.sin(a * .785) * r); lo = Math.min(lo, h); hi = Math.max(hi, h); }
     if(hi - lo > P.maxSlope) continue;
     puddles.push({ x, z, r, level: hi + P.level });
   }
@@ -76,8 +89,7 @@ function puddleNear(x, z){
 }
 export const allPuddles = () => { if(!puddles) findPuddles(); return puddles; };
 
-// How far the fine surface stands above the coarse one here, and how wet it is. Below
-// zero means the fine strip has ended.
+// How far the hummocks and ruts stand above baseAt here, and how wet it is.
 const out = { y: 0, wet: 0 };
 export function detailAt(x, z){
   const lz = laneCentre(x), off = Math.abs(z - lz), D = G.detail;
@@ -90,18 +102,18 @@ export function detailAt(x, z){
   let wet = lane * clamp(.62 - big * .5 + (1 - rut) * .25, 0, 1);
   const p = puddleNear(x, z);
   if(p){
-    const m = meshHeight(x, z), dx = x - p.x, dz = z - p.z, a = Math.atan2(dz, dx);
+    const m = baseAt(x, z), dx = x - p.x, dz = z - p.z, a = Math.atan2(dz, dx);
     const edge = p.r * (1 + .16 * Math.sin(a * 2 + p.x) + .10 * Math.sin(a * 5 + p.z) + mid * .12), t = Math.hypot(dx, dz) / edge;
     const bed = p.level - m - G.puddle.depth * (1 - t * t), rim = Math.max(y, p.level - m + .02 + (t - 1) * .05);
     y = t < 1 ? Math.max(.008, bed) : rim + (y - rim) * smooth(1.15, 1.7, t);
     wet = Math.max(wet, 1 - smooth(1, 1.75, t));
   }
   const fade = smooth(D.halfWidth - 2.5, D.halfWidth, off);
-  out.y = y * (1 - fade) - fade * .12; out.wet = wet;
+  out.y = y * (1 - fade); out.wet = wet;
   return out;
 }
 // The top of whatever is drawn at this point.
-export function surface(x, z){ return meshHeight(x, z) + Math.max(0, detailAt(x, z).y); }
+export function surface(x, z){ return baseAt(x, z) + Math.max(0, detailAt(x, z).y); }
 
 /* ---------------------------------------------------------- the textures ---
    Each set is drawn twice with the same strokes, once as colour and once as height; the
@@ -211,7 +223,15 @@ float dapple(vec3 w){
 `;
 
 /* ---------------------------------------------------------- the material --- */
-let ground = null, sets = null;
+let ground = null, sets = null, cuts = null;
+// Where the coarse mesh steps aside: between which two x's the strip is up, and where the
+// lane runs, a metre at a time.
+function cutUniforms(){
+  if(cuts) return cuts;
+  const n = Math.ceil(LX) + 1, d = new Float32Array(n * 4); for(let i = 0; i < n; i++) d[i * 4] = laneCentre(-LX / 2 + i);
+  const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  return cuts = { uLane: { value: t }, uCut: { value: new THREE.Vector4(1, 0, G.detail.stripHalfWidth - .4, 0) }, uLaneAt: { value: new THREE.Vector2(-LX / 2, n) } };
+}
 export function groundMaterial(){
   if(ground) return ground;
   if(typeof document === "undefined") return null;
@@ -221,11 +241,13 @@ export function groundMaterial(){
   ground.extensions = { derivatives: true };
   ground.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, lightUniforms(), { tL: { value: sets.litter.map }, tM: { value: sets.mud.map }, tR: { value: sets.rock.map },
-      nL: { value: sets.litter.nrm }, nM: { value: sets.mud.nrm }, nR: { value: sets.rock.nrm } });
-    sh.vertexShader = "attribute float wet; varying float vWet; varying vec3 vW; varying vec3 vWN;\n" + sh.vertexShader
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vWet = wet; vW = (modelMatrix * vec4(position, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * normal);");
-    sh.fragmentShader = "varying float vWet; varying vec3 vW; varying vec3 vWN;\nuniform sampler2D tL, tM, tR, nL, nM, nR;\nfloat gWet; vec3 gN;\n" + DAPPLE_GLSL + sh.fragmentShader
+      nL: { value: sets.litter.nrm }, nM: { value: sets.mud.nrm }, nR: { value: sets.rock.nrm } }, cutUniforms());
+    sh.vertexShader = "attribute float wet; varying float vWet; varying vec3 vW; varying vec3 vWN; varying float vCut;\n" + sh.vertexShader
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vWet = max(wet, 0.0); vCut = wet < 0.0 ? 1.0 : 0.0; vW = (modelMatrix * vec4(position, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * normal);");
+    sh.fragmentShader = "varying float vWet; varying vec3 vW; varying vec3 vWN;\nuniform sampler2D tL, tM, tR, nL, nM, nR; varying float vCut; uniform highp sampler2D uLane; uniform highp vec4 uCut; uniform highp vec2 uLaneAt;\nfloat gWet; vec3 gN;\n" + DAPPLE_GLSL + sh.fragmentShader
       .replace("#include <map_fragment>", `
+        if(vCut > .5 && vW.x > uCut.x && vW.x < uCut.y){ highp float a = vW.x - uLaneAt.x, i = floor(a);
+          if(abs(vW.z - mix(texture2D(uLane, vec2((i + .5) / uLaneAt.y, .5)).r, texture2D(uLane, vec2((i + 1.5) / uLaneAt.y, .5)).r, a - i)) < uCut.z) discard; }
         vec3 wn = normalize(vWN), an = abs(wn);
         // straight down on the flat; across the face on a bank
         bool side = an.y < .62; vec2 q = side ? (an.x > an.z ? vW.zy : vW.xy) : vW.xz;
@@ -261,8 +283,9 @@ export function groundMaterial(){
   loadScans();
   return ground;
 }
-// A coarse mesh has no wetness of its own; the strip carries it.
-export function dry(geo){ geo.setAttribute("wet", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count), 1)); return geo; }
+// A coarse mesh has no wetness of its own; the strip carries it. Below zero marks it as the
+// mesh that steps aside for the strip.
+export function dry(geo){ geo.setAttribute("wet", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(-1), 1)); return geo; }
 
 // config.ground.scans: { "mud": { "map": "assets/textures/….jpg", "normal": "…", "height": "…" }, … }
 // Any that load replace the painted set; any that do not leave it exactly as it was.
@@ -283,14 +306,21 @@ function loadScans(){
 
 /* ------------------------------------------------------------- the strip --- */
 const chunks = new Map();
+// across the trail: close-set in the middle, wider toward the banks
+let across = null;
+function rowsAcross(){
+  const D = G.detail, half = [0]; let v = 0;
+  while(v < D.stripHalfWidth){ v += v < D.fineHalfWidth ? D.cell : D.bankCell; half.push(Math.min(v, D.stripHalfWidth)); }
+  return across = [...half.slice(1).reverse().map(q => -q), ...half];
+}
 let waterMat = null, mirror = null, pondGeo = null;
 
 function buildChunk(k){
-  const D = G.detail, len = D.chunkLength, st = D.cell, x0 = k * len, nx = Math.round(len / st), W = D.halfWidth, nz = Math.round(W * 2 / st);
+  const D = G.detail, len = D.chunkLength, st = D.cell, x0 = k * len, nx = Math.round(len / st), O = across || rowsAcross(), nz = O.length - 1, W = D.stripHalfWidth;
   const p = new Float32Array((nx + 1) * (nz + 1) * 3), wet = new Float32Array((nx + 1) * (nz + 1)), col = new Float32Array(p.length), idx = [];
-  for(let i = 0; i <= nx; i++){ const x = x0 + i * st, c = laneCentre(x0 + len / 2) + 0;
-    for(let j = 0; j <= nz; j++){ const z = laneCentre(x) - W + j * st, q = i * (nz + 1) + j, d = detailAt(x, z);
-      p[q * 3] = x; p[q * 3 + 1] = meshHeight(x, z) + d.y; p[q * 3 + 2] = z; wet[q] = d.wet; col[q * 3] = .115; col[q * 3 + 1] = .10; col[q * 3 + 2] = .06;
+  for(let i = 0; i <= nx; i++){ const x = x0 + i * st, lz = laneCentre(x);
+    for(let j = 0; j <= nz; j++){ const z = lz + O[j], q = i * (nz + 1) + j, d = detailAt(x, z);
+      p[q * 3] = x; p[q * 3 + 1] = baseAt(x, z) + d.y - .05 * smooth(W - .8, W, Math.abs(O[j])); p[q * 3 + 2] = z; wet[q] = d.wet; col[q * 3] = .115; col[q * 3 + 1] = .10; col[q * 3 + 2] = .06;
       if(i < nx && j < nz){ const b = q + nz + 1; idx.push(q, q + 1, b, q + 1, b + 1, b); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("wet", new THREE.BufferAttribute(wet, 1)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals();
@@ -334,6 +364,8 @@ export function updateFloor(renderer, cam, animT, cover, hide){
   let built = 0;
   for(let k = k0; k <= k1; k++) if(!chunks.has(k) && built < (chunks.size < 4 ? 99 : 1) && k * len > -LX / 2 + 8 && (k + 1) * len < LX / 2 - 8){ chunks.set(k, buildChunk(k)); built++; }
   for(const [k, m] of chunks){ m.visible = k >= k0 && k <= k1; if(k < k0 - 6 || k > k1 + 6){ scene.remove(m); m.geometry.dispose(); chunks.delete(k); } }
+  // the coarse mesh goes only where the strip has no gap in it
+  { const me = Math.floor(cam.position.x / len), cut = cutUniforms().uCut.value; let a = me, b = me; while(a > k0 - 1 && chunks.has(a)) a--; while(b < k1 + 1 && chunks.has(b)) b++; if(chunks.has(me)) { cut.x = (a + 1) * len; cut.y = b * len; } else { cut.x = 1; cut.y = 0; } }
   // which puddles, and which is nearest
   let near = null, best = G.puddle.mirrorRange; const fx = -cam.matrixWorld.elements[8], fz = -cam.matrixWorld.elements[10];
   for(const p of puddles){ const dx = p.x - cam.position.x, dz = p.z - cam.position.z, d = Math.hypot(dx, dz); p.mesh.visible = d < G.puddle.view;

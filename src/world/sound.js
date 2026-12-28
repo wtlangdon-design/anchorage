@@ -260,6 +260,37 @@ function footfall(S) {
   };
 }
 
+// A phrase, played by nothing he can see: soft notes with breath in them, each with a
+// fainter copy of itself coming back off the trees.
+export function phrase(hz, each, gain, pan) {
+  if (!ctx || dead || muted) return;
+  try {
+    const out = ctx.createGain(); out.gain.value = gain;
+    const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (p) { p.pan.value = pan; out.connect(p); p.connect(duck); } else out.connect(duck);
+    const back = ctx.createDelay(2), again = ctx.createGain(), dull = ctx.createBiquadFilter();
+    back.delayTime.value = each * 0.72; again.gain.value = 0.42; dull.type = "lowpass"; dull.frequency.value = 900;
+    out.connect(back); back.connect(dull); dull.connect(again); again.connect(back); again.connect(p || duck);
+    hz.forEach((f, i) => {
+      const t = ctx.currentTime + 0.05 + i * each, g = ctx.createGain(); g.connect(out);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + each * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + each * 1.5);
+      for (const [m, v] of [[1, 0.7], [1.004, 0.4], [2, 0.12], [3.01, 0.05]]) { const o = ctx.createOscillator(), q = ctx.createGain(); o.type = "sine"; o.frequency.value = f * m; q.gain.value = v; o.connect(q); q.connect(g); o.start(t); o.stop(t + each * 1.6); }
+    });
+    setTimeout(() => { try { again.disconnect(); back.disconnect(); out.disconnect(); if (p) p.disconnect(); } catch (e) {} }, (hz.length * each + 7) * 1000);
+  } catch (e) {}
+}
+
+// One footfall that is not his, some way behind him.
+export function stepBehind(delay, gain) {
+  if (!ctx || dead || muted) return;
+  try {
+    const t = ctx.currentTime + delay, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf; f.type = "lowpass"; f.frequency.value = 210;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    src.connect(f); f.connect(g); g.connect(duck); src.start(t, 0.2); src.stop(t + 0.3);
+  } catch (e) {}
+}
+
 export function toggleMute() {
   if (!ctx || dead) return;
   muted = !muted;
