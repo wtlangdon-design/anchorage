@@ -84,7 +84,7 @@
         "placeholder": "name the world",
         "hint": "This is the name the fleet will read.",
         "defaultPlanetName": "Meridian's World",
-        "button": "Step outside",
+        "button": "Open your eyes",
         "backdrop": {
           "shot": "world",
           "at": [

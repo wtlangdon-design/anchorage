@@ -1814,7 +1814,7 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-28 #31 · field chart",
+  "buildStamp": "BUILD 12-28 #32 · field chart",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, and insects. Nothing here touches play. A slow machine drops the mist first.",
