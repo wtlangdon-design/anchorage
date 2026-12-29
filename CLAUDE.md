@@ -25,7 +25,8 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 **The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
 **The figures are what is left of the Meridian crew**, put back eight hundred times; looked at, they fall to ash. The crew saw
-them too and said so in the logs. If the words say something is in a room, it is in the room.
+them too and said so in the logs. If the words say something is in a room, it is in the room. **And if he is told something, he must
+already have seen or read the thing it rests on**: a caption never states a fact he has no way to know (`claude/story-check.md` in the Project).
 **The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
 view narrows a little when he looks. **There is no minimap**: he should not know what is round the bend.
 The chart (M) is a paper sheet inked in as he walks: only what he has walked or logged is ever on it. The one

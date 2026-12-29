@@ -11,10 +11,11 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=39";
-import { stalk } from "./gates.js?v=39";
+import { cutout } from "../world/plants.js?v=40";
+import { laneCentre, surface } from "../world/floor.js?v=40";
+import { stalk } from "./gates.js?v=40";
 
-import { before } from "./mirror.js?v=39";
+import { before } from "./mirror.js?v=40";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -85,9 +86,9 @@ function layCutting(){
   const c = document.createElement("canvas"); c.width = 64; c.height = 256; const g = c.getContext("2d"); g.lineCap = "round";
   g.strokeStyle = "#a9bd6e"; g.lineWidth = 4; g.beginPath(); g.moveTo(32, 254); g.lineTo(32, 8); g.stroke();
   for(let y = 200; y > 10; y -= 9) for(const d of [-1, 1]){ const l = 28 * Math.sin((210 - y) / 210 * 2.6 + .35); g.fillStyle = y % 2 ? "#6f9a3a" : "#82ad48"; g.beginPath(); g.moveTo(32, y); g.quadraticCurveTo(32 + d * l * .6, y - 9, 32 + d * l, y - 12); g.quadraticCurveTo(32 + d * l * .5, y + 1, 32, y + 4); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const mat = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, emissive: 0x1c2a0c });
+  const real = cutout("cutfern"), t = real || new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const mat = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, color: real ? 0xdcebc8 : 0xffffff, emissive: real ? 0x050803 : 0x1c2a0c });
   const geo = new THREE.PlaneGeometry(.20, .78, 1, 6); { const q = geo.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, -.10 * Math.pow(q.getY(i) / .39, 2)); } geo.rotateX(-Math.PI / 2); geo.computeVertexNormals();
-  for(let i = 0; i < 5; i++){ const f = new THREE.Mesh(geo, mat); f.position.set(p.x + (i - 2) * .05, surface(p.x, p.z) + p.lift + i * .012, p.z + (i - 2) * .07); f.rotation.set(0, p.turn + (i - 2) * .16, .10); f.castShadow = f.receiveShadow = true; scene.add(f); }
+  for(let i = 0; i < 5; i++){ const f = new THREE.Mesh(geo, mat); f.position.set(p.x + (i - 2) * .09, surface(p.x, p.z) + p.lift + i * .012, p.z + (i - 2) * .07); f.rotation.set(0, p.turn + (i - 2) * .27, .10); f.castShadow = f.receiveShadow = true; scene.add(f); }
 }
 
 export function buildTraces(){

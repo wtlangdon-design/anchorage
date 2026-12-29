@@ -11,5 +11,10 @@ for(const id of ["soil", "water", "rad", "bio", "site", "season"]) ok(`${id} has
 { const T = P.c2, ini = T.boots.map(b => b.replace(/\./g, "")), of = n => n[1].replace(/[^A-Z]/g, ""); ok("whoever has boots outside is in, and nobody else", T.names.every(n => ini.includes(of(n)) === !T.out.includes(n[0]))); }
 { const T = P.c3; let ways = 0; for(let m = 0; m < 1 << T.loads.length; m++) if(T.loads.reduce((a, v, i) => a + (m >> i & 1 ? v : 0), 0) === T.mark) ways++; ok("one way to set the breakers", ways === 1); }
 ok("two nights of five, inside the tally", P.c4.five.length === 2 && P.c4.five.every(n => n <= P.c4.nights));
+// the table: he can only know who is left if the table says so, and it has to say what the graves say
+{ const alive = P.c4.places.filter(p => p[1]).map(p => p[0]), year = 7860 / 365, dead = Object.values(s.graves).filter(g => parseInt(g.label.replace(/\D/g, "")) < year).map(g => g.title.split(" ").pop());
+  ok("as many places as marks on the tally, and nobody dead has a stool", alive.length === 4 && dead.length === 2 && dead.every(n => !alive.includes(n)) && P.c4.places.length === 6);
+  ok("one plate too many, and it is laid for somebody dead", P.c4.places.filter(p => p[2]).length === 1 && dead.includes(P.c4.places.find(p => p[2])[0])); }
+{ const t = c.surveys.season, est = t.gauges[2].reads - 6; ok("the finding gives the temperature the right gauge gives", est === t.gauges[t.answer].reads && s.sites.season.finding.includes("fifty-five")); }
 for(const id of ["c2", "c3", "c4"]) ok(`${id}'s log is locked until then`, c.discs[id].locked === true && !!s.camps_[id].right);
 process.exit(bad ? 1 : 0);

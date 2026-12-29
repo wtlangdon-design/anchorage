@@ -7,14 +7,14 @@
 let index = null, bytes = null, THREE = null, pics = {};
 export const ready = () => !!index;
 
-const PICTURES = ["fern", "understory", "splitleaf", "sapling", "shrub", "sprout", "stone", "root", "frond", "spray", "climber", "litter"];
+const PICTURES = ["fern", "understory", "splitleaf", "sapling", "shrub", "sprout", "stone", "root", "blades", "log", "stool", "frond", "spray", "climber", "litter", "leaf", "cutfern"];
 export async function loadPlants(three, config, v){
   const P = config.jungle.scans; if(!P || !P.on || typeof document === "undefined") return false;
   THREE = three;
   const pic = name => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(pics[name] = i); i.onerror = no; i.src = `assets/plants/${name}.webp${v}`; });
   try{
     const bin = fetch("assets/plants/plants.bin" + v).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-    const [j, b] = await Promise.all([fetch("assets/plants/plants.json?v=39" + v).then(r => r.json()), bin, ...PICTURES.map(pic), ...(P.relief ? PICTURES.slice(0, 8).map(n => pic(n + "_nor")) : [])]);
+    const [j, b] = await Promise.all([fetch("assets/plants/plants.json?v=40" + v).then(r => r.json()), bin, ...PICTURES.map(pic), ...(P.relief ? PICTURES.slice(0, 11).map(n => pic(n + "_nor")) : [])]);
     index = j; bytes = b; return true;
   }catch(e){ console.warn("the scanned plants did not load; drawing the simple ones", e); index = null; return false; }
 }
@@ -41,3 +41,13 @@ function read(r, root){
   g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("color", new THREE.BufferAttribute(K, 3)); g.setAttribute("uv", new THREE.BufferAttribute(U, 2));
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes, r.i, r.t * 3).slice(), 1)); return g;
 }
+
+// One scanned thing on its own, for a camp: a mesh, or null if the files are not there.
+const made = {};
+export function thing(name, root = .3){
+  if(!index || !index[name]) return null;
+  const m = made[name] || (made[name] = { g: geometries(name, root)[0].near, m: new THREE.MeshPhongMaterial({ vertexColors: true, map: picture(name, true), normalMap: pics[name + "_nor"] ? picture(name + "_nor", true) : null, specular: 0x1c1a16, shininess: 16 }) });
+  const o = new THREE.Mesh(m.g, m.m); o.castShadow = o.receiveShadow = true; return o;
+}
+// A photographed leaf as an ordinary cut-out, for things that are not part of the jungle. Null if there is none.
+export function cutout(name){ if(!index || !pics[name]) return null; const t = new THREE.Texture(pics[name]); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true; return t; }

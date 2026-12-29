@@ -7,11 +7,12 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=39";
-import { laneCentre, surface } from "../world/floor.js?v=39";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=39";
-import { ask } from "../world/lamp.js?v=39";
-import { clearing } from "./traces.js?v=39";
+import { did } from "./mirror.js?v=40";
+import { laneCentre, surface } from "../world/floor.js?v=40";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=40";
+import { ask } from "../world/lamp.js?v=40";
+import { thing } from "../world/plants.js?v=40";
+import { clearing } from "./traces.js?v=40";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, done = {}, spots = [], board = {}, on = [], wheels = [0, 0, 0, 0], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -28,7 +29,7 @@ const boot = (g, x, z, turn, m) => { const q = new THREE.Group(); q.position.set
 const plate = g => { add(g, new THREE.CylinderGeometry(.13, .13, .010, 40), mats().metal, 0, 0, 0); };
 
 function buildTwo(){
-  const K = mats(), c = C.c2, canvas = paint(256, 256, (q, w, hh) => { q.fillStyle = "#6f6a50"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 5000; i++){ q.fillStyle = `rgba(${h(i) > .5 ? "255,245,210" : "0,0,0"},.05)`; q.fillRect(h(i + 1) * w, h(i + 2) * hh, 3, 1); } for(let i = 0; i < 14; i++){ q.fillStyle = "rgba(34,40,20,.14)"; q.beginPath(); q.arc(h(i + 5) * w, h(i + 6) * hh, 10 + h(i) * 40, 0, 7); q.fill(); } }, { emissive: 0x000000 }), hide = new THREE.MeshPhongMaterial({ color: 0x33271c, shininess: 18 });
+  const K = mats(), c = C.c2, canvas = paint(256, 256, (q, w, hh) => { q.fillStyle = "#6f6a50"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 5000; i++){ q.fillStyle = `rgba(${h(i) > .5 ? "255,245,210" : "0,0,0"},.05)`; q.fillRect(h(i + 1) * w, h(i + 2) * hh, 3, 1); } for(let i = 0; i < 14; i++){ q.fillStyle = "rgba(34,40,20,.14)"; q.beginPath(); q.arc(h(i + 5) * w, h(i + 6) * hh, 10 + h(i) * 40, 0, 7); q.fill(); } }, { emissive: 0x000000 }), hide = new THREE.MeshPhongMaterial({ color: 0x1e150d, specular: 0x8a8d88, shininess: 85 });
   const big = put(c.x + 4.2, 6.6, Math.PI - .5); tent(big, 3.6, 3.8, 2.2, canvas, 1); creeper(big, [[-1.9, 0, -1.6], [-1.0, 1.1, -1.5], [0, 2.2, -1.2], [.9, 1.2, -.2], [1.8, .1, .4]], .24, 34, 3); for(let i = 0; i < 4; i++) add(big, new THREE.BoxGeometry(.55, .10, 1.7), i % 2 ? K.wood : canvas, -1.2 + i * .78, .08, -.6);
   const row = put(c.x + 2.4, 3.6, Math.PI - .35); c.boots.forEach((n, i) => { const x = (i - (c.boots.length - 1) / 2) * .62; boot(row, x - .08, 0, .08 - h(i) * .2, hide); boot(row, x + .10, .03, -.04 + h(i + 4) * .2, hide); add(row, new THREE.PlaneGeometry(.26, .13), paint(128, 64, (q, w, hh) => { q.fillStyle = "#c9bd9b"; q.fillRect(0, 0, w, hh); q.fillStyle = "#231c14"; q.font = "700 44px Georgia,serif"; q.textAlign = "center"; q.fillText(n, 64, 47); }), x + .02, .13, .24, -.5, 0, 0); });
   spot(c.x + 2.4, 3.6, 2.0, T.c2.promptClue, () => say(T.c2.clue));
@@ -48,11 +49,32 @@ function buildThree(){
   const r = put(c.x - 5.2, 6.4, .3), earth = new THREE.TextureLoader().load("assets/textures/mud_diff.jpg"); earth.wrapS = earth.wrapT = THREE.RepeatWrapping; earth.repeat.set(4, 2); earth.encoding = THREE.sRGBEncoding; const heap = add(r, new THREE.SphereGeometry(1.9, 22, 12), new THREE.MeshPhongMaterial({ color: 0x6a5640, map: earth, shininess: 3 }), 0, -.35, 0); heap.scale.y = .72; add(r, new THREE.CylinderGeometry(.55, .55, .7, 28), K.metal, 0, 1.05, 0); add(r, new THREE.TorusGeometry(.56, .04, 8, 30), K.orange, 0, 1.38, 0, Math.PI / 2); add(r, new THREE.CylinderGeometry(.05, .05, 5.0, 8), K.dark, 2.8, .10, -.4, 0, .1, Math.PI / 2); spot(c.x - 5.2, 5.2, 2.6, T.c3.promptClue, () => say(T.c3.clue));
   lamps.push(ask({ x: at(c.x, 4.6)[0], y: at(c.x, 4.6)[2] + 1.8, z: at(c.x, 4.6)[1], colour: 0xffd9a0, power: 0, reach: 8 })); spot(c.x, 4.6, 2.3, T.c3.prompt, three, "c3");
 }
+// The table was made for six, and everyone cut a name where they sat. Two have been struck out and their
+// stools taken away. There are four places in use; and a fifth, clean, laid at one of the struck-out names.
+const enamel = () => M_ || (M_ = [new THREE.MeshPhongMaterial({ color: 0xffffff, map: paint(256, 256, (q, w, hh) => { q.fillStyle = "#b9bab0"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 260; i++){ q.fillStyle = `rgba(${h(i) > .6 ? "70,52,30" : "120,118,104"},${.04 + h(i + 5) * .10})`; q.beginPath(); q.arc(h(i + 1) * w, h(i + 2) * hh, 2 + h(i + 3) * 16, 0, 7); q.fill(); } }).map, specular: 0x9a9a92, shininess: 70, side: THREE.DoubleSide }), new THREE.MeshPhongMaterial({ color: 0x1b2740, specular: 0x55585e, shininess: 60 })]); let M_ = null;
+const turned = (pts, n = 40) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n);
+function supper(t, K){
+  const L = 2.35, D = .98, top = .74, [pale, rim] = enamel(), P = C.c4.places, cv = document.createElement("canvas"); cv.width = 1536; cv.height = 640; const q = cv.getContext("2d"), tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8;
+  const X = i => (i % 3 - 1) * .76, near = i => i < 3 ? -1 : 1;      // the first three sit with their backs to the trail
+  const cut = img => { q.setTransform(1, 0, 0, 1, 0, 0); if(img) q.drawImage(img, 0, 0, 1536, 640); else { q.fillStyle = "#5a4f40"; q.fillRect(0, 0, 1536, 640); } q.fillStyle = "rgba(20,24,12,.18)"; q.fillRect(0, 0, 1536, 640);
+    P.forEach((p, i) => { q.setTransform(1, 0, 0, 1, 0, 0); q.translate((-X(i) / L + .5) * 1536, near(i) < 0 ? 594 : 46); if(near(i) > 0) q.rotate(Math.PI); q.font = "700 64px Georgia,serif"; q.textAlign = "center"; q.textBaseline = "middle";
+      for(const [d, col] of [[2.5, "rgba(214,196,160,.55)"], [0, "#120d08"]]){ q.fillStyle = col; [...p[0]].forEach((ch, k) => q.fillText(ch, (k - (p[0].length - 1) / 2) * 50 + (h(k + i * 9) - .5) * 5, d + (h(k * 3 + i) - .5) * 5)); }
+      if(!p[1]) for(let k = 0; k < 4; k++){ q.strokeStyle = k ? "rgba(196,170,124,.9)" : "#0d0906"; q.lineWidth = k ? 3.5 : 9; q.beginPath(); const w = p[0].length * 26 + 12; q.moveTo(-w, (h(k + i) - .5) * 22); q.lineTo(w, (h(k + i + 5) - .5) * 22); q.stroke(); } }); tx.needsUpdate = true; };
+  cut(null); new THREE.ImageLoader().load("assets/textures/table_diff.jpg", cut, undefined, () => {});
+  const face = new THREE.MeshPhongMaterial({ map: tx, specular: 0x1a1814, shininess: 14 }); add(t, new THREE.BoxGeometry(L, .05, D), [K.wood, K.wood, face, K.wood, K.wood, K.wood], 0, top - .025, 0); t.children[t.children.length - 1].rotation.y = Math.PI;
+  for(const s of [-1, 1]){ for(const z of [-1, 1]) add(t, new THREE.BoxGeometry(.07, .74, .07), K.wood, s * .93, .345, z * .33, z * .12); add(t, new THREE.BoxGeometry(.05, .09, .8), K.wood, s * .93, .62, 0); } add(t, new THREE.BoxGeometry(1.86, .07, .05), K.wood, 0, .30, 0);
+  const dish = (x, z, clean) => { const g = new THREE.Group(); g.position.set(x, top, z); t.add(g); add(g, turned([[0, .006], [.072, .006], [.092, .013], [.106, .021], [.128, .024], [.130, .021], [.106, .015], [.085, .002], [0, 0]]), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.129, .0028, 6, 48), rim, 0, .0232, 0, Math.PI / 2);
+    if(!clean) for(let i = 0; i < 3; i++){ const lf = add(g, new THREE.CircleGeometry(.022 + h(i + x) * .02, 5), new THREE.MeshPhongMaterial({ color: [0x4a3318, 0x5e4a1e, 0x33250f][i], side: THREE.DoubleSide, shininess: 4 }), (h(i + x * 3) - .5) * .11, .013 + i * .002, (h(i + z * 7) - .5) * .11, -Math.PI / 2 + .15, 0, i); lf.scale.y = .5; } };
+  const cup = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
+  const spoon = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
+  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1]) return; cup(x + s * .19, s * .13, h(i) * 6); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
+    const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.70 + h(i) * .16)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
+}
 function buildFour(){
   const K = mats(), c = C.c4, g = put(c.x, 6.4, Math.PI); for(const [x, z, y] of [[-2.2, 1.0, 2.3], [2.2, 1.0, 2.3], [-2.2, -1.2, 1.5], [2.2, -1.2, 1.5]]) add(g, new THREE.CylinderGeometry(.05, .07, y, 9), K.wood, x, y / 2, z); add(g, new THREE.BoxGeometry(5.0, .05, 2.9), K.hull, 0, 2.02, -.1, -.33); creeper(g, [[-2.6, .2, 1.0], [-2.3, 1.7, 1.2], [-1.4, 2.5, .9], [.2, 2.4, .6], [1.8, 2.5, .9], [2.6, 1.2, 1.1]], .30, 60, 14); creeper(g, [[2.6, .1, -1.2], [1.8, 1.8, -1.0], [.4, 2.05, -.3], [-1.2, 2.0, -.4], [-2.4, 1.6, -1.2]], .28, 50, 24);
   add(g, new THREE.BoxGeometry(3.0, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, paint(1024, 464, (q, w, hh) => { wood(q, w, hh); let k = 0; q.lineCap = "round"; for(let r = 0; r < 6; r++){ q.fillStyle = "rgba(226,214,186,.8)"; q.font = "600 34px Georgia,serif"; q.textAlign = "right"; q.fillText(String(r * 10 + 1), 62, 62 + r * 72); q.strokeStyle = "rgba(230,218,190,.88)"; for(let i = 0; i < 10; i++){ k++; if(k > c.nights) break; const n = c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const x = 92 + i * 92 + j * 14, y = 26 + r * 72; q.lineWidth = 3.4 + h(k * 5 + j) * 1.2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 5, y); q.lineTo(x + (h(k + j * 9) - .5) * 6, y + 42 + h(k + j) * 6); q.stroke(); } } } }), K.wood], 0, 1.05, -1.05, -.08);
   spot(c.x, 5.6, 2.2, T.c4.promptClue, () => say(T.c4.clue)); 
-  const t = put(c.x - 3.9, 4.6, .3); add(t, new THREE.BoxGeometry(1.7, .06, .8), K.wood, 0, .72, 0); for(const s of [-.7, .7]) add(t, new THREE.BoxGeometry(.06, .72, .65), K.wood, s, .36, 0); for(let i = 0; i < 5; i++) add(t, new THREE.CylinderGeometry(.115, .08, .02, 24), K.metal, -.62 + i * .32, .76, i % 2 ? .2 : -.2); spot(c.x - 3.9, 4.4, 1.9, T.c4.promptTable, () => say(T.c4.table));
+  supper(put(c.x - 3.9, 4.75, .22), K); spot(c.x - 3.9, 4.4, 1.9, T.c4.promptTable, () => say(T.c4.table));
   for(let i = 0; i < 3; i++){ const q = put(c.x + 3.6 + i * .5, 5.4 + i * .3, Math.PI - .3), tx = new THREE.CanvasTexture(clearing(i + 7, false)); tx.encoding = THREE.sRGBEncoding; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, 0); add(q, new THREE.PlaneGeometry(.48, .37), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, emissive: 0x1c1812, emissiveMap: tx }), 0, 1.15, .03); }
   const b = put(c.x + 1.9, 4.0, Math.PI - .15); add(b, new THREE.BoxGeometry(.9, .42, .55), K.plate, 0, .62, 0); add(b, new THREE.BoxGeometry(.94, .05, .59), K.metal, 0, .85, 0); add(b, new THREE.BoxGeometry(1.0, .40, .5), K.wood, 0, .20, 0); for(let i = 0; i < 4; i++) add(b, new THREE.CylinderGeometry(.055, .055, .07, 20), K.metal, -.18 + i * .12, .62, .29, 0, 0, Math.PI / 2); spot(c.x + 1.9, 4.0, 1.8, T.c4.prompt, four, "c4");
 }

@@ -126,6 +126,16 @@ W = gltf("weed_plant_02")
 for v in "abc": m = W[f"weed_plant_02_{v}_LOD0"]; write("sprout", v, m, 420, 110, 1.0 / rad(m), stretch=1.5)
 tex("sprout", "weed_plant_02", "weed_plant_02_diff_1k.jpg", "extra_Alpha.png", "weed_plant_02_nor_gl_1k.jpg")
 
+# grass: every blade is a bent strip of the sheet
+G = gltf("grass_medium_02")
+for v in "ecd":
+    m = G["grass_medium_02_" + v]; k = .95 / m["p"][:, 1].max(); write("blades", v, m, 0, 0, k, ready=dict(near=leaves_as_cards(m, 1, 6, .001), far=leaves_as_cards(m, 1, 3, .001)))
+tex("blades", "grass_medium_02", "grass_medium_02_diff_1k.jpg", "extra_Alpha.png", "grass_medium_02_nor_gl_1k.jpg")
+L = gltf("dead_tree_trunk_02")["dead_tree_trunk_02"]; print("log", L["p"].min(0), L["p"].max(0)); write("log", "a", dict(L, p=(L["p"] - (L["p"].min(0) + L["p"].max(0)) / 2).astype("f4")), 2600, 420, 1, solid=True)
+tex("log", "dead_tree_trunk_02", "dead_tree_trunk_02_diff_1k.jpg", None, "dead_tree_trunk_02_nor_gl_1k.jpg", q=78)
+
+Z = gltf("wooden_stool_01")["wooden_stool_01"]; write("stool", "a", Z, 1500, 300, 1, solid=True)
+tex("stool", "wooden_stool_01", "wooden_stool_01_diff_1k.jpg", None, "wooden_stool_01_nor_gl_1k.jpg", size=512, q=80)
 R = gltf("rock_moss_set_01")
 for v in ("rock04", "rock03", "rock06"): m = R["rock_moss_set_01_" + v]; write("stone", v, m, 700, 130, 1 / rad(m), solid=True)
 tex("stone", "rock_moss_set_01", "rock_moss_set_01_diff_1k.jpg", None, "rock_moss_set_01_nor_gl_1k.jpg", q=78)
@@ -163,4 +173,7 @@ leaf = pick("calathea_orbifolia_01", (.45, 0, .88, .45), "calathea_orbifolia_01_
 # a dead leaf: the shape and the veins of a real one, with the green taken out so the layer's own brown shows
 dead = pick("weed_plant_02", (.22, 0, .68, .28), "weed_plant_02_diff_1k.jpg", "extra_Alpha.png").rotate(-90, expand=True); g = np.array(dead).astype("f4"); y = g[..., :3].mean(-1); y = (y / np.percentile(y[g[..., 3] > 128], 80) * 200).clip(0, 255); g[..., :3] = y[..., None]; card("litter", 256, Image.fromarray(g.astype("u1")), False)
 
+# plain cut-outs, for the creepers, the singing wall and the fern on the grave
+one = pick("anthurium_botany_01", (.75, .40, .97, .97), "anthurium_botany_01_diff_1k.jpg", "extra_Alpha.png"); one.resize((192, 384), Image.LANCZOS).save(f"{OUT}/leaf.webp", quality=84, method=6)
+frond.resize((192, 768), Image.LANCZOS).save(f"{OUT}/cutfern.webp", quality=84, method=6)
 open(f"{OUT}/plants.bin", "wb").write(b"".join(BIN)); json.dump(INDEX, open(f"{OUT}/plants.json", "w"), separators=(",", ":"))

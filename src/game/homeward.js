@@ -8,11 +8,11 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=39";
-import { growth } from "./gates.js?v=39";
-import { ask } from "../world/lamp.js?v=39";
-import * as mirror from "./mirror.js?v=39";
-import { trail } from "./traces.js?v=39";
+import { laneCentre, surface } from "../world/floor.js?v=40";
+import { growth } from "./gates.js?v=40";
+import { ask } from "../world/lamp.js?v=40";
+import * as mirror from "./mirror.js?v=40";
+import { trail } from "./traces.js?v=40";
 
 let fell = [], turn = null, finished = null, speak = null;
 let THREE, scene, S, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
@@ -43,7 +43,7 @@ export function mats(){
   const P = (color, o) => new THREE.MeshPhongMaterial(Object.assign({ color, specular: 0x222222, shininess: 24 }, o));
   const pale = (f, x, y, mean, gain) => { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"); g.fillStyle = "#c9c6bb"; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); t.anisotropy = 4; t.encoding = THREE.sRGBEncoding;
     new THREE.ImageLoader().load("assets/textures/" + f, im => { g.drawImage(im, 0, 0, 512, 512); const d = g.getImageData(0, 0, 512, 512), a = d.data; for(let i = 0; i < a.length; i += 4){ const l = (a[i] + a[i + 1] + a[i + 2]) / 3, v = 186 + (l - mean) * gain, dirt = Math.max(0, (mean - l) * .5); a[i] = v + 6; a[i + 1] = v + 1 - dirt * .1; a[i + 2] = v - 12 - dirt * .4; } g.putImageData(d, 0, 0); t.needsUpdate = true; }, undefined, () => {}); return t; };
-  return M = { hull: P(0xb9b5a8, { map: pale("hull_diff.jpg", 3, 2, 60, 1.7), normalMap: map("plate_nor.jpg", 4, 3), specular: 0x55534c, shininess: 40 }), plate: P(0x9d9a90, { map: map("plate_diff.jpg", 2, 2, true), normalMap: map("plate_nor.jpg", 2, 2) }), dark: P(0x1a1b1c, { shininess: 12 }), tile: P(0x2b2a28, { map: map("plate_diff.jpg", 6, 2, true), normalMap: map("plate_nor.jpg", 6, 2) }), foil: P(0x6b4a1e, { normalMap: map("rock_nor.jpg", 3, 1), specular: 0x6a5226, shininess: 40 }), metal: P(0x55595a, { specular: 0x666666, shininess: 60 }), rubber: P(0x24221f), glass: P(0x0a1014, { specular: 0xbfd0d8, shininess: 160 }), orange: P(0x7d3714), wood: P(0x5a5042, { map: map("bark_diff.jpg", 3, 1, true), normalMap: map("bark_nor.jpg", 3, 1) }) };
+  return M = { hull: P(0xb9b5a8, { map: pale("hull_diff.jpg", 3, 2, 60, 1.7), normalMap: map("plate_nor.jpg", 4, 3), specular: 0x55534c, shininess: 40 }), plate: P(0x9d9a90, { map: map("plate_diff.jpg", 2, 2, true), normalMap: map("plate_nor.jpg", 2, 2) }), dark: P(0x1a1b1c, { shininess: 12 }), tile: P(0x2b2a28, { map: map("plate_diff.jpg", 6, 2, true), normalMap: map("plate_nor.jpg", 6, 2) }), foil: P(0x6b4a1e, { normalMap: map("rock_nor.jpg", 3, 1), specular: 0x2c2210, shininess: 30 }), metal: P(0x8b8f90, { map: map("plate_diff.jpg", 1, 1, true), normalMap: map("plate_nor.jpg", 1, 1), specular: 0x4a4a4a, shininess: 46 }), rubber: P(0x24221f), glass: P(0x0a1014, { specular: 0xbfd0d8, shininess: 160 }), orange: P(0x7d3714), wood: P(0x9c907c, { map: map("wood_diff.jpg", 1, 1, true), normalMap: map("wood_nor.jpg", 1, 1), specular: 0x141210, shininess: 10 }) };
 }
 export const add = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);

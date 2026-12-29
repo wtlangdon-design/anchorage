@@ -1,7 +1,7 @@
-import * as tex from "./textures.js?v=39";
-import * as plants from "./plants.js?v=39";
-import * as earth from "./floor.js?v=39";
-import { laneAt, baseAt as footing } from "./floor.js?v=39";
+import * as tex from "./textures.js?v=40";
+import * as plants from "./plants.js?v=40";
+import * as earth from "./floor.js?v=40";
+import { laneAt, baseAt as footing } from "./floor.js?v=40";
 
 // world/jungle.js — what fills the trail.
 //
@@ -41,13 +41,14 @@ import { laneAt, baseAt as footing } from "./floor.js?v=39";
 let THREE, scene, rand, heightAt, fbm, config, plan;
 let J, LX, LZ;
 const layers = [];          // every chunk of every layer: { name, mesh, full, x, tints, dawn }
+const PASS = { me: { value: null }, wake: { value: null } };      // where he is, and where he was a moment ago
 const shaders = [];         // every compiled foliage shader, so the wind can be driven
 
 export function initJungle(cfg, story, deps){
   THREE = deps.THREE; scene = deps.scene; rand = deps.rand;
   heightAt = deps.heightAt; fbm = deps.fbm; plan = deps.pathPlan;
   config = cfg;
-  J = config.jungle;
+  J = config.jungle; if(THREE.Vector4){ PASS.me.value = new THREE.Vector4(0, 0, -99, 0); PASS.wake.value = new THREE.Vector4(0, 0, 0, 0); }
   LX = config.world.lengthX || config.world.size;
   // The z half-width. This was missing, and the out-of-bounds test below compared a
   // z coordinate against LX — the world's LENGTH, 2800 — so it never fired and the
@@ -295,15 +296,30 @@ function edit(m, wind, leafy){
        #else
          vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
        #endif`);
-    if(wind > 0) sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+    if(wind > 0){
+      sh.uniforms.uMe = PASS.me; sh.uniforms.uWake = PASS.wake;
+      // a gust is a slow swell that travels down the trail, so one side of the view stirs before the other
+      sh.vertexShader = "uniform float uT; uniform vec4 uMe; uniform vec4 uWake;\n" + sh.vertexShader.replace("#include <begin_vertex>",
       `#include <begin_vertex>
        #ifdef USE_INSTANCING
          float ph = instanceMatrix[3][0] * 0.31 + instanceMatrix[3][2] * 0.23;
-         float bend = ${g(wind)} * dot(position, position);
-         transformed.x += sin(uT * ${g(W.speed)} + ph + position.z * 2.0) * bend;
+         float swell = sin(instanceMatrix[3][0] * ${g(W.gust.across)} + instanceMatrix[3][2] * ${g(W.gust.across * .6)} + uT * ${g(W.gust.speed)}) * sin(uT * ${g(W.gust.speed * .37)} + 1.3) * .5 + .5;
+         float gust = ${g(W.gust.calm)} + ${g(W.gust.strength)} * swell * swell * swell;
+         float bend = ${g(wind)} * dot(position, position) * gust;
+         transformed.x += sin(uT * ${g(W.speed)} + ph + position.z * 2.0) * bend - bend * (gust - ${g(W.gust.calm)}) * .5;
          transformed.y += sin(uT * ${g(W.speed * 1.7)} + ph * 1.7 + position.x * 3.0) * bend * 0.5;
          transformed.z += cos(uT * ${g(W.speed * .8)} + ph * 1.3) * bend * 0.7;
-       #endif`);
+         transformed += normal * sin(uT * ${g(W.flutter.speed)} + ph * 9.0 + position.x * 23.0 + position.z * 19.0) * ${g(W.flutter.size)} * (gust - ${g(W.gust.calm * .6)}) * length(position);
+       #endif`).replace("#include <project_vertex>", `vec4 mvPosition = vec4(transformed, 1.0);
+       #ifdef USE_INSTANCING
+         mvPosition = instanceMatrix * mvPosition;
+         { // whatever hangs over the way is pushed aside by him, and swings back behind him
+           float foot = instanceMatrix[3][1], up = clamp((mvPosition.y - foot) * 1.4, 0.0, 1.0); vec2 a = uWake.xy, ab = uMe.xy - a, q = mvPosition.xz; float k = clamp(dot(q - a, ab) / max(dot(ab, ab), .0001), 0.0, 1.0); vec2 off = q - (a + ab * k); float d = length(off), near = 1.0 - smoothstep(0.0, ${g(W.part.reach)}, d);
+           near *= up * step(mvPosition.y, uMe.z + 2.4) * mix(uWake.w, uMe.w, k); vec2 way = d > .01 ? off / d : vec2(0.0, 1.0); mvPosition.xz += way * near * ${g(W.part.push)}; mvPosition.y -= near * ${g(W.part.push * .55)}; }
+         vec3 moved = (modelMatrix * mvPosition).xyz;
+       #endif
+       mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`).replace("vW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;", "vW = moved;");
+    }
     let fs = "varying vec3 vW; varying float vGrown; varying float vLost;\n" + earth.DAPPLE_GLSL + sh.fragmentShader;
     if(leafy){
       // the map is premultiplied so its edges do not go dark as it shrinks with distance
@@ -447,18 +463,25 @@ function sproutGeometry(a, b){
   return finish(m);
 }
 // Unit height, foot at the origin, ending where the crown sits.
-function trunkGeometry(col, moss){
+// `fine` is the one he walks past: ridged, knotted and round, where the far one is a column.
+function trunkGeometry(col, moss, fine){
   const m = mesh(), pts = [0, .014, .028, .042, .056, .07, .085].map(t => [0, t, 0, 1.02 + .5 * Math.pow(1 - t / .085, 2)]);
   for(let k = 1; k <= 5; k++){ const t = .085 + k * .183; pts.push([Math.sin(t * 2.6) * .9, t, Math.sin(t * 3.7 + 1) * .5 - .42, 1 - t * .5]); }
   const last = pts[pts.length - 1]; for(const q of pts){ q[0] -= last[0] * q[1]; q[2] -= last[2] * q[1]; }
+  let rows = pts;
+  if(fine){ rows = []; const ys = []; for(let k = 0; k < 16; k++) ys.push(.085 * Math.pow(k / 16, 1.25)); for(let k = 0; k <= 30; k++) ys.push(.085 + .915 * Math.pow(k / 30, 1.5));
+    for(const y of ys){ let i = 0; while(i < pts.length - 2 && pts[i + 1][1] < y) i++; const a = pts[i], b = pts[i + 1], f = Math.min(1, (y - a[1]) / (b[1] - a[1])); rows.push([0, 1, 2, 3].map(n => n === 1 ? y : a[n] + (b[n] - a[n]) * f)); } }
   // it stands on roots, not on its end: five fins that run out into the soil, and moss as far up as the damp goes
-  const sides = 18; pts.forEach((q, k) => { const low = Math.pow(Math.max(0, 1 - q[1] / .085), 1.7); for(let s = 0; s <= sides; s++){
-    const a = s / sides * Math.PI * 2, fin = Math.pow(Math.max(0, Math.cos(a * 2.5 + .4 + Math.sin(a) * .5)), 2), rr = q[3] * (1 + .08 * Math.sin(a * 3 + 1)) * (1 - low * .42 + low * fin * .95);
-    m.p.push(q[0] + Math.cos(a) * rr, q[1], q[2] + Math.sin(a) * rr); m.n.push(Math.cos(a), .15 + low * .5, Math.sin(a));
-    const v = (.5 + .5 * h(k * 7 + s % sides)) * (.45 + .55 * Math.min(1, q[1] / .06 + fin * .4)), g = clamp01((.30 - q[1]) * 4 * (.35 + h(s % sides + k * 3 + 40)) ) * .8;
-    m.c.push((col.r + (moss.r - col.r) * g) * v, (col.g + (moss.g - col.g) * g) * v, (col.b + (moss.b - col.b) * g) * v); m.u.push(s / sides * 2, q[1] * 5);
+  const sides = fine ? 44 : 18; rows.forEach((q, k) => { const low = Math.pow(Math.max(0, 1 - q[1] / .085), 1.7); for(let s = 0; s <= sides; s++){
+    const a = s / sides * Math.PI * 2, y = q[1], w = a * 2.5 + .4 + Math.sin(a) * .5, fin = Math.pow(Math.max(0, Math.cos(w)), 2); let rr = q[3] * (1 + .08 * Math.sin(a * 3 + 1)) * (1 - low * .42 + low * fin * .95), dip = 1;
+    if(fine){ const r1 = Math.sin(a * 5 + y * 9 + Math.sin(y * 31) * .8), r2 = Math.sin(a * 11 - y * 17 + Math.sin(a * 3) * 1.4), knot = Math.exp(-(Math.pow((y - .13) / .012, 2) + Math.pow((Math.cos(a - 1.1) - 1) * 5, 2))) + Math.exp(-(Math.pow((y - .21) / .01, 2) + Math.pow((Math.cos(a - 3.9) - 1) * 5, 2))); rr *= 1 + r1 * .035 + r2 * .022 + knot * .22; dip = .82 + .12 * r1 + .10 * r2; }
+    m.p.push(q[0] + Math.cos(a) * rr, y, q[2] + Math.sin(a) * rr); m.n.push(Math.cos(a), .15 + low * .5, Math.sin(a));
+    const spot = fine ? h(Math.floor(k / 3) * 7 + Math.floor(s % sides / 3)) : h(k * 7 + s % sides), v = (fine ? dip * (.86 + .14 * spot) : .5 + .5 * spot) * (.45 + .55 * Math.min(1, y / .06 + fin * .4)), g = clamp01((.30 - y) * 4 * (.35 + (fine ? .5 + .4 * Math.sin(a * 2 + y * 25) : h(s % sides + k * 3 + 40))) ) * .8;
+    m.c.push((col.r + (moss.r - col.r) * g) * v, (col.g + (moss.g - col.g) * g) * v, (col.b + (moss.b - col.b) * g) * v); m.u.push(s / sides * 2, y * 6);
     if(k && s){ const b = k * (sides + 1) + s, d = b - sides - 1; m.i.push(d - 1, b - 1, d, d, b - 1, b); } } });
-  return finish(m);
+  const g = finish(m); if(fine){      // light it by its real shape, and close the seam
+    g.computeVertexNormals(); const n = g.attributes.normal; for(let k = 0; k < rows.length; k++){ const a = k * (sides + 1), b = a + sides, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1; n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } }
+  return g;
 }
 // Big split leaves on long stalks, each hung facing you.
 function splitleafGeometry(a, b){
@@ -604,7 +627,7 @@ function build(name, geo, mat, list, opt = {}){
     const im = new THREE.InstancedMesh(geo, mat, items.length);
     const tints = opt.plain ? null : new Float32Array(items.length);
     items.forEach((o, i) => {
-      e.set(o.tiltX || 0, o.rotY, o.tiltZ || 0); q.setFromEuler(e);
+      e.set(o.tiltX || 0, o.rotY, o.tiltZ || 0, name === "log" ? "YXZ" : "XYZ"); q.setFromEuler(e);
       v.set(o.x, o.y, o.z); sc.set(o.sx, o.sy, o.sx);
       m.compose(v, q, sc); im.setMatrixAt(i, m);
       if(tints){ tints[i] = o.tint; im.setColorAt(i, WHITE()); }
@@ -615,7 +638,7 @@ function build(name, geo, mat, list, opt = {}){
     if(depth) im.customDepthMaterial = depth;
     scene.add(im);
     const l = { name, mesh: im, full: items.length, x: (k + .5) * size, items, tints, dawn: null }; layers.push(l);
-    if(opt.near){ l.near = opt.near; l.still = im.instanceMatrix.array.slice(); }
+    if(opt.near){ l.near = opt.near; l.reach = opt.reach; l.still = im.instanceMatrix.array.slice(); }
   }
   return list.length;
 }
@@ -624,8 +647,8 @@ function build(name, geo, mat, list, opt = {}){
    other: the light one is folded to nothing and the full one stands where it stood. */
 const nearSets = [];
 let nearX = 1e9, nearZ = 1e9, nearStale = true;
-function closeUp(geo, mat){
-  const cap = J.scans.nearMax, im = new THREE.InstancedMesh(geo, mat, cap); im.frustumCulled = false; im.receiveShadow = true; im.visible = false;
+function closeUp(geo, mat, cast){
+  const cap = J.scans.nearMax, im = new THREE.InstancedMesh(geo, mat, cap); im.frustumCulled = false; im.receiveShadow = true; im.castShadow = !!cast; im.visible = false;
   im.setColorAt(0, WHITE()); im.count = 0;      // in that order: the colours are sized from the count scene.add(im); const s = { mesh: im, cap, taken: [] }; nearSets.push(s); return s;
 }
 function handOver(cam){
@@ -637,7 +660,7 @@ function handOver(cam){
     if(!l.near || l.gone || Math.abs(l.x - x) > R + half) continue;
     const s = l.near, A = l.still, to = s.mesh.instanceMatrix.array, c = s.mesh.instanceColor.array, from = l.mesh.instanceColor && l.mesh.instanceColor.array;
     for(let i = 0; i < l.mesh.count && s.taken.length < s.cap; i++){
-      const dx = A[i * 16 + 12] - x, dz = A[i * 16 + 14] - z, r = R + l.items[i].sx * .7; if(dx * dx + dz * dz > r * r) continue;
+      const dx = A[i * 16 + 12] - x, dz = A[i * 16 + 14] - z, r = R * (l.reach || 1) + l.items[i].sx * .7; if(dx * dx + dz * dz > r * r) continue;
       const n = s.taken.length; to.set(A.subarray(i * 16, i * 16 + 16), n * 16); for(let k = 0; k < 3; k++) c[n * 3 + k] = from ? from[i * 3 + k] : 1;
       l.mesh.instanceMatrix.array.fill(0, i * 16, i * 16 + 12); l.mesh.instanceMatrix.needsUpdate = true; s.taken.push([l, i]);
     }
@@ -648,7 +671,7 @@ function handOver(cam){
 function grow(name, drawn, wind, list, opt = {}){
   const L = plants.ready() && J.scans.layers[name]; if(!L) return build(name, ...drawn(), list, opt);
   const kinds = plants.geometries(name, L.root), far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
-  kinds.forEach((g, v) => { n += build(name, g.far, far, list.filter((o, i) => i % kinds.length === v), Object.assign({}, opt, { near: closeUp(g.near, near) })); });
+  kinds.forEach((g, v) => { n += build(name, g.far, far, list.filter((o, i) => i % kinds.length === v), Object.assign({}, opt, { near: closeUp(g.near, near, opt.cast) })); });
   return n;
 }
 let _white; const WHITE = () => _white || (_white = new THREE.Color(1, 1, 1));
@@ -701,7 +724,8 @@ export function buildJungle(){
                     sy: T.minHeight + r3 * T.heightRange }, r2 * 9 % 1, r4 * 3 % 1, T.lean);
     });
     stand(list, 5.5); trees = list;
-    n.trunk = build("trunk", trunkGeometry(bark, rgb(J.trunk.moss)), solidMaterial("bark", 0xffffff), list, { cast: true });
+    const kinds = real ? ["bark", "mossbark"] : ["bark"], tint = real ? [0xffffff, S.mossbark] : [0xffffff]; n.trunk = 0;
+    kinds.forEach((kind, v) => { const mat = solidMaterial(kind, Number(tint[v])); n.trunk += build("trunk", trunkGeometry(bark, rgb(J.trunk.moss)), mat, list.filter((o, i) => i % 3 === 0 === !v || kinds.length < 2), Object.assign({ cast: true }, real ? { near: closeUp(trunkGeometry(bark, rgb(J.trunk.moss), true), mat, true), reach: S.trunkReach } : {})); });
     const up = new THREE.Vector3(), eu = new THREE.Euler();
     n.crown = build("crown", crownGeometry(lo(C.colour), hi(C.tipColour), old(J.deadFrond)), leafy("frond", frond, W.high), list.map(o => {
       up.set(0, o.sy, 0).applyEuler(eu.set(o.tiltX, o.rotY, o.tiltZ));
@@ -793,11 +817,17 @@ export function buildJungle(){
     n.splitleaf = grow("splitleaf", () => [splitleafGeometry(rgb(P.colour), rgb(P.tipColour)), foliageMaterial(split, W.tall)], W.tall, stand(wall(P, .4, fixed(1e3)), .4));
     n.sapling = grow("sapling", () => [saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall)], W.tall, wall(Y, .24, fixed(2e4)));
     const dry = DEAD; DEAD = DRAWN; BARKED = false;      // the grass is still a drawn plant, with the drawn plants' brown
-    n.blades = build("blades", grassGeometry(rgb(Q.colour), rgb(Q.tipColour)), foliageMaterial(broad, W.low), place(Q.count, (x, p, r1, r2, r3, r4) => {
+    n.blades = grow("blades", () => [grassGeometry(rgb(Q.colour), rgb(Q.tipColour)), foliageMaterial(broad, W.low)], W.low, place(Q.count, (x, p, r1, r2, r3, r4) => {
       const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), out = l.half - .25 + Math.pow(r2, 1.8) * Q.reach, z = l.z + side * out, s = Q.minScale + r3 * Q.scaleRange;
       if(Math.abs(z) > LZ || blocked(x, z, p, -.25)) return null;
       return tilt({ x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) - .03, rotY: r4 * tau, sx: s, sy: s * (.7 + r1 * .7) }, r2 * 9 % 1, r3 * 5 % 1, .3); }, fixed(5e4)));
     DEAD = dry; BARKED = real;
+    // what fell, some other night, and was too wet to burn all the way
+    if(real){ const F = J.log; n.log = grow("log", null, 0, place(F.count, (x, p, r1, r2, r3, r4) => {
+      const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), s = F.minScale + r3 * F.scaleRange, a = r4 * tau, half = 2 * s, z = l.z + side * (l.half + F.inner + half * Math.abs(Math.sin(a)) + r2 * F.reach);
+      for(const k of [-1, -.5, 0, .5, 1]){ const ex = x + Math.cos(a) * half * k, ez = z - Math.sin(a) * half * k; if(Math.abs(ez) > LZ || blocked(ex, ez, plan(ex), .7 * s)) return null; }
+      const at = k => footing(x + Math.cos(a) * half * k, z - Math.sin(a) * half * k), y0 = at(-.8), y1 = at(.8); if(Math.abs(at(0) - (y0 + y1) / 2) > .35 * s || Math.abs(y1 - y0) > 1.6 * s) return null;
+      return { x, z, y: (y0 + y1) / 2 + .24 * s, rotY: a, tiltZ: Math.atan2(y1 - y0, half * 1.6), sx: s, sy: s }; }, fixed(13e4)), { cast: true }); }
     n.climber = build("climber", climberGeometry(lo(K.colour), hi(K.tipColour), wood(J.treefern.stem)), leafy("climber", split, 0), trees.filter((o, i) => o.sx > K.thickest && h(i + 500) < K.share).map((o, i) => ({ x: o.x, y: o.y + .35, z: o.z, rotY: o.rotY + i, tiltX: o.tiltX, tiltZ: o.tiltZ, sx: o.sx * 1.12, sy: o.sx * (.8 + h(i + 9) * .9), tint: o.tint })));
     n.hanging = build("hanging", hangingGeometry(rgb(H.colour)), foliageMaterial(null, W.hang), place(H.count, (x, p, r1, r2, r3, r4) => {
       if(r1 > p.canopy) return null;
@@ -813,6 +843,8 @@ export function buildJungle(){
     }
   }
   DEAD = DRAWN; BARKED = false;
+  if(real){ const F = J.falling, m = mesh(); leaf(m, rgb(F.colour), rgb(F.tipColour), { x: -.5, az: 0, pitch: .5, droop: 1.1, len: 1.05, wid: .62, segs: 4, fold: .35, dark: .8 });
+    falling = new THREE.InstancedMesh(finish(m), scanned("litter", 0, false), F.count); falling.frustumCulled = false; for(let i = 0; i < F.count; i++){ const v = .7 + h(i + 61) * .7; falling.setColorAt(i, new THREE.Color(v * (1 + h(i + 62) * .5), v, v * .8)); } scene.add(falling); }
   earth.buildFloor();
   PLACED = n;
 }
@@ -834,7 +866,7 @@ function ageTint(l, dawnLineX){
   l.items.forEach((o, i) => {
     // plants do not all turn on the same metre
     const age = clamp01((dawnLineX - o.x - J.growthFull + (o.tint - .5) * J.burnScatter) / Math.max(1, J.growthBurn - J.growthFull));
-    const a = clamp01(age * 2), b = clamp01(age * 2 - 1), bark = l.name === "trunk" || l.name === "litter" || l.name === "root" || l.name === "drift" || l.name === "hanging";
+    const a = clamp01(age * 2), b = clamp01(age * 2 - 1), bark = l.name === "trunk" || l.name === "litter" || l.name === "root" || l.name === "log" || l.name === "drift" || l.name === "hanging";
     const t = 1 - spread * .5 + o.tint * spread, w = (o.tint * 7.31 % 1 - .5) * spread;
     // no two alike: most are dark and a little blue, some are new and pale, a few are on their way out
     const u = bark || l.name === "stone" ? .5 : o.tint * 53.17 % 1, H = u < .045 && l.name !== "canopy" && l.name !== "crown" && l.name !== "climber" ? J.health.dying : u < .15 && l.name !== "canopy" ? J.health.yellow : u < .34 ? J.health.fresh : u > .62 ? J.health.deep : null;
@@ -850,7 +882,23 @@ function ageTint(l, dawnLineX){
 // NOW and is mission time; animT is the wall clock and only drives the wind. The camera
 // decides which chunks are drawn: near enough to beat the fog, and in front of it.
 let frustum = null, pv = null, box = null;
+let falling = null, wakeT = 0; const fm = {};
+// One leaf lets go, rocks down and is lost in the litter; another, somewhere else.
+function letFall(t, cam, alive){
+  const F = J.falling, x = cam.position.x, z = cam.position.z; falling.visible = alive; if(!alive) return;
+  if(!fm.m){ fm.m = new THREE.Matrix4(); fm.q = new THREE.Quaternion(); fm.e = new THREE.Euler(); fm.v = new THREE.Vector3(); fm.s = new THREE.Vector3(); }
+  for(let i = 0; i < F.count; i++){ const life = F.top / F.speed * (.8 + h(i + 5) * .6), u = t / life + h(i + 9), n = Math.floor(u), f = u - n, k = i * 7.3 + n * 3.1, cell = F.radius * 2, wrap = (v, c) => c + ((v - c) % cell + cell * 1.5) % cell - cell / 2;
+    const bx = wrap(h(k) * cell, x), bz = wrap(h(k + 1) * cell, z), sway = Math.sin(t * 1.7 + i * 2), y = footing(bx, bz) + F.top * (1 - f);
+    fm.v.set(bx + sway * .35, y, bz + Math.cos(t * 1.3 + i) * .3); fm.e.set(sway * .8, t * .9 * (h(i) - .5) * 4 + i, Math.cos(t * 1.7 + i * 2) * .9); fm.q.setFromEuler(fm.e); fm.s.setScalar(F.size * (.6 + h(i + 3) * .8) * Math.min(1, (1 - f) * 12) * (F.indoors.some(q => Math.hypot(bx - q[0], bz - q[1]) < q[2]) ? 0 : 1)); falling.setMatrixAt(i, fm.m.compose(fm.v, fm.q, fm.s)); }
+  falling.instanceMatrix.needsUpdate = true;
+}
+// He is a body moving through leaves. (x, z, height of his boots); the wake is where he was a moment ago.
+export function brush(x, z, y, real){
+  const me = PASS.me.value, w = PASS.wake.value; if(!me) return; if(Math.hypot(x - me.x, z - me.y) > 4 || !me.w) w.set(x, z, 0, 0);
+  me.set(x, z, y, 1); const k = 1 - Math.exp(-real / J.wind.part.back); w.x += (x - w.x) * k; w.y += (z - w.y) * k; w.w = .35;
+}
 export function setGrowth(dawnLineX, animT, cam){
+  if(falling && cam) letFall(animT || 0, cam, growthAt(cam.position.x, dawnLineX) > .35 && !layers.some(l => l.gone));
   for(const s of shaders) s.uniforms.uT.value = animT || 0;
   if(cam && !frustum){ frustum = new THREE.Frustum(); pv = new THREE.Matrix4(); box = new THREE.Box3(); }
   if(cam){ cam.updateMatrixWorld(); pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pv); }

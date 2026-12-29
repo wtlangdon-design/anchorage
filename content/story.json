@@ -52,7 +52,10 @@
           {
             "shot": "cockpit",
             "seconds": 7,
-            "caption": "You are the part of the gamble that has to work."
+            "caption": [
+              "You are the part of the gamble that has to work.",
+              "There are four worlds on the list. This is the first."
+            ]
           },
           {
             "shot": "planet",
@@ -147,7 +150,7 @@
     "site": {
       "name": "Settlement site",
       "place": "Clearing",
-      "finding": "A clearing, sheltered, with a floor that holds water eleven days after each dawn. If it is anywhere, it is here.",
+      "finding": "A clearing, sheltered, with a floor that stays wet after everything round it has run dry. If it is anywhere, it is here.",
       "suggestions": [
         "The Clearing",
         "Harbour",
@@ -157,7 +160,7 @@
     "season": {
       "name": "Seasonal extremes",
       "place": "Frost margin",
-      "finding": "The night side reaches sixty below and holds it for weeks. Anything we build has to be able to walk, or to sleep.",
+      "finding": "The night side reaches fifty-five below and holds it for weeks. Anything we build has to be able to walk, or to sleep.",
       "suggestions": [
         "The Cold Edge",
         "Nightfall",
@@ -185,7 +188,7 @@
     "c2": {
       "name": "Camp two",
       "title": "Camp two — Meridian, day 1,205",
-      "body": "Third move. We have the rhythm of it: strike at hour six, walk until the growth thins, make camp in the green again.<br><br>I took the sledge past the dawn line to the frost and brought back numbers nobody wanted. Sixty below on the night side and it holds for weeks. Whatever gets built here has to be able to move, or to sleep through it.<br><br>Okonkwo says she passed me on the trail this morning, going the other way. I was behind her at the time, carrying the tent.<br><br>She has not slept properly since planetfall. The light does not change enough to tell her body anything. Lindqvist has her on a schedule and a lamp, and has written the rest of it down as lack of sleep.<br><br>— T. Ruiz",
+      "body": "Another move. I have stopped numbering them. We have the rhythm of it: strike at hour six, walk until the growth thins, make camp in the green again.<br><br>I took the sledge past the dawn line to the frost and brought back numbers nobody wanted. Sixty below on the night side and it holds for weeks. Whatever gets built here has to be able to move, or to sleep through it.<br><br>Okonkwo says she passed me on the trail this morning, going the other way. I was behind her at the time, carrying the tent.<br><br>She has not slept properly since planetfall. The light does not change enough to tell her body anything. Lindqvist has her on a schedule and a lamp, and has written the rest of it down as lack of sleep.<br><br>— T. Ruiz",
       "gift": "Ruiz's cold-side telemetry, taken past the line at some cost.",
       "reveals": [
         {
@@ -213,12 +216,12 @@
     "c4": {
       "name": "Camp four",
       "title": "Camp four — Meridian, day 7,860 (?)",
-      "body": "<span style='opacity:.55;font-size:13px'>[ transcription note: hand unsteady from here on. dates internally inconsistent — this entry is logged as day 7,860 and also as day 7,680. ]</span><br><br>We have moved this camp eleven times and not at all in nine years.<br><br>Ruiz worked out that where the canopy closes over completely the burn goes across the top of it and the ground underneath never catches, and once you know a thing like that you cannot un-know it. We walked to the thickest of it and stopped. Then further in. The growth is thin under a roof like that and the light never really changes and nobody has proposed going back.<br><br>Raman is drawing again, which is good. She has drawn the clearing below the camp eleven times this month. They are all slightly different and she says they are all correct.<br><br>There are four of us now. We count ourselves at supper. Twice this month it has come to five.<br><br>Hydrology closed out. It was closed out a long time ago.<br><br>— I. Vantaa",
+      "body": "<span style='opacity:.55;font-size:13px'>[ transcription note: voice unsteady from here on. dates internally inconsistent — this entry is logged as day 7,860 and also as day 7,680. ]</span><br><br>We used to strike camp every time the growth thinned. We have not moved at all in nine years.<br><br>Ruiz worked out that where the canopy closes over completely the burn goes across the top of it and the ground underneath never catches, and once you know a thing like that you cannot un-know it. We walked to the thickest of it and stopped. Then further in. The growth is thin under a roof like that and the light never really changes and nobody has proposed going back.<br><br>Raman is drawing again, which is good. She has drawn the clearing below the camp eleven times this month. They are all slightly different and she says they are all correct.<br><br>There are four of us now. We count ourselves at supper. Twice this month it has come to five.<br><br>Hydrology closed out. It was closed out a long time ago.<br><br>— I. Vantaa",
       "gift": "The hydrology record, closed out and left where someone might find it.",
       "reveals": [
         {
           "crew": "raman",
-          "note": "Cartographer. Drew the same valley eleven times in a month and said each was correct."
+          "note": "Cartographer. Drew the same clearing eleven times in a month and said each was correct."
         }
       ]
     },
@@ -278,10 +281,10 @@
     "body": "One shelter, beside the trail, with a light on in it. It is not on any Meridian manifest.<br><br>There is a relay terminal inside, still under power, and a single record left open on it.",
     "confession": {
       "title": "M. Lindqvist — personal record, undated",
-      "body": "I was the physician and I ran the relay, because there were six of us and everyone did two jobs.<br><br>I had the medical series before anyone. Okonkwo first, then all of us: sleep architecture coming apart, circadian phase running free. Ninety-day light. Our biology has no answer to it and neither did I. It does not kill you. It takes you apart over thirty years and you are the last to notice, and by the time you would notice you are not the one doing the noticing.<br><br>On day 120 I was holding the survey recommendation for transmission. I had four months of Okonkwo's sleep and I could see where the line went. Six lives on one side. On the other, everyone who would sell what they had and climb into a ship because we said it was good.<br><br>I changed one word. The recommendation went out as <em>withdrawn</em>.<br><br>Then I wrote the reply myself, and kept it until twelve years were up, because one was due by then and I could not have Ilse waiting on nothing. <em>Deferred pending review.</em> She believed in that committee for the rest of her life. She died angry at an office that had never received anything to be angry about.<br><br>I buried them all. I have been alone eleven years now and I am, as far as I can tell, still myself, which I no longer trust as evidence of anything.<br><br>There is a second thing, and it is not in the series. I still see them on the trail, after the green comes back. They do not look up, and they do not bear looking at. Every year there is a little less of them.<br><br>If you are reading this you are a surveyor and you have your own recommendation to send, and you have just found out that the world is good and that it will take your people apart slowly and they will not notice.<br><br>I am not going to tell you what to do. I have already found out what it costs to decide that for other people.<br><br>— M. Lindqvist",
+      "body": "I was the physician and I ran the relay, because there were six of us and everyone did two jobs.<br><br>I had the medical series before anyone. Okonkwo first, then all of us: sleep architecture coming apart, circadian phase running free. Ninety-day light. Our biology has no answer to it and neither did I. It does not kill you. It takes you apart over thirty years and you are the last to notice, and by the time you would notice you are not the one doing the noticing.<br><br>On day 120 I was holding the survey recommendation for transmission. I had four months of Okonkwo's sleep and I could see where the line went. Six lives on one side. On the other, everyone who would sell what they had and climb into a ship because we said it was good.<br><br>I changed one word. The recommendation went out as <em>withdrawn</em>.<br><br>Then I wrote the reply myself, and kept it until twelve years were up, because one was due by then and I could not have Ilse waiting on nothing. <em>Deferred pending review.</em> She believed in that committee for the rest of her life. She died angry at an office that had never received anything to be angry about.<br><br>I buried them all. Ilse cut the markers, until hers. I cut that one. I have been alone eleven years now and I am, as far as I can tell, still myself, which I no longer trust as evidence of anything.<br><br>There is a second thing, and it is not in the series. I still see them on the trail, after the green comes back. They do not look up, and they do not bear looking at. Every year there is a little less of them.<br><br>If you are reading this you are a surveyor and you have your own recommendation to send, and you have just found out that the world is good and that it will take your people apart slowly and they will not notice.<br><br>I am not going to tell you what to do. I have already found out what it costs to decide that for other people.<br><br>— M. Lindqvist",
       "reveal": "Altered the Meridian recommendation to <em>withdrawn</em>, and forged the reply. Buried the other five. Reason: the ninety-day light takes human beings apart over thirty years, and nobody notices it happening."
     },
-    "afterReadToast": "Your six findings say yes. Their forty years say yes, and in thirty years you will not be yourselves. There is another file on the terminal."
+    "afterReadToast": "Your findings say yes. Her series says that in thirty years they will not be themselves. There is another file on the terminal."
   },
   "crew": [
     {
@@ -476,8 +479,8 @@
     "camp": {
       "log": "Camp five, the hut",
       "lines": [
-        "The bed has been slept in. The lamp is still warm.",
-        "There are two cups."
+        "The lamp is lit. This is the light you saw from orbit.",
+        "The bed has been slept in. There are two cups."
       ]
     },
     "mouth": {
@@ -556,6 +559,12 @@
     },
     "none": {
       "lines": []
+    },
+    "capsule": {
+      "lines": [
+        "A drop capsule, with your name on it.",
+        "The seal is already broken."
+      ]
     }
   },
   "gates": {
@@ -592,6 +601,7 @@
     "promptBoard": "go aboard",
     "nameLog": "The name on the hull",
     "nameLines": [
+      "Your ship. You do not remember leaving it this far west.",
       "<em>{wrong}</em>",
       "That is not how you spelled it."
     ],
@@ -671,7 +681,7 @@
       "body": "Your findings say the world is good, and they are not wrong. Lindqvist's medical series says it will take your people apart over thirty years and they will not notice it happening.",
       "bodyUnknowing": "Your findings say the world is good. Nothing you have read says otherwise.",
       "carry": "The ship can send once. There are three more worlds to see first, so this goes with you, not ahead of you.",
-      "hint": "The last surveyor who stood here chose the third one.",
+      "hint": "Lindqvist chose the third one.",
       "logKind": "Your report",
       "logName": "{planet}",
       "clean": {
@@ -908,7 +918,8 @@
       "prompt": "look at the board",
       "promptClue": "look at the boots",
       "clue": [
-        "Four pairs of boots, outside to dry. I.V., Y.D., P.R., M.L."
+        "Four pairs of boots, outside to dry. I.V., Y.D., P.R., M.L.",
+        "Two hundred years out here, and they are still wet."
       ],
       "promptTent": "look in the small tent",
       "tent": [
@@ -934,7 +945,7 @@
       "prompt": "look at the breakers",
       "promptClue": "look at the reactor",
       "clue": [
-        "Demir's reactor, still warm under two centuries of leaves.",
+        "Demir's reactor. Two hundred years, and it is still warm.",
         "He has scratched one line on the gauge, and next to it: <em>There, and not a hair over.</em>"
       ],
       "title": "Demir's breakers",
@@ -949,12 +960,12 @@
       "prompt": "look at the box",
       "promptClue": "look at the tally",
       "clue": [
-        "Every supper for eight weeks. A mark for each person at the table.",
-        "There were four of them left by then."
+        "Every supper for eight weeks. A mark for each person at the table."
       ],
       "promptTable": "look at the table",
       "table": [
-        "Laid for four. There is a fifth plate."
+        "Six names, cut where they sat. Two of them have been scratched out.",
+        "Somebody has laid a place at one of those."
       ],
       "title": "Vantaa's box",
       "body": "Four wheels, and a label in her hand: <em>The nights it came to five.</em>",

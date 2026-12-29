@@ -12,9 +12,10 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=39";
-import { laneCentre, surface } from "../world/floor.js?v=39";
-import { pathPlan } from "../world/terrain.js?v=39";
+import { cutout } from "../world/plants.js?v=40";
+import { did } from "./mirror.js?v=40";
+import { laneCentre, surface } from "../world/floor.js?v=40";
+import { pathPlan } from "../world/terrain.js?v=40";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -34,10 +35,11 @@ function leafTexture(){
   g.lineWidth = 1; for(let y = 20; y < 112; y += 10) for(const d of [-1, 1]){ g.beginPath(); g.moveTo(32, y + 8); g.lineTo(32 + d * 22, y - 6); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
+const bark = k => { const t = new THREE.TextureLoader().load(`assets/textures/bark_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.rotation = Math.PI / 2; t.repeat.set(1, 4); if(k === "diff") t.encoding = THREE.sRGBEncoding; return t; };
 let mats = null;
 export const growth = () => materials();
-const materials = () => mats || (mats = { stem: new THREE.MeshPhongMaterial({ color: 0x2a2116, specular: 0x1c1a12, shininess: 12 }),
-  leaf: new THREE.MeshPhongMaterial({ map: leafTexture(), alphaTest: .4, side: THREE.DoubleSide, color: 0x9fb87a, specular: 0x20281a, shininess: 20 }) });
+const materials = () => mats || (mats = { stem: new THREE.MeshPhongMaterial({ color: 0x8a7a62, map: bark("diff"), normalMap: bark("nor"), specular: 0x14120c, shininess: 8 }),
+  leaf: new THREE.MeshPhongMaterial({ map: cutout("leaf") || leafTexture(), alphaTest: .4, side: THREE.DoubleSide, color: cutout("leaf") ? 0xe6f0d2 : 0x9fb87a, specular: 0x20281a, shininess: 20 }) });
 
 // Two halves of a tangle, rooted in either bank and reaching past each other in the middle.
 // Open, each strand has swung aside about its own root.
