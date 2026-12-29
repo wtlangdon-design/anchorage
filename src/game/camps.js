@@ -7,10 +7,11 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=36";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=36";
-import { ask } from "../world/lamp.js?v=36";
-import { clearing } from "./traces.js?v=36";
+import { did } from "./mirror.js?v=37";
+import { laneCentre, surface } from "../world/floor.js?v=37";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=37";
+import { ask } from "../world/lamp.js?v=37";
+import { clearing } from "./traces.js?v=37";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, done = {}, spots = [], board = {}, on = [], wheels = [0, 0, 0, 0], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -60,7 +61,7 @@ export function buildCamps(){ if(!C || typeof document === "undefined") return; 
 /* ------------------------------------------------------------------- locks --- */
 const $ = id => document.getElementById(id), shut = () => $("msg").classList.remove("on"), BTN = "margin:0;padding:9px 14px;min-width:64px";
 function yes(id, lines){ if(done[id]) return; done[id] = true; if(sound) sound.cue("find"); shut(); unlock(id); say(lines); }
-function no(id, el){ wrong[id] = (wrong[id] || 0) + 1; el.textContent = wrong[id] >= C.hintAfter ? T[id].hint : T[id].wrong; if(sound) sound.cue("unease"); }
+function no(id, el){ wrong[id] = (wrong[id] || 0) + 1; did("lock_" + id); el.textContent = wrong[id] >= C.hintAfter ? T[id].hint : T[id].wrong; if(sound) sound.cue("unease"); }
 function two(){
   const N = C.c2.names; showMsg(`<h1>${T.c2.title}</h1><p class="body">${T.c2.body}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));column-gap:34px">${N.map(n => `<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:4px 0;border-bottom:1px solid rgba(143,198,212,.12)"><span style="font-family:var(--serif);font-size:16px">${n[1]}</span><button data-n="${n[0]}" style="${BTN}"></button></div>`).join("")}</div><div class="hint" id="wk"></div><button id="wk-try">${T.c2.button}</button> <button id="wk-no">${T.leave}</button>`);
   const draw = () => document.querySelectorAll("#msheet [data-n]").forEach(b => { const i = board[b.dataset.n]; b.textContent = i ? T.c2.in : T.c2.out; b.style.opacity = i ? 1 : .55; }); draw();

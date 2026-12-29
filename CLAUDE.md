@@ -36,6 +36,12 @@ logs locked until what is lying about in the camp has been read properly (`game/
 answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
 (`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
 
+**The fire goes over him once** (`game/crossing.js`), at the foot of the long drop, where he cannot die of it: a wall of flame, black
+in every direction, and then it all grows back round him in about a minute, and a person with it. **The report in the shelter says
+what this player really did** (`game/mirror.js` counts it), except the turnings, and he cannot leave without reading it. When the
+world is finished his walk is kept in the browser, and next time the prints on the trail are his. Growing back only ever follows a
+burn: in camp five it is Vantaa, what is left of her, who puts down the third cup. Captions do not explain what he can see for himself.
+
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.
 
@@ -119,7 +125,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle air fire lamp fauna props sky lens sound textures
   player/ rig gloves gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps surveys parting save clock
+  game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing mirror save clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0

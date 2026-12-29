@@ -8,9 +8,11 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=36";
-import { growth } from "./gates.js?v=36";
-import { ask } from "../world/lamp.js?v=36";
+import { laneCentre, surface } from "../world/floor.js?v=37";
+import { growth } from "./gates.js?v=37";
+import { ask } from "../world/lamp.js?v=37";
+import * as mirror from "./mirror.js?v=37";
+import { trail } from "./traces.js?v=37";
 
 let fell = [], turn = null, finished = null, speak = null;
 let THREE, scene, S, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
@@ -127,11 +129,11 @@ export function targetHome(){
 export function doHome(what, say){
   if(what.x !== undefined){ what.read = true; if(sound) sound.cue("unease"); S.focusOn = C.ship.look; say(T.suitLines.map(fill)); S.log.push({ name: T.suitLog, kind: T.logKind, desc: fill(T.suitLines.join(" ")).replace(/<[^>]+>/g, " "), h: S.t / 60, x: what.x, z: what.z }); return; }
   if(what === "name"){ seenName = true; S.focusOn = C.ship.look; if(sound) sound.cue("unease"); say(T.nameLines.map(fill)); S.log.push({ name: T.nameLog, kind: T.logKind, desc: fill(T.nameLines.join(" ")).replace(/<[^>]+>/g, " "), h: S.t / 60, x: ship.x, z: ship.z }); return; }
-  if(what === "file"){ filed = true; const F = T.file; if(sound) sound.cue("unease");
-    showMsg(`<div class="lab">${F.kicker}</div><h1>${fill(F.title)}</h1><h2>${fill(F.subtitle)}</h2>${F.body.map(p => `<p class="body">${fill(p)}</p>`).join("")}<div class="rule"></div><p class="body"><em>${fill(F.after)}</em></p><button id="hw-own">${F.button}</button>`);
-    document.getElementById("hw-own").onclick = () => write();
-    S.log.push({ name: fill(F.log), kind: T.logKind, desc: fill(F.body.join(" ") + " " + F.after).replace(/<[^>]+>/g, " "), h: S.t / 60, x: LAST.x, z: LAST.z }); return; }
-  if(what === "board"){ if(!S.report) write(depart); else depart(); }
+  if(what === "file"){ filed = true; const F = T.file, way = k => F.ways[k === "left" ? "left" : "right"], other = k => F.ways[k === "left" ? "right" : "left"], turnings = s => s.replace("{his}", other(S.path)).replace("{mine}", way(S.path)), body = [...(S.knowTruth ? F.body : F.bodyShort), ...F.record.map(p => p.replace("{did}", () => mirror.lines().join(" ")).replace("{turning}", () => turnings(F.turning))), ...F.close], after = turnings(F.after); if(sound) sound.cue("unease");
+    showMsg(`<div class="lab">${F.kicker}</div><h1>${fill(F.title)}</h1><h2>${fill(F.subtitle)}</h2>${body.map(p => `<p class="body">${fill(p)}</p>`).join("")}<div class="rule"></div><p class="body"><em>${fill(after)}</em></p><button id="hw-own">${F.button}</button>`);
+    document.getElementById("hw-own").onclick = () => write(S.px > ship.x - 30 ? depart : null);
+    S.log.push({ name: fill(F.log), kind: T.logKind, desc: fill(body.join(" ") + " " + after).replace(/<[^>]+>/g, " "), h: S.t / 60, x: LAST.x, z: LAST.z }); return; }
+  if(what === "board"){ if(!filed) return doHome("file", say); if(!S.report) write(depart); else depart(); }
 }
 // HE BURNS. There is no save point. The fire takes him, a turn of the planet goes by, and
 // somebody opens his eyes on the same ground, in new growth, beside an empty suit. It looks
@@ -140,7 +142,7 @@ export function fall(){
   if(S.dead || S.ended) return; S.dead = true; const at = [S.px, S.pz], D = T.fall;
   const back = Math.atan2(-(laneCentre(at[0] - 9) - at[1]), -9);      // back down the trail, the way it comes
   play([{ shot: "world", at: [...at, back, .04, 0], seconds: D.burnSeconds, burn: true }, { shot: "black", seconds: D.darkSeconds }], () => {
-    turn(); S.integrity = 100; const o = { x: at[0] + C.fallen.ahead, z: at[1] + C.fallen.aside, read: false }; laySuit({ x: o.x, pose: "stand", turn: C.fallen.turn, lift: C.fallen.lift }, o.z); fell.push(o);
+    turn(); trail((S.walked || []).slice(-24).concat([at])); S.integrity = 100; const o = { x: at[0] + C.fallen.ahead, z: at[1] + C.fallen.aside, read: false }; laySuit({ x: o.x, pose: "stand", turn: C.fallen.turn, lift: C.fallen.lift }, o.z); fell.push(o);
     S.camYaw = Math.atan2(-(o.z - at[1]), o.x - at[0]) * .5; S.camPitch = .12;
     play([{ shot: "world", at: [...at, S.camYaw, -.10, 0], seconds: D.wakeSeconds, wake: true }], () => { S.dead = false; if(fell.length === 1) speak(D.lines); }, true); }, true);
 }
@@ -153,7 +155,7 @@ export function write(then){
   document.querySelectorAll("#msheet button[data-k]").forEach(b => { b.onclick = () => { S.report = b.dataset.k; document.getElementById("msg").classList.remove("on"); S.log = S.log.filter(l => l.kind !== R.logKind); S.log.push({ name: fill(R.logName), kind: R.logKind, desc: R[S.report].entry, h: S.t / 60 }); if(then) then(); else toast(T.written, 4500); }; });
 }
 function depart(){
-  S.ended = true; if(finished) finished(); const D = T.departure, shots = D.shots.map(s => Object.assign({}, s, { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
+  S.ended = true; mirror.keep(); if(finished) finished(); const D = T.departure, shots = D.shots.map(s => Object.assign({}, s, { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
   if(sound) sound.cue("grave"); play(shots, card, true);
 }
 function card(){

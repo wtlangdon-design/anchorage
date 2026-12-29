@@ -426,8 +426,7 @@
     "logKind": "Trace",
     "arrive": {
       "lines": [
-        "Yesterday this was ash. Everything here came up overnight.",
-        "So the boot prints are new."
+        "Yesterday this was ash. Everything here came up overnight."
       ]
     },
     "prints": {
@@ -447,13 +446,11 @@
       ]
     },
     "second": {
-      "lines": [
-        "Two sets now. The second did not come up the trail. It came out of the trees."
-      ]
+      "lines": []
     },
     "notes": {
       "lines": [
-        "Four notes. The same four, over and over. Nothing on the survey makes a sound like that."
+        "Four notes. The same four, over and over."
       ]
     },
     "third": {
@@ -461,16 +458,14 @@
       "log": "A third set",
       "lines": [
         "A third set. The heel is stamped with the name of a ship.",
-        "<em>{ship}</em>",
-        "You have not been this way."
+        "<em>{ship}</em>"
       ]
     },
     "halt": {
       "prompt": "look closer",
       "log": "Where the prints stop",
       "lines": [
-        "All three stop here. They turned round and stood, facing the way you came.",
-        "There are no prints leading away. Only ash, and it is warm."
+        "All three stop here. They turned round and stood, facing the way you came."
       ]
     },
     "echo": {
@@ -510,8 +505,7 @@
       "prompt": "look closer",
       "log": "The other path",
       "lines": [
-        "The other path comes out here. So do the prints from it.",
-        "Your size. Your tread. The edges have not dried."
+        "The other path comes out here. So do the prints from it."
       ]
     },
     "entry": {
@@ -535,9 +529,7 @@
       ]
     },
     "again": {
-      "lines": [
-        "The prints start again here. One set."
-      ]
+      "lines": []
     },
     "shorter": {
       "lines": [
@@ -550,28 +542,26 @@
       "lines": [
         "A suit, sitting by the trail. There is nobody in it.",
         "Roots have gone in at the collar and come out at the glove.",
-        "The ship's name is still on the chest.<br><em>{ship}</em>"
+        "The ship's name is still on the chest.<br><em>{last}</em>"
       ]
     },
     "suit2": {
       "prompt": "look closer",
       "log": "Another one",
       "lines": [
-        "Another one. This one got further.",
+        "Another one. This one was running.",
         "There is a logbook under its hand. The last page is a list of names for places.",
         "One of them is <em>{named}</em>."
       ]
     },
     "none": {
-      "lines": [
-        "There are no prints after this."
-      ]
+      "lines": []
     }
   },
   "gates": {
     "_note": "The wall of growth that has to be sung to. It sings the tune with one note wrong. meet: as he comes up to it. answer: once it has sung. copied: the first time he gives it back exactly what it sang. hint, tell: after a few wrong tries, then a few more. opened: when it gives way.",
     "meet": [
-      "The trail is grown shut. An hour ago three people stood on it."
+      "The trail is grown shut."
     ],
     "answer": [
       "Four notes. Then it waits."
@@ -580,8 +570,7 @@
       "It has the tune wrong. Everything that grows back here is a little wrong."
     ],
     "opened": [
-      "It opens the way a hand opens.",
-      "Something here has been waiting to be answered."
+      "It opens the way a hand opens."
     ],
     "log": "Four notes",
     "logKind": "What it sings",
@@ -594,7 +583,7 @@
     ]
   },
   "homeward": {
-    "_note": "The end of the first world (game/homeward.js). {planet}, {surveyor} and {ship} are what the player typed; {wrong} is the ship's name with one letter out. file is the report already on the terminal in the shelter. report is his own: he writes it and carries it, nothing is sent until the fourth world. departure is a film, like the opening; back plays a shot in reverse; {report} becomes the line for what he wrote. {days} is three turns of the planet, and one more for every time he has burned. fall is what happens when he does. burn sets fire to the trail; wake is somebody opening their eyes.",
+    "_note": "The end of the first world (game/homeward.js). {planet}, {surveyor} and {ship} are what the player typed; {wrong} is the ship's name with one letter out. file is the report already on the terminal in the shelter. report is his own: he writes it and carries it, nothing is sent until the fourth world. departure is a film, like the opening; back plays a shot in reverse; {report} becomes the line for what he wrote. {days} is three turns of the planet, and one more for every time he has burned. fall is what happens when he does. burn sets fire to the trail; wake is somebody opening their eyes. file.did is what the player really did: only the lines that are true of him are used, and the report strings them together at {did}. {times} is once, twice, and so on. ways are the two paths; {his} is the one the player did not take.",
     "logKind": "Yours",
     "notYet": "You have not seen enough to put your name to it.",
     "written": "Written. Nothing is sent yet.",
@@ -613,12 +602,68 @@
       "log": "A report on {planet}",
       "body": [
         "The world is good. I have walked it end to end and I would put my name to that. I did, and then I read what the physician left on this machine, and I took it off again.",
-        "It will hold forty thousand people. It will be kind to them for about thirty years.",
+        "It will hold forty thousand people. It will be kind to them for about thirty years."
+      ],
+      "after": "You named this world today. You went {mine}.",
+      "button": "Write your own",
+      "bodyShort": [
+        "The world is good. I have walked it end to end and I would put my name to that."
+      ],
+      "record": [
+        "For the record: {did}",
+        "{turning}"
+      ],
+      "close": [
         "There are three more worlds on the list. I am not sending anything until I have stood on all of them.",
         "{surveyor}, <em>{ship}</em>"
       ],
-      "after": "You named this world today.",
-      "button": "Write your own"
+      "ways": {
+        "left": "left",
+        "right": "right"
+      },
+      "turning": "Where the trail divides I went {his}.",
+      "did": {
+        "numbers": [
+          "",
+          "once",
+          "twice",
+          "three times",
+          "four times",
+          "five times",
+          "six times",
+          "seven times",
+          "eight times",
+          "nine times",
+          "ten times",
+          "{n} times"
+        ],
+        "minute": "a minute",
+        "minutes": "{n} minutes",
+        "copied": "I gave the wall its own tune back, note for note, and it did not open.",
+        "tune": "I got the tune wrong {times} before the wall let me by.",
+        "tuneRight": "The wall has its own tune wrong. I had it right the first time.",
+        "lock_c2": "I got the board at camp two wrong {times}.",
+        "lock_c3": "I tripped Demir's breakers {times}.",
+        "lock_c4": "I tried Vantaa's box {times} before I went back and counted.",
+        "miss_soil": "I took the wrong core {times}.",
+        "miss_rad": "I took the reading in the wrong place {times}.",
+        "miss_bio": "I put my hand on the wrong animal {times}, and all of them stopped breathing.",
+        "miss_site": "I stood in the wrong place for Raman's drawing {times}.",
+        "miss_season": "I wrote down the wrong thermometer {times}.",
+        "stood": {
+          "g3": "I stood at Raman's grave longer than I needed to.",
+          "g4": "I stood at Ruiz's grave longer than I needed to.",
+          "g5": "I stood at Vantaa's grave longer than I needed to.",
+          "prints": "I stood over the first prints a long time before I followed them.",
+          "suit": "I stood in front of the first suit for a long time.",
+          "suit2": "I stood over the second suit for a long time.",
+          "hut": "I stayed in Vantaa's hut longer than I needed to.",
+          "roll": "I stood and watched the roll being called until there was nobody left to call."
+        },
+        "cup": "She poured me a cup. I did not drink it.",
+        "looked": "I looked behind me {times}. There was nobody there.",
+        "took": "It took me {minutes}, end to end."
+      }
     },
     "report": {
       "title": "What do you write?",
@@ -897,7 +942,6 @@
       "wrong": "It trips. Everything drops out at once.",
       "hint": "Try them one at a time and see what each of them takes.",
       "right": [
-        "The needle comes up to the scratch and stands there.",
         "Overhead, something starts to turn."
       ]
     },
@@ -928,7 +972,7 @@
     "promptBook": "look at the book",
     "promptCase": "look in the case",
     "roll": [
-      "There are people standing along the path. They are in a line, the way you stand to be counted."
+      "There are people standing along the path."
     ],
     "book": {
       "log": "The roll",
@@ -952,5 +996,26 @@
         "Through the trees, on the other path, something metal is ringing. There is no wind."
       ]
     }
+  },
+  "crossing": {
+    "_note": "When the fire goes over him (game/crossing.js). after: in the black. back: when it is green again.",
+    "logKind": "Trace",
+    "after": [
+      "There was nothing here to burn. It went round you."
+    ],
+    "back": [
+      "You had thought it took a night."
+    ],
+    "log": "The fire",
+    "logBody": "It came over the edge and went by on both sides. Everything burned, as far as you could see. In about a minute all of it had grown back, and there was somebody standing in it."
+  },
+  "hut": {
+    "_note": "What happens when he turns to leave camp five (game/camp.js).",
+    "logKind": "Trace",
+    "lines": [
+      "There were two cups."
+    ],
+    "log": "A third cup",
+    "logBody": "There were two cups on the table. Now there are three, and the third is hot. There is ash on the stool."
   }
 }

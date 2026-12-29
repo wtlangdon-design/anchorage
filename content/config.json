@@ -940,14 +940,14 @@
         "r": 4.4
       },
       "suit2": {
-        "x": 474,
-        "off": -2.9,
+        "x": 552,
+        "off": -3.1,
         "r": 4.6
       },
       "none": {
-        "x": 540,
+        "x": 566,
         "off": 0,
-        "x0": 540
+        "x0": 566
       }
     },
     "cues": {
@@ -1138,9 +1138,16 @@
       },
       {
         "x0": 210,
-        "x1": 470,
+        "x1": 440,
         "off": -0.3,
         "stride": 0.72,
+        "size": 1.04
+      },
+      {
+        "x0": 502,
+        "x1": 549,
+        "off": -0.8,
+        "stride": 1.28,
         "size": 1.04
       }
     ],
@@ -1474,7 +1481,11 @@
     "hush": 0.82,
     "fire": 1.0,
     "ash": 0.5,
-    "scrape": 0.5
+    "scrape": 0.5,
+    "roar": 1.0,
+    "sprout": 0.5,
+    "strike": 0.35,
+    "cup": 0.3
   },
   "timing": {
     "manifestRefreshInterval": 0.4,
@@ -1535,7 +1546,8 @@
     "pitchSensitivity": 0.005,
     "_jungleNote": "jungleMultiplier is a render-only reduction: the jungle is generated in full and fewer instances are drawn. Raise toward 1.0 for a denser jungle on a phone, lower it if the frame rate suffers; it is five draw calls either way.",
     "lensSamples": 2,
-    "puddleFrames": 4
+    "puddleFrames": 4,
+    "fireExtra": 45
   },
   "props": {
     "_note": "Water and frost surfaces. water.depth is how far the surface sits above the LOWEST ground inside its radius — raise it and the pool spreads and deepens, lower it and it shrinks to nothing. frost.lift is how far the sheet floats above the ground it lies on.",
@@ -1942,7 +1954,7 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-29 #36 · sent ahead",
+  "buildStamp": "BUILD 12-29 #37 · it goes over",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -1996,8 +2008,8 @@
         "lean": 0.12
       },
       {
-        "x": 474,
-        "off": -3.0,
+        "x": 552,
+        "off": -3.2,
         "turn": 0.9,
         "pose": "stand",
         "lift": 0.13
@@ -2025,11 +2037,13 @@
     "camp": {
       "x": -500,
       "off": -6.6,
-      "lamp": 1.15
+      "lamp": 1.15,
+      "sit": 0.17,
+      "glimpse": 0.9
     }
   },
   "fire": {
-    "_note": "The burn, seen from inside it (world/fire.js), in the film that plays as he leaves. from/to: how many metres short of the camera the front starts, and how far past it ends. passes: how much of the shot that takes. width and height of the flames in metres.",
+    "_note": "The burn, seen from inside it (world/fire.js), in the film that plays as he leaves. from/to: how many metres short of the camera the front starts, and how far past it ends. passes: how much of the shot that takes. width and height of the flames in metres. extra: more flames, for the one time it is all round him.",
     "from": 34,
     "to": 14,
     "passes": 0.62,
@@ -2048,7 +2062,9 @@
       0.95
     ],
     "bright": 0.62,
-    "seen": 48
+    "seen": 48,
+    "extra": 110,
+    "dimmer": 0.75
   },
   "surveys": {
     "_note": "The six findings (game/surveys.js). soil.bank is the ground: [shade, thickness] from the top down; cores are the five in the rack and answer is which one matches. water: three tanks, levels 0 to levels-1; a wheel fills its own and the next. rad.posts: [x, z, how far its needle is out]; source is where the thing is, in metres from the site. bio.odd is the one that breathes late. site.from is where she sat. season.answer is which gauge is right. hold: how near counts as being at one, and how far short of it the fire stops.",
@@ -2658,5 +2674,111 @@
       "off": -2.2,
       "turn": 0.5
     }
+  },
+  "crossing": {
+    "_note": "The one time the fire goes over him (game/crossing.js), at the foot of the long drop. lip: the x of the edge it comes over. at: how far he has to have walked before it does. look, least, patience: seconds he has to look at it, the fewest it stands there, and the most it will wait for him to look. over: seconds from the edge to the far side. silence: seconds of nothing. man: metres to whoever comes back; gather: seconds they take. quicken: how the growth gathers speed; reach: metres it has to have covered before it is over. clear: [x, radius] of the open ground. down: seconds for it to come down the bank; short: metres short of him it stops, and stands. wide: how much bigger it is than anywhere else.",
+    "lip": 447,
+    "at": 503,
+    "look": 2.2,
+    "least": 8.5,
+    "patience": 17,
+    "over": 9,
+    "to": 640,
+    "silence": 13,
+    "man": 10,
+    "gather": 3.4,
+    "quicken": 0.05,
+    "reach": 150,
+    "clear": [
+      [
+        500,
+        6
+      ],
+      [
+        508,
+        8.5
+      ],
+      [
+        517,
+        8.5
+      ]
+    ],
+    "wide": 3.6,
+    "down": 7,
+    "short": 19,
+    "facing": 0
+  },
+  "lamps": {
+    "_note": "Lamps on stakes along the quiet stretch past camp five (game/lamps.js). off: metres to the side, turn about. ahead: how far off he is when each is lit.",
+    "x": -452,
+    "every": 44,
+    "count": 7,
+    "off": 3.0,
+    "ahead": 31,
+    "power": 1.0
+  },
+  "mirror": {
+    "_note": "What is remembered about how he played (game/mirror.js). places: [name, x, z or null for the trail, metres] for where he stands about. stop: seconds standing still that count as stopping. stood: seconds at one place before the report mentions it. glance: seconds within which looking back counts as a look over his shoulder. most: how many mistakes it owns up to. kept: how many stops are kept for the next time.",
+    "stop": 5,
+    "stood": 14,
+    "glance": 9,
+    "most": 4,
+    "kept": 60,
+    "places": [
+      [
+        "g3",
+        -1248,
+        4.3,
+        6
+      ],
+      [
+        "g4",
+        -850,
+        -66,
+        6
+      ],
+      [
+        "g5",
+        1030,
+        52,
+        6
+      ],
+      [
+        "prints",
+        -1254.6,
+        null,
+        4
+      ],
+      [
+        "suit",
+        -62,
+        null,
+        4
+      ],
+      [
+        "suit2",
+        552,
+        null,
+        5
+      ],
+      [
+        "hut",
+        -498,
+        13.8,
+        4
+      ],
+      [
+        "roll",
+        953,
+        null,
+        16
+      ],
+      [
+        "fire",
+        510,
+        null,
+        16
+      ]
+    ]
   }
 }

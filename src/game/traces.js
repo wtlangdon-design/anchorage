@@ -11,9 +11,10 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=36";
-import { stalk } from "./gates.js?v=36";
+import { laneCentre, surface } from "../world/floor.js?v=37";
+import { stalk } from "./gates.js?v=37";
 
+import { before } from "./mirror.js?v=37";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -53,6 +54,19 @@ function layPrints(){
     for(const q of [...stop.map(p => [p.x, laneCentre(p.x) + p.off, p.face]), ...(w.end ? [[w.end.x, laneCentre(w.end.x) + w.end.off, w.end.face]] : [])])
       for(const side of [-1, 1]) at.push([q[0] - Math.sin(q[2]) * side * .16, q[1] + Math.cos(q[2]) * side * .16, q[2] + side * .13, side, w.size]);
   }
+  // and if he has walked this world to the end before, the prints of whoever that was
+  { const b = before(); if(b) steps(b.walked, b.stops, kinds[""] = kinds[""] || []); }
+  press(kinds);
+}
+// Prints along a line he really walked, and a pair side by side wherever he stood.
+function steps(walked, stops, at){
+  let foot = 0, left = .4; for(let i = 1; i < walked.length; i++){ const [x0, z0] = walked[i - 1], [x1, z1] = walked[i], d = Math.hypot(x1 - x0, z1 - z0); if(d > 12 || d < 1e-3) continue; const a = Math.atan2(z1 - z0, x1 - x0);
+    for(; left < d; left += .76){ const x = x0 + (x1 - x0) * left / d, z = z0 + (z1 - z0) * left / d, side = foot++ % 2 ? 1 : -1; if(Math.abs(surface(x + .4, z) - surface(x - .4, z)) > .5) continue; at.push([x - Math.sin(a) * side * .12, z + Math.cos(a) * side * .12, a + side * .10 + (hash(foot, 77) - .5) * .12, side, 1.04]); } left -= d; }
+  for(const [x, z, yaw] of stops || []) for(const side of [-1, 1]) at.push([x + Math.sin(yaw) * side * .16, z + Math.cos(yaw) * side * .16, -yaw + side * .13, side, 1.04]);
+}
+// He burned, and it all grew back, with the prints that led up to it.
+export function trail(walked){ const at = []; steps(walked, [], at); if(at.length) press({ "": at }); }
+function press(kinds){
   const geo = new THREE.PlaneGeometry(.135, .335); geo.rotateX(-Math.PI / 2); geo.rotateY(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({ map: sole(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   // a left foot is a right foot with its picture turned over, not its geometry: a mirrored
@@ -136,24 +150,27 @@ export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id
   say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named()));
+const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named())).replace(/\{last\}/g, () => safe((before() || {}).ship || S.ship));
 // the last place he put a name to himself
-const named = () => { const l = S.log.filter(e => S.named && S.named.includes(e.name)); return l.length ? l[l.length - 1].name : ""; };
+const named = () => { const b = before(); if(b && b.named && b.named.length) return b.named[b.named.length - 1]; const l = S.log.filter(e => S.named && S.named.includes(e.name)); return l.length ? l[l.length - 1].name : ""; };
 // something he has just done: what it says about that does not wait its turn
 export function sayNow(lines){ queue.length = 0; if(line) line.t = 0; wait = 0; say(lines); }
 export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
 
 // Every point on the figure becomes a flake where it was, and then they fall, head first.
 const falling = [];
-export function crumble(g){
+export function crumble(g, held = false, fine = 1){
   const pts = [], v = new THREE.Vector3(), N = C.ash.flakes; g.updateMatrixWorld(true); let total = 0; g.traverse(o => { if(o.isMesh) total += o.geometry.attributes.position.count; }); const step = Math.max(1, total / N); let k = 0;
   g.traverse(o => { if(!o.isMesh) return; const a = o.geometry.attributes.position; for(; k < a.count; k += step){ v.fromBufferAttribute(a, Math.floor(k)).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); } k -= a.count; });
-  scene.remove(g); if(!pts.length) return; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));
-  const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, foot: { value: foot }, col: { value: new THREE.Color(Number(C.ash.colour)) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 } }, transparent: true,
+  scene.remove(g); if(!pts.length) return null; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));
+  const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, foot: { value: foot }, col: { value: new THREE.Color(Number(C.ash.colour)) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 * fine } }, transparent: true,
     vertexShader: "attribute vec3 wild; uniform float t, foot, den, px; varying float f, a; void main(){ vec3 p = position; float h = p.y - foot, at = (1.95 - h) * 1.25 + wild.x * .45, u = max(0.0, t - at); p.y = max(foot + .02 + wild.x * .05, p.y - u * u * (1.6 + wild.x * 1.8)); float g = min(1.0, u * 1.2); p.x += wild.y * g * (.5 + u * .35); p.z += wild.z * g * (.5 + u * .35); vec4 e = viewMatrix * vec4(p, 1.0); f = 1.0 - exp(-den * den * e.z * e.z); a = .55 + .45 * wild.x; gl_Position = projectionMatrix * e; gl_PointSize = max(1.5, px * .055 / -e.z); }",
     fragmentShader: "uniform vec3 col, fog; varying float f, a; void main(){ if(length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(mix(col * a, fog, f), 1.0); }" });
-  const o = new THREE.Points(geo, m); o.frustumCulled = false; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; falling.push(c); if(sound) sound.ash();
+  const o = new THREE.Points(geo, m); o.frustumCulled = false; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; if(!held){ falling.push(c); if(sound) sound.ash(); } return { o, c };
 }
+// The same thing the other way: out of the ash on the ground, feet first, and standing.
+export function gather(g, seconds, then){ g.visible = true; const p = crumble(g, true); g.visible = false; scene.add(g); if(!p){ then(); return; } p.c.t = 4.2; if(sound) sound.ash(); rising.push({ p, left: seconds, all: seconds, then }); }
+const rising = [];
 
 let tick = 0, wait = 0, notes = 0, stillFor = 0, moved = 0;
 export function updateTraces(dt, cam){
@@ -188,6 +205,8 @@ export function updateTraces(dt, cam){
     // it does not hold up to being looked at: it is ash, standing the way he stood, and it goes from the top
     if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > .2){ man.gone = true; crumble(man.g); } }
   for(const c of falling) c.t += dt;
+  for(let i = rising.length - 1; i >= 0; i--){ const q = rising[i]; q.left -= dt; q.p.c.t = 4.2 * Math.max(0, q.left / q.all); if(q.left <= 0){ rising.splice(i, 1); scene.remove(q.p.o); q.then(); } }
+  hush = Math.max(hush, S.quiet || 0);
   S.hush += (hush - S.hush) * Math.min(1, dt * (hush > S.hush ? .9 : .35)); S.focus += (focus - S.focus) * Math.min(1, dt * C.look.speed);
 }
 

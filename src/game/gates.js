@@ -12,8 +12,9 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=36";
-import { pathPlan } from "../world/terrain.js?v=36";
+import { did } from "./mirror.js?v=37";
+import { laneCentre, surface } from "../world/floor.js?v=37";
+import { pathPlan } from "../world/terrain.js?v=37";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -101,9 +102,9 @@ function press(i){
   if(!tune || tune.open) return;
   tune.step = -1; tune.wait = C.tune.patience; light(i, "him"); tune.said.push(i);
   const want = C.tune.phrase, k = tune.said.length; if(k < want.length) return;
-  if(want.some((n, q) => n !== tune.said[q])){ const copied = C.tune.sings.every((n, q) => n === tune.said[q]); tune.said = []; tune.wrong++; tune.wait = 2.2; tune.sulk = 1;
+  if(want.some((n, q) => n !== tune.said[q])){ const copied = C.tune.sings.every((n, q) => n === tune.said[q]); tune.said = []; tune.wrong++; tune.wait = 2.2; tune.sulk = 1; did("tune"); if(copied) did("copied");
     if(copied && !tune.copied){ tune.copied = true; say(T.copied); } else if(tune.wrong === C.tune.hintAfter) say(T.hint); else if(tune.wrong === C.tune.tellAfter) say(T.tell); return; }
-  { tune.open = true; tune.wall.shut = false; tune.opening = true; if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
+  { tune.open = true; tune.wall.shut = false; tune.opening = true; did("opened"); if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
 }
 // The true tune is on a board a good way back. While the wall is shut the fire keeps off it, so
 // that he can always go and look.

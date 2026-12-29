@@ -5,14 +5,15 @@
 // back eight hundred times, and there is still enough of her to lie down, and to pour two.
 //
 // config.homeward.camp says where. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=36";
-import { ask } from "../world/lamp.js?v=36";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=36";
-import { clearing } from "./traces.js?v=36";
+import { laneCentre, surface } from "../world/floor.js?v=37";
+import { ask } from "../world/lamp.js?v=37";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=37";
+import { clearing, crumble, sayNow } from "./traces.js?v=37";
+import { did } from "./mirror.js?v=37";
 
-let THREE, scene, S, C, at = null, steam = null, walls = [];
+let THREE, scene, S, C, at = null, steam = null, walls = [], third = null, sound, figure, file, T, near = 0, away = 0, looked = 0, stage = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 2.7) * 43758.5453; return v - Math.floor(v); };
-export function initCamp(config, deps){ ({ THREE, scene, S } = deps); C = config.homeward.camp; at = { x: C.x, z: laneCentre(C.x) + C.off, y: 0 }; walls = []; }
+export function initCamp(config, story, deps){ ({ THREE, scene, S, sound, figure, file } = deps); T = story.hut; near = away = looked = stage = 0; third = null; C = config.homeward.camp; at = { x: C.x, z: laneCentre(C.x) + C.off, y: 0 }; walls = []; }
 
 const R = 2.25, L = 7.2, SILL = .5, DOOR = [.35, 1.65];       // the hut: radius, length, height of its sides, and the doorway along x
 export function buildCamp(){
@@ -43,9 +44,10 @@ export function buildCamp(){
   lump(1.05, 1.35, 46, 50, (x, z) => { const over = Math.max(0, z - .34); return .05 + .030 * Math.sin(x * 21 + z * 6) * Math.cos(z * 13) + .022 * Math.sin(x * 9 - z * 19) + .012 * Math.sin(x * 43 + z * 23) + .07 * Math.exp(-Math.pow((x + .38) * 5, 2)) - Math.min(.5, over * 2.3); }, blanket, bx + .46, .56, bz + .14, -.06);
   add(g, new THREE.CylinderGeometry(.10, .11, .26, 16), K.dark, bx - .15, .16, bz + .78, 0, 0, Math.PI / 2 + .1); add(g, new THREE.CylinderGeometry(.10, .11, .26, 16), K.dark, bx + .16, .15, bz + .84, 0, .5, Math.PI / 2);      // boots
 
+  const g0 = g;
   // THE TABLE. A lamp, two cups, the record, and a stool pushed back.
   const tx = 2.35, tz = -1.05, ty = .78; box(1.7, .05, .85, K.wood, tx, ty, tz); for(const [a, b] of [[-.75, -.34], [.75, -.34], [-.75, .34], [.75, .34]]) box(.05, ty, .05, K.metal, tx + a, ty / 2, tz + b);
-  const cup = (x, z, turn) => { const q = new THREE.LatheGeometry([[.001, 0], [.035, 0], [.040, .012], [.044, .085], [.040, .085], [.036, .016], [.001, .014]].map(p => new THREE.Vector2(p[0], p[1])), 24); q.computeVertexNormals(); add(g, q, both(enamel), x, ty + .026, z); add(g, new THREE.TorusGeometry(.024, .006, 6, 16), enamel, x + Math.cos(turn) * .052, ty + .072, z + Math.sin(turn) * .052, 0, -turn, 0); add(g, new THREE.CircleGeometry(.038, 20), new THREE.MeshPhongMaterial({ color: 0x1c0f07, specular: 0xffffff, shininess: 200 }), x, ty + .092, z, -Math.PI / 2, 0, 0); };
+  const cup = (x, z, turn, g = g0) => { const q = new THREE.LatheGeometry([[.001, 0], [.035, 0], [.040, .012], [.044, .085], [.040, .085], [.036, .016], [.001, .014]].map(p => new THREE.Vector2(p[0], p[1])), 24); q.computeVertexNormals(); add(g, q, both(enamel), x, ty + .026, z); add(g, new THREE.TorusGeometry(.024, .006, 6, 16), enamel, x + Math.cos(turn) * .052, ty + .072, z + Math.sin(turn) * .052, 0, -turn, 0); add(g, new THREE.CircleGeometry(.038, 20), new THREE.MeshPhongMaterial({ color: 0x1c0f07, specular: 0xffffff, shininess: 200 }), x, ty + .092, z, -Math.PI / 2, 0, 0); };
   cup(tx - .42, tz + .24, 2.4); cup(tx + .12, tz + .10, .4);
   const ox = tx - .06, oz = tz - .22; add(g, new THREE.CylinderGeometry(.075, .095, .07, 24), K.metal, ox, ty + .06, oz); add(g, new THREE.CylinderGeometry(.052, .052, .16, 20, 1, true), new THREE.MeshPhongMaterial({ color: 0xffe2b0, emissive: 0xc07828, transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false }), ox, ty + .175, oz).castShadow = false; const fl = add(g, new THREE.SphereGeometry(.017, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0 }), ox, ty + .16, oz); fl.scale.y = 2.1; fl.castShadow = false; add(g, new THREE.CylinderGeometry(.058, .058, .02, 20), K.metal, ox, ty + .265, oz); add(g, new THREE.TorusGeometry(.10, .005, 6, 28, Math.PI), K.metal, ox, ty + .25, oz); halo(g, "255,196,120", ox, ty + .17, oz, 1.5, .5);
   const light = ask({ x: at.x + ox, y: at.y + ty + .75, z: at.z + oz + .25, colour: 0xffb870, power: C.lamp, reach: 9, weight: 1.6 });
@@ -68,6 +70,8 @@ export function buildCamp(){
   add(g, new THREE.CylinderGeometry(.25, .27, .50, 26), K.dark, -.55, .38, -1.50); add(g, new THREE.CylinderGeometry(.29, .29, .03, 26), K.dark, -.55, .645, -1.50); for(let i = 0; i < 3; i++) add(g, new THREE.CylinderGeometry(.018, .012, .14, 6), K.dark, -.55 + Math.cos(i * 2.09) * .2, .09, -1.50 + Math.sin(i * 2.09) * .2); box(.20, .17, .02, K.metal, -.55, .38, -1.235); for(let i = 0; i < 3; i++) box(.14, .012, .024, new THREE.MeshBasicMaterial({ color: 0x7a2c08 }), -.55, .34 + i * .04, -1.232); add(g, new THREE.CylinderGeometry(.055, .055, 2.5, 14), K.dark, -.55, 1.88, -1.66); add(g, new THREE.CylinderGeometry(.12, .07, .10, 14), K.metal, -.55, 3.18, -1.66); add(g, new THREE.CylinderGeometry(.075, .095, .13, 20), enamel, -.50, .73, -1.42); add(g, new THREE.TorusGeometry(.08, .007, 6, 20, Math.PI), K.metal, -.50, .80, -1.42);
   // a coat on a hook by the door, and rope lights the size of a finger, dead
   { const q = new THREE.PlaneGeometry(.52, 1.05, 14, 20), p = q.attributes.position; for(let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), w = .38 + .62 * Math.min(1, (.52 - y) * 1.5); p.setXYZ(i, x * w, y, .10 * Math.cos(x * 5) * w + .035 * Math.sin(x * 30) * (.5 - y)); } q.computeVertexNormals(); add(g, q, blanket, -.35, 1.25, 1.72, 0, Math.PI, 0); add(g, new THREE.SphereGeometry(.02, 8, 8), K.metal, -.35, 1.80, 1.72); }
+  // and one more, which is not there yet, and whoever it is that pours
+  { const q = new THREE.Group(); q.visible = false; g.add(q); cup(tx + .40, tz + .30, 1.2, q); const puffs = [0, 1, 2].map(() => { const k = halo(q, "225,220,210", tx + .40, ty + .2, tz + .30, .2, 0); k.material.blending = THREE.NormalBlending; return k; }); const who = figure ? figure({ pose: "sit", ruin: true }) : new THREE.Group(); who.visible = false; who.position.set(at.x + tx + .22, at.y + C.sit, at.z + tz + 1.02); who.rotation.y = Math.PI; scene.add(who); third = { q, puffs, who, x: at.x + tx + .1, z: at.z + tz + .6, y: ty + .12 }; }
   steam = halo(g, "210,205,195", tx + .12, ty + .22, tz + .10, .22, .16);
 
   // OUTSIDE. A table for six, a mast with nothing on it, and another hut that nobody propped up.
@@ -89,4 +93,13 @@ export function blocked(x, z){
   return false;
 }
 let t = 0;
-export function updateCamp(dt){ t += dt; if(steam){ steam.material.opacity = .10 + .05 * Math.sin(t * 1.3); steam.position.y = 1.0 + .03 * Math.sin(t * .9); steam.scale.set(.14 + .03 * Math.sin(t * 1.1), .30, 1); } }
+// He has read what she left and turned to go, and somebody puts down a cup.
+export function updateCamp(dt){ t += dt; if(third && third.q.visible) third.puffs.forEach((p, i) => { const u = (t * .28 + i / 3) % 1; p.material.opacity = Math.sin(u * Math.PI) * .62; p.position.y = third.y + u * .42; p.scale.setScalar(.11 + u * .26); });
+  if(third && stage < 3){ const dx = third.x - S.px, dz = third.z - S.pz, d = Math.hypot(dx, dz) || 1, aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d;
+    if(stage === 0){ if(d < 2.6 && aim > .6 && S.clockStarted) near += dt; if(near > 1.2 && d > 1.5 && d < 7 && aim < .05){ if((away += dt) > .45){ stage = 1; third.q.visible = third.who.visible = true; S.quiet = 1; if(sound) sound.cup((dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d); } } else away = 0; }
+    else if(stage === 1){ if(aim > .86 && d < 9){ looked += dt; S.focusOn = .3; if(looked === dt && sound) sound.cue("figure"); if(looked > C.glimpse){ stage = 2; crumble(third.who, false, .34); did("cup"); setTimeout(() => { S.quiet = 0; sayNow(T.lines); if(file) file(T.log, T.logKind, T.logBody, at.x, at.z); stage = 3; }, 2600); } } else if(d > 16){ stage = 3; S.quiet = 0; scene.remove(third.who); } } }
+  if(steam){ steam.material.opacity = .10 + .05 * Math.sin(t * 1.3); steam.position.y = 1.0 + .03 * Math.sin(t * .9); steam.scale.set(.14 + .03 * Math.sin(t * 1.1), .30, 1); } }
+
+// for game/save.js
+export const memo = () => ({ poured: stage > 0 });
+export function recall(o){ if(o.poured && third){ stage = 3; third.q.visible = true; scene.remove(third.who); } }

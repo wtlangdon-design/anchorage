@@ -14,8 +14,9 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { surface } from "../world/floor.js?v=36";
-import { mats, add, V, creeper } from "./homeward.js?v=36";
+import { did } from "./mirror.js?v=37";
+import { surface } from "../world/floor.js?v=37";
+import { mats, add, V, creeper } from "./homeward.js?v=37";
 
 let THREE, scene, S, C, T, manifest, say, sound, finish, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };
@@ -28,7 +29,7 @@ const thing = (id, x, z, r, label, act, o = {}) => { const q = Object.assign({ i
 const open = id => { const c = manifest.crit(id); return manifest.isGranted() && c && !c.done; };
 function solved(id){ if(!open(id)) return; if(sound) sound.cue("find"); if(T[id].right) say(T[id].right); setTimeout(() => { if(open(id)) finish(manifest.crit(id)); }, C.settle * 1000); busy = id; }
 let busy = null;
-function missed(id, lines){ tries[id] = (tries[id] || 0) + 1; if(sound) sound.cue("unease"); say(tries[id] === C.hintAfter && T[id].hint ? T[id].hint : lines || T[id].wrong); }
+function missed(id, lines){ tries[id] = (tries[id] || 0) + 1; did("miss_" + id); if(sound) sound.cue("unease"); say(tries[id] === C.hintAfter && T[id].hint ? T[id].hint : lines || T[id].wrong); }
 
 /* ------------------------------------------------------------------- soil --- */
 const SHADE = ["#17130f", "#6d6558", "#7b3f1e", "#a8977a", "#3b2c20"];

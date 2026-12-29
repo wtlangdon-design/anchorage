@@ -38,6 +38,9 @@ export function tick(dt, running){
 // later, and what woke up where he fell is standing in new growth. The day starts again there.
 export function turn(){ furthest = S.px; creep = 0; S.near = 0; S.front = furthest - gap; S.t = Math.max(0, (furthest + lead - dawn0) / speed); }
 
+// It has gone past him, and what is behind him now is green again (crossing.js).
+export function fresh(){ creep = 0; S.near = 0; S.front = furthest - gap; }
+
 // The survey being handed over: Vantaa's last entry is where the six findings come from.
 // Idempotent — returns false if it had already happened.
 export function start(reason){

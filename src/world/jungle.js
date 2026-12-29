@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=36";
-import * as earth from "./floor.js?v=36";
-import { laneAt, baseAt as footing } from "./floor.js?v=36";
+import * as tex from "./textures.js?v=37";
+import * as earth from "./floor.js?v=37";
+import { laneAt, baseAt as footing } from "./floor.js?v=37";
 
 // world/jungle.js — what fills the trail.
 //
@@ -123,6 +123,8 @@ function collectClear(){
   all(config.camps, c.camp); all(config.graves, c.grave); for(const k in config.sites){ const o = config.sites[k]; if(o && Number.isFinite(o.x)) out.push([o.x, o.z, o.clear || c.site]); }
   const M = config.camps_; if(M) for(const k of ["c2", "c3", "c4"]) for(const [dx, off, r] of M[k].clear) out.push([M[k].x + dx, laneAt(M[k].x + dx, plan(M[k].x + dx)).z + off, r]);
   const Q = config.parting; if(Q){ for(let i = 0; i < Q.roll.count; i++){ const x = Q.roll.x + i * Q.roll.every; out.push([x, plan(x).centre + Q.offset + Q.roll.off, 1.0]); } out.push([Q.book.x, plan(Q.book.x).centre + Q.offset + Q.book.off, 1.1], [Q.case.x, plan(Q.case.x).centre - Q.offset + Q.case.off, 1.6]); }
+  const X = config.crossing; if(X) for(const [x, r] of X.clear) out.push([x, laneAt(x, plan(x)).z, r]);
+  const Y = config.lamps; if(Y) for(let i = 0; i < Y.count; i++){ const x = Y.x + i * Y.every, o = i % 2 ? Y.off : -Y.off; for(const b of [0, .5, 1]) out.push([x - b * 3, laneAt(x, plan(x)).z + o * (1 - b * .5), .9]); }
   out.push([config.shelter.x, config.shelter.z, c.shelter]);
   out.push([config.player.spawn.x, config.player.spawn.z, c.spawn]);
   return out;
@@ -266,7 +268,15 @@ function edit(m, wind, leafy){
   const W = J.wind, g = n => Number(n).toFixed(5);
   m.onBeforeCompile = sh => {
     sh.uniforms.uT = { value: 0 }; Object.assign(sh.uniforms, earth.lightUniforms());
-    sh.vertexShader = "varying vec3 vW;\n" + sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+    // coming back after the fire: nothing, and then up, a little too far, and settled
+    sh.vertexShader = "varying vec3 vW; varying float vGrown; uniform vec4 uGrow; uniform float uFire;\n" + sh.vertexShader.replace("#include <project_vertex>", `
+       vGrown = 0.0;
+       #ifdef USE_INSTANCING
+         if(uGrow.z > 0.0){ vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float gd = distance(root.xz, uGrow.xy) + fract(sin(dot(root.xz, vec2(12.9898, 78.233))) * 43758.5453) * 5.0;
+           vGrown = root.x > uFire ? 1.0 : 1.0 - smoothstep(uGrow.z - uGrow.w, uGrow.z, gd);
+           ${leafy ? "float up = vGrown * (1.0 + .16 * sin(vGrown * 3.1416)); transformed *= vec3(up * up, up, up * up);" : ""} }
+       #endif
+       #include <project_vertex>
        #ifdef USE_INSTANCING
          vW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
        #else
@@ -281,7 +291,7 @@ function edit(m, wind, leafy){
          transformed.y += sin(uT * ${g(W.speed * 1.7)} + ph * 1.7 + position.x * 3.0) * bend * 0.5;
          transformed.z += cos(uT * ${g(W.speed * .8)} + ph * 1.3) * bend * 0.7;
        #endif`);
-    let fs = "varying vec3 vW;\n" + earth.DAPPLE_GLSL + sh.fragmentShader;
+    let fs = "varying vec3 vW; varying float vGrown;\n" + earth.DAPPLE_GLSL + sh.fragmentShader;
     if(leafy){
       // the map is premultiplied so its edges do not go dark as it shrinks with distance
       fs = fs.replace("#include <map_fragment>",
@@ -297,11 +307,12 @@ function edit(m, wind, leafy){
     }
     // the burn: a leaf goes brown, then black, then goes; wood blackens and holds a line of ember
     fs = fs.replace("#include <color_fragment>", `#include <color_fragment>
-      float ch = charred(vW), sp = speck(vW);
+      float ch = charred(vW) * ${leafy ? "(vGrown > .02 ? 0.0 : 1.0)" : "(1.0 - vGrown)"}, sp = speck(vW);
       ${leafy ? "if(sp < (ch - .5) * 2.1) discard; diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.4)) * vec3(1.5, .95, .45), smoothstep(.0, .3, ch));" : ""}
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), smoothstep(.25, .6, ch));`)
+      .replace("#include <specularmap_fragment>", "#include <specularmap_fragment>\n specularStrength *= 1.0 - smoothstep(.2, .6, ch);")      // charcoal does not shine
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-      totalEmissiveRadiance += vec3(1.0, .28, .04) * smoothstep(.22, .42, ch) * (1.0 - smoothstep(.55, ${leafy ? ".8" : "1.0"}, ch)) * step(.62, sp) * 1.1;`);
+      totalEmissiveRadiance += vec3(1.0, .28, .04) * smoothstep(.22, .42, ch) * (1.0 - smoothstep(.55, ${leafy ? ".8" : "1.0"}, ch)) * step(.62, sp) * 1.1 * step(vGrown, .001);`);
     // the same broken light that falls on the ground falls on the leaves; and a leaf
     // between you and the sun is a lamp
     fs = fs.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -313,7 +324,7 @@ function edit(m, wind, leafy){
     sh.fragmentShader = fs;
     shaders.push(sh);
   };
-  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "f";
+  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "h";
   return m;
 }
 
@@ -792,11 +803,14 @@ export function setGrowth(dawnLineX, animT, cam){
       box.min.set(l.x - half - 4, cam.position.y - 40, -LZ); box.max.set(l.x + half + 4, cam.position.y + 40, LZ);
       on = frustum.intersectsBox(box);
     }
+    if(l.gone) on = false;
     l.mesh.visible = on;
     if(on && l.tints && (l.dawn === null || Math.abs(dawnLineX - l.dawn) > J.burnStep)) ageTint(l, dawnLineX);
   }
 }
 
+// Burnt off: what is not there throws no shadow. While it is coming back its shadow waits for it.
+export function ashen(gone, back){ for(const l of layers){ if(l.cast === undefined) l.cast = l.mesh.castShadow; if(l.name === "trunk" || l.name === "stone") continue; l.gone = gone; l.mesh.castShadow = back ? l.cast : false; } }
 // The small stuff a puddle need not mirror: it doubles the cost and nobody can see it.
 export function smallLayers(){
   return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine" && l.name !== "splitleaf" && l.name !== "sapling" && l.name !== "climber").map(l => l.mesh);

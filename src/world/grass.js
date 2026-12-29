@@ -100,3 +100,6 @@ export function applyDowngrade(mult){
   const m = typeof _m === "number" ? _m : config.render.downgrade.grassMultiplier;
   grass.count=Math.max(1,Math.floor(grass.count*m));grass.instanceMatrix.needsUpdate=true;
 }
+
+// burnt off, for a minute (game/crossing.js)
+export function away(gone){ if(grass) grass.visible=!gone; }
