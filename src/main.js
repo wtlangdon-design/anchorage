@@ -14,52 +14,53 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=38";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=38";
-import * as terrain from "./world/terrain.js?v=38";
-import * as sky from "./world/sky.js?v=38";
-import * as grass from "./world/grass.js?v=38";
-import * as jungle from "./world/jungle.js?v=38";
-import * as minimap from "./ui/minimap.js?v=38";
-import * as floor from "./world/floor.js?v=38";
-import * as lens from "./world/lens.js?v=38";
-import * as opening from "./ui/opening.js?v=38";
-import * as debug from "./ui/debug.js?v=38";
-import * as fauna from "./world/fauna.js?v=38";
-import * as props from "./world/props.js?v=38";
-import * as sound from "./world/sound.js?v=38";
-import * as traces from "./game/traces.js?v=38";
-import * as gates from "./game/gates.js?v=38";
-import * as disc from "./ui/disc.js?v=38";
-import * as air from "./world/air.js?v=38";
-import * as fire from "./world/fire.js?v=38";
-import * as discs from "./game/discs.js?v=38";
-import * as homeward from "./game/homeward.js?v=38";
-import * as save from "./game/save.js?v=38";
-import * as camp from "./game/camp.js?v=38";
-import * as soft from "./world/soft.js?v=38";
-import * as slide from "./player/slide.js?v=38";
-import * as mirror from "./game/mirror.js?v=38";
-import * as crossing from "./game/crossing.js?v=38";
-import * as lamps from "./game/lamps.js?v=38";
-import * as surveys from "./game/surveys.js?v=38";
-import * as camps from "./game/camps.js?v=38";
-import * as parting from "./game/parting.js?v=38";
-import * as lamp from "./world/lamp.js?v=38";
-import * as textures from "./world/textures.js?v=38";
-import { applyWorldScale } from "./world/scale.js?v=38";
-import { initGait, poseFor } from "./player/gait.js?v=38";
-import * as rig from "./player/rig.js?v=38";
-import * as controller from "./player/controller.js?v=38";
-import * as suit from "./player/suit.js?v=38";
-import * as clock from "./game/clock.js?v=38";
-import * as manifest from "./game/manifest.js?v=38";
-import * as story from "./game/story.js?v=38";
-import * as hud from "./ui/hud.js?v=38";
-import * as compass from "./ui/compass.js?v=38";
-import * as chart from "./ui/chart.js?v=38";
-import * as panels from "./ui/panels.js?v=38";
-import * as touch from "./ui/touch.js?v=38";
+import { initNoise, rand, fbm } from "./world/noise.js?v=39";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=39";
+import * as terrain from "./world/terrain.js?v=39";
+import * as sky from "./world/sky.js?v=39";
+import * as grass from "./world/grass.js?v=39";
+import * as plants from "./world/plants.js?v=39";
+import * as jungle from "./world/jungle.js?v=39";
+import * as minimap from "./ui/minimap.js?v=39";
+import * as floor from "./world/floor.js?v=39";
+import * as lens from "./world/lens.js?v=39";
+import * as opening from "./ui/opening.js?v=39";
+import * as debug from "./ui/debug.js?v=39";
+import * as fauna from "./world/fauna.js?v=39";
+import * as props from "./world/props.js?v=39";
+import * as sound from "./world/sound.js?v=39";
+import * as traces from "./game/traces.js?v=39";
+import * as gates from "./game/gates.js?v=39";
+import * as disc from "./ui/disc.js?v=39";
+import * as air from "./world/air.js?v=39";
+import * as fire from "./world/fire.js?v=39";
+import * as discs from "./game/discs.js?v=39";
+import * as homeward from "./game/homeward.js?v=39";
+import * as save from "./game/save.js?v=39";
+import * as camp from "./game/camp.js?v=39";
+import * as soft from "./world/soft.js?v=39";
+import * as slide from "./player/slide.js?v=39";
+import * as mirror from "./game/mirror.js?v=39";
+import * as crossing from "./game/crossing.js?v=39";
+import * as lamps from "./game/lamps.js?v=39";
+import * as surveys from "./game/surveys.js?v=39";
+import * as camps from "./game/camps.js?v=39";
+import * as parting from "./game/parting.js?v=39";
+import * as lamp from "./world/lamp.js?v=39";
+import * as textures from "./world/textures.js?v=39";
+import { applyWorldScale } from "./world/scale.js?v=39";
+import { initGait, poseFor } from "./player/gait.js?v=39";
+import * as rig from "./player/rig.js?v=39";
+import * as controller from "./player/controller.js?v=39";
+import * as suit from "./player/suit.js?v=39";
+import * as clock from "./game/clock.js?v=39";
+import * as manifest from "./game/manifest.js?v=39";
+import * as story from "./game/story.js?v=39";
+import * as hud from "./ui/hud.js?v=39";
+import * as compass from "./ui/compass.js?v=39";
+import * as chart from "./ui/chart.js?v=39";
+import * as panels from "./ui/panels.js?v=39";
+import * as touch from "./ui/touch.js?v=39";
 
 const THREE = window.THREE;
 
@@ -74,12 +75,15 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=38").then(r => r.json()),
-    fetch("content/story.json?v=38").then(r => r.json())
+    fetch("content/config.json?v=39").then(r => r.json()),
+    fetch("content/story.json?v=39").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
   applyWorldScale(config);
+  // ?look=old shows the picture as it was before build 38, to hold the two up side by side
+  if (/[?&]look=old/.test(location.search)) { config.jungle.scans.on = false; config.soft.strength = 0; config.jungle.smoothEdges = false; config.lens.sharpen = 0; config.mobile.stillPixelRatio = config.mobile.maxPixelRatio; config.mobile.lensSamples = 2; }
+  await plants.loadPlants(THREE, config, "?v=" + String(config.buildStamp || "").replace(/\D+/g, ""));
   init();
 }
 
@@ -91,8 +95,6 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, config.render.maxPixelRatio));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
-  // ?look=old shows the picture as it was before build 38, to hold the two up side by side
-  if (/[?&]look=old/.test(location.search)) { config.soft.strength = 0; config.jungle.smoothEdges = false; config.lens.sharpen = 0; config.mobile.stillPixelRatio = config.mobile.maxPixelRatio; config.mobile.lensSamples = 2; }
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = config.render.toneMappingExposure;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -463,7 +465,7 @@ function animate() {
   rig.getHands().visible = !borrowed;
   // after the camera, because all three draw only what this frame's camera can see
   jungle.setGrowth(dawnX(S.t), S.animT, cam);
-  terrain.followPlayer(cam.position.x);
+  terrain.followPlayer(cam.position.x); props.followPlayer(cam.position.x);
   lamp.updateLamp(cam.position.x, cam.position.z);
   sky.followCamera(cam);
   sky.updateDust(S.px, S.pz, gy, S.animT);   // ref 1195-1196

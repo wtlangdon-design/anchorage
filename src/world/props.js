@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=38";
+import * as tex from "./textures.js?v=39";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=38";
+import * as terrainPath from "./terrain.js?v=39";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -396,6 +396,14 @@ function placedFromRecord(group,rec){
   return realKeys(group).map((id,n)=>({...group[id],id,i:id in ord?ord[id]:n}));
 }
 
+// The ground is only drawn for a stretch either side of him (terrain.followPlayer). A boulder past
+// the end of it would hang in the sky with nothing under it, so it waits until its ground is there.
+const loose=[];let looseAt=1e9;
+export function followPlayer(px){
+  if(Math.abs(px-looseAt)<2)return;looseAt=px;const see=config.terrain.viewRange-4;
+  for(const b of loose)b.visible=Math.abs(b.position.x-px)<see;
+}
+
 export function buildPlaces(){
   const LX=config.world.lengthX||config.world.size, LZ=config.world.widthZ||config.world.size;
   // Only some of the Meridian's camps and graves are on this ground; the rest
@@ -589,7 +597,7 @@ export function buildPlaces(){
   // the shelter is built by game/homeward.js
   for(let i=0;i<config.terrain.scatterRocks.count;i++){const sf=config.terrain.scatterRocks.spreadFraction,x=(rand()-.5)*LX*sf,z=(rand()-.5)*LZ*sf,s=config.terrain.scatterRocks.minScale+rand()*config.terrain.scatterRocks.scaleRange;
     const b=new THREE.Mesh(roughRock(s),rockM);
-    b.position.set(x,heightAt(x,z)+s*.4,z);b.rotation.set(rand()*3,rand()*3,rand()*3);put(b)}
+    b.position.set(x,heightAt(x,z)+s*.4,z);b.rotation.set(rand()*3,rand()*3,rand()*3);loose.push(put(b))}
 
   // Fallen material at the foot of the ridges, so the debris explains the cliff
   // above it rather than the ground merely being littered.
@@ -628,7 +636,7 @@ export function buildPlaces(){
         const b = new THREE.Mesh(roughRock(sc * (1 - .5 * d / SC.reach)), rockM);
         b.position.set(x, heightAt(x, z) + sc * (1 - SC.sink), z);
         b.rotation.set(spin[0], spin[1], spin[2]);
-        put(b);
+        loose.push(put(b));
       }
     };
     drop(SC.count, SC.minScale, SC.scaleRange);
@@ -646,7 +654,7 @@ export function buildPlaces(){
         const b = new THREE.Mesh(roughRock(sc), rockM);
         b.position.set(x, heightAt(x, z) + sc * (1 - SC.sink), z);
         b.rotation.set(spin[0], spin[1], spin[2]);
-        put(b);
+        loose.push(put(b));
       }
     }
   }

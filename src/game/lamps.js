@@ -2,9 +2,9 @@
 // Seven lamps on stakes. Each one comes on just before he can make it out, and by the time he
 // gets there nobody is there. The last is still swinging. Nothing says anything about it.
 // config.lamps. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=38";
-import { mats, add, halo } from "./homeward.js?v=38";
-import { ask } from "../world/lamp.js?v=38";
+import { laneCentre, surface } from "../world/floor.js?v=39";
+import { mats, add, halo } from "./homeward.js?v=39";
+import { ask } from "../world/lamp.js?v=39";
 let THREE, scene, S, C, sound, all = [], t = 0;
 export function initLamps(config, deps){ ({ THREE, scene, S, sound } = deps); C = config.lamps; all = []; t = 0; }
 export function buildLamps(){

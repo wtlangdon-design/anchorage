@@ -123,12 +123,12 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle air fire lamp fauna props sky lens sound textures
+  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures
   player/ rig gloves gait controller slide suit
   game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing mirror save clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
-assets/   textures/ — photo-scanned, Poly Haven, CC0
+assets/   textures/ and plants/ — photo-scanned, Poly Haven, CC0 (plants are cut down by tools/plants/make.py)
 test/     climate.test.js gait.test.js manifest.test.js balance.js
 ```
 

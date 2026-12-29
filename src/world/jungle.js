@@ -1,6 +1,7 @@
-import * as tex from "./textures.js?v=38";
-import * as earth from "./floor.js?v=38";
-import { laneAt, baseAt as footing } from "./floor.js?v=38";
+import * as tex from "./textures.js?v=39";
+import * as plants from "./plants.js?v=39";
+import * as earth from "./floor.js?v=39";
+import { laneAt, baseAt as footing } from "./floor.js?v=39";
 
 // world/jungle.js — what fills the trail.
 //
@@ -259,6 +260,16 @@ function solidMaterial(name, tint){
   if(typeof document !== "undefined" && config.textures.enabled !== false){ m.map = scan(`assets/textures/${name}_diff.jpg`); m.normalMap = scan(`assets/textures/${name}_nor.jpg`); m.normalMap.encoding = THREE.LinearEncoding; }
   return edit(m, 0, false);
 }
+// A leaf from a photograph: the picture carries the colour, the corners carry only the shade.
+function scanned(name, wind, near){
+  const S = J.scans, L = S.layers[name], solid = !!L.solid, m = new THREE.MeshPhongMaterial({ vertexColors: true, side: solid ? THREE.FrontSide : THREE.DoubleSide, color: new THREE.Color(L.tint[0], L.tint[1], L.tint[2]), specular: solid ? 0x15150f : Number(S.sheen), shininess: solid ? 14 : S.gloss });
+  const pic = shared[name] || (shared[name] = { map: plants.picture(name, solid), nor: S.relief && index8(name) ? plants.picture(name + "_nor", true) : null });
+  m.map = pic.map; if(near && pic.nor){ m.normalMap = pic.nor; m.normalScale = new THREE.Vector2(S.relief, S.relief); }
+  if(solid) return edit(m, 0, false);
+  m.alphaTest = J.alphaTest; m.alphaToCoverage = !!J.smoothEdges; m.extensions = { derivatives: true }; m.userData.photo = true;
+  return edit(m, wind, true);
+}
+const shared = {}, index8 = n => !["frond", "spray", "climber", "litter"].includes(n);
 function foliageMaterial(map, wind){
   const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: Number(J.sheen), shininess: 26 });
   if(map){ m.map = map; m.alphaTest = J.alphaTest; m.alphaToCoverage = !!J.smoothEdges; m.extensions = { derivatives: true }; }
@@ -298,7 +309,8 @@ function edit(m, wind, leafy){
       // the map is premultiplied so its edges do not go dark as it shrinks with distance
       fs = fs.replace("#include <map_fragment>",
         `vec4 leaf = texture2D(map, vUv);
-         diffuseColor *= vec4(leaf.rgb / max(leaf.a, 0.02), leaf.a);
+         vec3 bare = leaf.rgb / max(leaf.a, 0.02); ${m.userData.photo ? "bare = pow(min(bare, vec3(1.0)), vec3(2.2));" : ""}
+         diffuseColor *= vec4(bare, leaf.a);
          #ifdef USE_FOG
            if(fogDepth < ${g(J.nearFade)} && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > fogDepth / ${g(J.nearFade)}) discard;
          #endif`);
@@ -307,7 +319,7 @@ function edit(m, wind, leafy){
       // a leaf is lit the same from either face: its normals already lean up toward the sky
       fs = fs.replace("#include <normal_fragment_begin>", "float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;");
       // the vein and the blade do not shine alike
-      fs = fs.replace("#include <specularmap_fragment>", "float specularStrength = smoothstep(.35, 1.0, leaf.r / max(leaf.a, .02)) * 1.6;");
+      fs = fs.replace("#include <specularmap_fragment>", m.userData.photo ? "float specularStrength = smoothstep(.0, .5, leaf.g / max(leaf.a, .02)) * smoothstep(.2, .9, vColor.g);" : "float specularStrength = smoothstep(.35, 1.0, leaf.r / max(leaf.a, .02)) * 1.6;");
     }
     // the burn: a leaf goes brown, then black, then goes; wood blackens and holds a line of ember
     fs = fs.replace("#include <color_fragment>", `#include <color_fragment>
@@ -329,7 +341,7 @@ function edit(m, wind, leafy){
     sh.fragmentShader = fs;
     shaders.push(sh);
   };
-  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "i" + (m.alphaToCoverage ? 1 : 0);
+  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "i" + (m.alphaToCoverage ? 1 : 0) + (m.userData.photo ? "p" : "");
   return m;
 }
 
@@ -375,7 +387,8 @@ function leaf(m, base, tip, o){
     if(k) for(const e of [0, 1]){ const b = start + k * 3 + e, d = b - 3; m.i.push(d, d + 1, b, d + 1, b + 1, b); }
   }
 }
-// A tapered tube through points [x,y,z,r].
+// A tapered tube through points [x,y,z,r]. On a scanned leaf sheet the bottom strip is a photograph of bark, running lengthways.
+let BARKED = false;
 function tube(m, col, pts, sides, dark = 1, uv = null){
   const start = m.p.length / 3;
   pts.forEach((q, k) => { for(let s = 0; s <= sides; s++){
@@ -383,7 +396,7 @@ function tube(m, col, pts, sides, dark = 1, uv = null){
     m.p.push(q[0] + Math.cos(a) * q[3] * rib, q[1], q[2] + Math.sin(a) * q[3] * rib);
     m.n.push(Math.cos(a), .15, Math.sin(a));
     const v = (.72 + .28 * h(s % sides + 11) ) * (k === 0 ? dark : 1) * (.85 + .3 * h(k * 7 + s % sides));
-    m.c.push(col.r * v, col.g * v, col.b * v); uv ? m.u.push(s / sides * uv[0], q[1] * uv[1]) : m.u.push(.5, STRIP * .3);
+    m.c.push(col.r * v, col.g * v, col.b * v); uv ? m.u.push(s / sides * uv[0], q[1] * uv[1]) : BARKED ? m.u.push(.02 + .96 * k / (pts.length - 1), STRIP * (.08 + .6 * Math.abs(2 * s / sides - 1))) : m.u.push(.5, STRIP * .3);
     if(k && s){ const b = start + k * (sides + 1) + s, d = b - sides - 1; m.i.push(d - 1, b - 1, d, d, b - 1, b); }
   } });
 }
@@ -601,17 +614,54 @@ function build(name, geo, mat, list, opt = {}){
     im.castShadow = !!opt.cast; im.receiveShadow = !opt.plain; if(opt.order) im.renderOrder = opt.order;
     if(depth) im.customDepthMaterial = depth;
     scene.add(im);
-    layers.push({ name, mesh: im, full: items.length, x: (k + .5) * size, items, tints, dawn: null });
+    const l = { name, mesh: im, full: items.length, x: (k + .5) * size, items, tints, dawn: null }; layers.push(l);
+    if(opt.near){ l.near = opt.near; l.still = im.instanceMatrix.array.slice(); }
   }
   return list.length;
+}
+/* A scanned plant is drawn from two models: the full one for the few within arm's reach and a
+   little past it, and a lighter one for the rest. As he walks, plants are handed from one to the
+   other: the light one is folded to nothing and the full one stands where it stood. */
+const nearSets = [];
+let nearX = 1e9, nearZ = 1e9, nearStale = true;
+function closeUp(geo, mat){
+  const cap = J.scans.nearMax, im = new THREE.InstancedMesh(geo, mat, cap); im.frustumCulled = false; im.receiveShadow = true; im.visible = false;
+  im.setColorAt(0, WHITE()); im.count = 0;      // in that order: the colours are sized from the count scene.add(im); const s = { mesh: im, cap, taken: [] }; nearSets.push(s); return s;
+}
+function handOver(cam){
+  const x = cam.position.x, z = cam.position.z, R = J.scans.nearAt, half = J.chunkLength / 2;
+  if(!nearStale && Math.hypot(x - nearX, z - nearZ) < J.scans.nearStep) return;
+  nearX = x; nearZ = z; nearStale = false;
+  for(const s of nearSets){ for(const [l, i] of s.taken){ l.mesh.instanceMatrix.array.set(l.still.subarray(i * 16, i * 16 + 16), i * 16); l.mesh.instanceMatrix.needsUpdate = true; } s.taken.length = 0; s.mesh.count = 0; }
+  for(const l of layers){
+    if(!l.near || l.gone || Math.abs(l.x - x) > R + half) continue;
+    const s = l.near, A = l.still, to = s.mesh.instanceMatrix.array, c = s.mesh.instanceColor.array, from = l.mesh.instanceColor && l.mesh.instanceColor.array;
+    for(let i = 0; i < l.mesh.count && s.taken.length < s.cap; i++){
+      const dx = A[i * 16 + 12] - x, dz = A[i * 16 + 14] - z, r = R + l.items[i].sx * .7; if(dx * dx + dz * dz > r * r) continue;
+      const n = s.taken.length; to.set(A.subarray(i * 16, i * 16 + 16), n * 16); for(let k = 0; k < 3; k++) c[n * 3 + k] = from ? from[i * 3 + k] : 1;
+      l.mesh.instanceMatrix.array.fill(0, i * 16, i * 16 + 12); l.mesh.instanceMatrix.needsUpdate = true; s.taken.push([l, i]);
+    }
+  }
+  for(const s of nearSets){ s.mesh.count = s.taken.length; s.mesh.visible = s.mesh.count > 0; s.mesh.instanceMatrix.needsUpdate = s.mesh.instanceColor.needsUpdate = true; }
+}
+// The scanned kind if it is there, the drawn kind if it is not. Either way it stands in the same places.
+function grow(name, drawn, wind, list, opt = {}){
+  const L = plants.ready() && J.scans.layers[name]; if(!L) return build(name, ...drawn(), list, opt);
+  const kinds = plants.geometries(name, L.root), far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
+  kinds.forEach((g, v) => { n += build(name, g.far, far, list.filter((o, i) => i % kinds.length === v), Object.assign({}, opt, { near: closeUp(g.near, near) })); });
+  return n;
 }
 let _white; const WHITE = () => _white || (_white = new THREE.Color(1, 1, 1));
 
 export function buildJungle(){
   const n = {}, tau = Math.PI * 2;
   CLEAR = collectClear();
-  const frond = frondTexture(), broad = broadTexture(), spray = sprayTexture();
+  const real = plants.ready(), S = J.scans;
+  const frond = real || frondTexture(), broad = broadTexture(), spray = real || sprayTexture();
   const bark = rgb(J.trunk.colour), W = J.wind;
+  // on a photograph the corners only shade: the colour is already in the picture
+  const C3 = a => new THREE.Color(a[0], a[1], a[2]), lo = v => real ? C3(S.base) : rgb(v), hi = v => real ? C3(S.tip) : rgb(v), old = v => real ? C3(S.dead) : rgb(v), wood = v => real ? C3(S.wood) : rgb(v);
+  const leafy = (pic, map, wind) => real ? scanned(pic, wind, false) : foliageMaterial(map, wind), DRAWN = DEAD; if(real) DEAD = C3(S.dead); BARKED = real;
   const tilt = (o, a, b, k) => { o.tiltX = (a - .5) * k; o.tiltZ = (b - .5) * k; return o; };
 
   // 1. the wall. Three kinds of plant, all placed the same way: from the lane's edge
@@ -633,11 +683,11 @@ export function buildJungle(){
   }, from_);
   const stand = (list, k) => { for(const o of list) if(o) feet.push([o.x, o.z, o.sx * k]); return list; };
   { const U = J.treefern;
-    n.treefern = build("treefern", treefernGeometry(rgb(U.colour), rgb(U.tipColour), rgb(U.stem), rgb(J.deadFrond)), foliageMaterial(frond, W.tall), stand(wall(U, .3), .34)); }
+    n.treefern = build("treefern", treefernGeometry(lo(U.colour), hi(U.tipColour), wood(U.stem), old(J.deadFrond)), leafy("frond", frond, W.tall), stand(wall(U, .3), .34)); }
   { const U = J.understory;
-    n.understory = build("understory", broadleafGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(broad, W.tall), stand(wall(U, .3), .42)); }
+    n.understory = grow("understory", () => [broadleafGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(broad, W.tall)], W.tall, stand(wall(U, .3), .42)); }
   { const U = J.shrub;
-    n.shrub = build("shrub", shrubGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(spray, W.tall), wall(U, .35)); }
+    n.shrub = grow("shrub", () => [shrubGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(spray, W.tall)], W.tall, wall(U, .35)); }
 
   // 2. trees: a trunk and the crown it carries, from one placement
   let trees = [];
@@ -653,7 +703,7 @@ export function buildJungle(){
     stand(list, 5.5); trees = list;
     n.trunk = build("trunk", trunkGeometry(bark, rgb(J.trunk.moss)), solidMaterial("bark", 0xffffff), list, { cast: true });
     const up = new THREE.Vector3(), eu = new THREE.Euler();
-    n.crown = build("crown", crownGeometry(rgb(C.colour), rgb(C.tipColour), rgb(J.deadFrond)), foliageMaterial(frond, W.high), list.map(o => {
+    n.crown = build("crown", crownGeometry(lo(C.colour), hi(C.tipColour), old(J.deadFrond)), leafy("frond", frond, W.high), list.map(o => {
       up.set(0, o.sy, 0).applyEuler(eu.set(o.tiltX, o.rotY, o.tiltZ));
       const s = C.minRadius + o.tint * C.radiusRange;
       return { x: o.x + up.x, y: o.y + up.y - .1, z: o.z + up.z, rotY: o.rotY * 3, sx: s, sy: s, tint: o.tint };
@@ -665,13 +715,13 @@ export function buildJungle(){
   {
     const C = J.canopy, V = J.vine;
     const over = (p, r) => p.centre + (r * 2 - 1) * (p.halfWidth + C.spread * .5);
-    n.canopy = build("canopy", canopyGeometry(rgb(C.colour), rgb(C.tipColour)), foliageMaterial(spray, W.high),
+    n.canopy = build("canopy", canopyGeometry(lo(C.colour), hi(C.tipColour)), leafy("spray", spray, W.high),
       place(C.count, (x, p, r1, r2, r3, r4) => {
         if(r1 > p.canopy) return null;
         const z = over(p, r2), s = C.minRadius + r4 * C.radiusRange;
         return tilt({ x, z, y: heightAt(x, z) + C.minHeight + r3 * C.heightRange, rotY: r4 * tau, sx: s, sy: s }, r1 * 5 % 1, r3 * 7 % 1, .5);
       }), { cast: true });
-    n.vine = build("vine", vineGeometry(rgb(V.colour), rgb(V.tipColour), rgb(J.treefern.stem)), foliageMaterial(spray, W.hang),
+    n.vine = build("vine", vineGeometry(lo(V.colour), hi(V.tipColour), wood(J.treefern.stem)), leafy("spray", spray, W.hang),
       place(V.count, (x, p, r1, r2, r3, r4) => {
         if(r1 > p.canopy) return null;
         const z = over(p, r2), top = C.minHeight + r4 * C.heightRange * .5, l = laneAt(x, p);
@@ -685,7 +735,7 @@ export function buildJungle(){
   // 4. ferns, thickest where the lane's edge is
   {
     const F = J.fern;
-    n.fern = build("fern", fernGeometry(rgb(F.colour), rgb(F.tipColour)), foliageMaterial(frond, W.low),
+    n.fern = grow("fern", () => [fernGeometry(rgb(F.colour), rgb(F.tipColour)), foliageMaterial(frond, W.low)], W.low,
       place(F.count, (x, p, r1, r2, r3, r4) => {
         const side = r1 < .5 ? 1 : -1, l = laneAt(x, p);
         const floor = Math.abs((side > 0 ? p.edgePlus : p.edgeMinus) - l.z);
@@ -700,7 +750,7 @@ export function buildJungle(){
 
   {
     const F = J.sprout;
-    n.sprout = build("sprout", sproutGeometry(rgb(F.colour), rgb(F.tipColour)), foliageMaterial(spray, W.low),
+    n.sprout = grow("sprout", () => [sproutGeometry(rgb(F.colour), rgb(F.tipColour)), foliageMaterial(spray, W.low)], W.low,
       place(F.count, (x, p, r1, r2, r3, r4) => {
         const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), out = l.half + Math.pow(r2, 1.6) * F.reach, z = l.z + side * out;
         const s = (F.minScale + r3 * F.scaleRange) * Math.min(1, .45 + (out - l.half) * .35);
@@ -712,7 +762,7 @@ export function buildJungle(){
   // 5. litter, flat on the trail, lane included: it is what tells you where to walk
   {
     const L = J.litter;
-    n.litter = build("litter", litterGeometry(rgb(L.colour), rgb(L.tipColour)), foliageMaterial(broad, 0),
+    n.litter = build("litter", litterGeometry(rgb(L.colour), rgb(L.tipColour)), leafy("litter", broad, 0),
       place(L.count, (x, p, r1, r2, r3) => {
         const z = laneAt(x, p).z + (r1 * 2 - 1) * L.reach; if(earth.detailAt(x, z).wet > .8) return null;      // it has sunk
         const s = L.minScale + r2 * L.scaleRange;
@@ -723,14 +773,14 @@ export function buildJungle(){
   // 6. stones, half sunk, and roots across the lane. Neither burns.
   {
     const K = J.stone, R = J.root, onGround = (x, z) => footing(x, z) + Math.max(0, earth.detailAt(x, z).y);
-    n.stone = build("stone", stoneGeometry(rgb(K.colour), rgb(K.moss)), solidMaterial("rock", 0xffffff),
+    n.stone = grow("stone", () => [stoneGeometry(rgb(K.colour), rgb(K.moss)), solidMaterial("rock", 0xffffff)], 0,
       place(K.count, (x, p, r1, r2, r3, r4) => {
         const l = laneAt(x, p), z = l.z + (r1 * 2 - 1) * K.reach, s = K.minScale + Math.pow(r2, 5) * K.scaleRange;
         // the big ones are off to the side, where nobody has to step over them
         if(s > .22 && blocked(x, z, p, s)) return null;
         return tilt({ x, z, y: onGround(x, z) - s * .22, rotY: r3 * tau, sx: s, sy: s * (.6 + r4 * .5) }, r2 * 9 % 1, r4 * 7 % 1, .7);
       }), { cast: true });
-    n.root = build("root", rootGeometry(bark), solidMaterial("bark", 0xffffff),
+    n.root = grow("root", () => [rootGeometry(bark), solidMaterial("bark", 0xffffff)], 0,
       place(R.count, (x, p, r1, r2, r3, r4) => {
         const l = laneAt(x, p), z = l.z + (r1 * 2 - 1) * R.reach, s = R.minScale + r2 * R.scaleRange;
         if(earth.detailAt(x, z).wet > .97) return null;
@@ -740,26 +790,29 @@ export function buildJungle(){
   // 7. what came later. None of this draws from the shared stream.
   {
     const split = splitTexture(), P = J.splitleaf, Y = J.sapling, Q = J.blades, K = J.climber, H = J.hanging, C = J.canopy, stem = rgb(J.treefern.stem);
-    n.splitleaf = build("splitleaf", splitleafGeometry(rgb(P.colour), rgb(P.tipColour)), foliageMaterial(split, W.tall), stand(wall(P, .4, fixed(1e3)), .4));
-    n.sapling = build("sapling", saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall), wall(Y, .24, fixed(2e4)));
+    n.splitleaf = grow("splitleaf", () => [splitleafGeometry(rgb(P.colour), rgb(P.tipColour)), foliageMaterial(split, W.tall)], W.tall, stand(wall(P, .4, fixed(1e3)), .4));
+    n.sapling = grow("sapling", () => [saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall)], W.tall, wall(Y, .24, fixed(2e4)));
+    const dry = DEAD; DEAD = DRAWN; BARKED = false;      // the grass is still a drawn plant, with the drawn plants' brown
     n.blades = build("blades", grassGeometry(rgb(Q.colour), rgb(Q.tipColour)), foliageMaterial(broad, W.low), place(Q.count, (x, p, r1, r2, r3, r4) => {
       const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), out = l.half - .25 + Math.pow(r2, 1.8) * Q.reach, z = l.z + side * out, s = Q.minScale + r3 * Q.scaleRange;
       if(Math.abs(z) > LZ || blocked(x, z, p, -.25)) return null;
       return tilt({ x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) - .03, rotY: r4 * tau, sx: s, sy: s * (.7 + r1 * .7) }, r2 * 9 % 1, r3 * 5 % 1, .3); }, fixed(5e4)));
-    n.climber = build("climber", climberGeometry(rgb(K.colour), rgb(K.tipColour), stem), foliageMaterial(split, 0), trees.filter((o, i) => o.sx > K.thickest && h(i + 500) < K.share).map((o, i) => ({ x: o.x, y: o.y + .35, z: o.z, rotY: o.rotY + i, tiltX: o.tiltX, tiltZ: o.tiltZ, sx: o.sx * 1.12, sy: o.sx * (.8 + h(i + 9) * .9), tint: o.tint })));
+    DEAD = dry; BARKED = real;
+    n.climber = build("climber", climberGeometry(lo(K.colour), hi(K.tipColour), wood(J.treefern.stem)), leafy("climber", split, 0), trees.filter((o, i) => o.sx > K.thickest && h(i + 500) < K.share).map((o, i) => ({ x: o.x, y: o.y + .35, z: o.z, rotY: o.rotY + i, tiltX: o.tiltX, tiltZ: o.tiltZ, sx: o.sx * 1.12, sy: o.sx * (.8 + h(i + 9) * .9), tint: o.tint })));
     n.hanging = build("hanging", hangingGeometry(rgb(H.colour)), foliageMaterial(null, W.hang), place(H.count, (x, p, r1, r2, r3, r4) => {
       if(r1 > p.canopy) return null;
       const z = p.centre + (r2 * 2 - 1) * (p.halfWidth + C.spread * .5), top = C.minHeight + r4 * C.heightRange * .5, l = laneAt(x, p), low = Math.abs(z - l.z) < l.half + 1 ? J.vine.clearance : .1, s = Math.min(top - low, H.minLength + r3 * H.lengthRange);
       return s <= 0 ? null : { x, z, y: heightAt(x, z) + top, rotY: r4 * tau * 3, sx: 1.6 + s * .25, sy: s }; }, fixed(9e4)));
     // dead leaves gather against whatever is standing, and under it no light gets in
     const near = feet.filter(f => earth.offLane(f[0], f[1]) < J.contact.reach), lie = (x, z, up) => { const e = .35; return { x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) + up, tiltZ: Math.atan2(footing(x + e, z) - footing(x - e, z), e * 2), tiltX: -Math.atan2(footing(x, z + e) - footing(x, z - e), e * 2) }; };
-    n.drift = build("drift", litterGeometry(rgb(J.litter.colour), rgb(J.litter.tipColour)), foliageMaterial(broad, 0), near.filter((f, i) => h(i + 3) < J.contact.drift).map((f, i) => { const a = h(i + 1) * tau, s = .7 + h(i + 2) * .8; return Object.assign(lie(f[0] + Math.cos(a) * f[2] * .35, f[1] + Math.sin(a) * f[2] * .35, .02), { rotY: 0, sx: s, sy: s, tint: h(i + 4) }); }));
+    n.drift = build("drift", litterGeometry(rgb(J.litter.colour), rgb(J.litter.tipColour)), leafy("litter", broad, 0), near.filter((f, i) => h(i + 3) < J.contact.drift).map((f, i) => { const a = h(i + 1) * tau, s = .7 + h(i + 2) * .8; return Object.assign(lie(f[0] + Math.cos(a) * f[2] * .35, f[1] + Math.sin(a) * f[2] * .35, .02), { rotY: 0, sx: s, sy: s, tint: h(i + 4) }); }));
     if(typeof document !== "undefined"){
       const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2);
       const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(6,8,4,1)"); r.addColorStop(.4, "rgba(6,8,4,.62)"); r.addColorStop(1, "rgba(6,8,4,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
       n.contact = build("contact", q, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: J.contact.dark, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12 }), near.map(f => { const s = Math.min(1.7, Math.max(.5, f[2])); return Object.assign(lie(f[0], f[1], .03), { rotY: 0, sx: s, sy: 1 }); }), { plain: true, order: 1 });
     }
   }
+  DEAD = DRAWN; BARKED = false;
   earth.buildFloor();
   PLACED = n;
 }
@@ -811,17 +864,18 @@ export function setGrowth(dawnLineX, animT, cam){
     }
     if(l.gone) on = false;
     l.mesh.visible = on;
-    if(on && l.tints && (l.dawn === null || Math.abs(dawnLineX - l.dawn) > J.burnStep)) ageTint(l, dawnLineX);
+    if(on && l.tints && (l.dawn === null || Math.abs(dawnLineX - l.dawn) > J.burnStep)){ ageTint(l, dawnLineX); if(l.near) nearStale = true; }
   }
+  if(cam && nearSets.length) handOver(cam);
 }
 
 // Burnt off: what is not there throws no shadow. While it is coming back its shadow waits for it.
-export function ashen(gone, back){ for(const l of layers){ if(l.cast === undefined) l.cast = l.mesh.castShadow; if(l.name === "trunk" || l.name === "stone") continue; l.gone = gone; l.mesh.castShadow = back ? l.cast : false; } }
+export function ashen(gone, back){ for(const l of layers){ if(l.cast === undefined) l.cast = l.mesh.castShadow; if(l.name === "trunk" || l.name === "stone") continue; l.gone = gone; nearStale = true; l.mesh.castShadow = back ? l.cast : false; } }
 // every plant that was placed, for the light to be worked out from (world/soft.js)
 export const placed = () => layers;
 // The small stuff a puddle need not mirror: it doubles the cost and nobody can see it.
 export function smallLayers(){
-  return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine" && l.name !== "splitleaf" && l.name !== "sapling" && l.name !== "climber").map(l => l.mesh);
+  return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine" && l.name !== "splitleaf" && l.name !== "sapling" && l.name !== "climber").map(l => l.mesh).concat(nearSets.filter(s => s.mesh.visible).map(s => s.mesh));
 }
 
 // Render-only, as with the grass: every plant was generated and still shades, we
@@ -835,6 +889,7 @@ export function applyDowngrade(mult){
     const k = l.name === "trunk" || l.name === "crown" || l.name === "canopy" ? Math.sqrt(_m) : _m;
     l.mesh.count = Math.max(1, Math.floor(l.full * k));
   }
+  nearStale = true;
 }
 
 export function stats(){

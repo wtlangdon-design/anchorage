@@ -7,7 +7,7 @@
 //
 // And once he has left the world, it keeps where he walked and stopped (in this browser and
 // nowhere else), so that the next time there are prints on the trail, they are his.
-import { laneCentre } from "../world/floor.js?v=38";
+import { laneCentre } from "../world/floor.js?v=39";
 const KEY = "anchorage.before"; let S, C, T, still = 0, spot = null, back = 0, was = null, before_;
 export function initMirror(config, story, deps){ S = deps.S; C = config.mirror; T = story.homeward.file.did; S.did = {}; S.stops = []; still = back = 0; spot = null; was = null; }
 export function did(what, n = 1){ if(S && S.did) S.did[what] = (S.did[what] || 0) + n; }
