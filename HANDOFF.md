@@ -146,7 +146,7 @@ development.
 ## Not to be built by an agent
 
 The fleet transmissions from home. Those are written by hand, by the person this
-is for. Leave the placeholder and its marker exactly where they are.
+is for. (28 December 2026: the message is final as written, and its marker is gone.)
 
 ---
 

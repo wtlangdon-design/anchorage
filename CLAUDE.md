@@ -43,9 +43,8 @@ decline nobody in them noticed, and a reveal that recontextualises the ending.
 3. **Prose lives in `content/story.json`, never in code.** The person building
    this is the writer. She must be able to edit every word without touching a
    `.js` file.
-4. **The fleet transmission from home is a placeholder** and is marked as such.
-   It will be replaced with real personal writing. Do not polish it, do not
-   expand it, do not remove the marker.
+4. **The message from the fleet is finished** (28 December 2026). Its words stay exactly as they are
+   unless the author asks. Nothing on screen may suggest that any part of the game is a stand-in.
 5. **Naming is the emotional engine.** The player names the planet and every site
    they survey, and those names persist into the logbook, the chart, and the
    ending text. Never replace a player-given name with a generated one.

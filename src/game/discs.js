@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=28";
+import { laneCentre, surface } from "../world/floor.js?v=29";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [];
 
 export function initDiscs(config, st, deps){
@@ -28,7 +28,7 @@ const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 export function readDisc(d){
   d.read = true; if(sound) sound.cue("find");
   if(d.id === "fleet"){ const f = story.fleetTransmission;       // every word of this is the author's, and none of it is ours to touch
-    playDisc({ voice: d.recorded ? "fleet" : null, kicker: f.kicker, title: f.titleTemplate.replace("{surveyor}", () => esc(S.name)), sub: d.recorded ? f.subtitle : `${f.subtitle}<br><span style="opacity:.6">${story.ui.discSilent}</span>`, paragraphs: [...(!f.marker ? [] : [`<span style="opacity:.5;font-style:italic;font-size:13px">${f.marker}</span>`]), ...f.body], button: f.button }); return; }
+    playDisc({ voice: d.recorded ? "fleet" : null, kicker: f.kicker, title: f.titleTemplate.replace("{surveyor}", () => esc(S.name)), sub: d.recorded ? f.subtitle : `${f.subtitle}<br><span style="opacity:.6">${story.ui.discSilent}</span>`, paragraphs: f.body, button: f.button }); return; }
   const c = story.camps[d.camp]; playDisc({ voice: d.camp, kicker: story.ui.kickerRecoveredRecord, title: c.title, sub: story.ui.subtitleNotYourSurvey, paragraphs: c.body.split("<br><br>"), hue: "150,205,220" }); if(file) file(c.title, story.ui.logKindRecord, c.body, d.x, d.z);
 }
 let t = 0;

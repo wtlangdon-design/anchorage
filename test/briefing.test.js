@@ -197,9 +197,7 @@ console.log("\nBROKEN (a beats array with no naming beat)");
 console.log("\nTHE FLEET TRANSMISSION");
 {
   const ft = storyData.fleetTransmission;
-  ok("it still carries its placeholder marker", typeof ft.marker === "string" && ft.marker.length > 0);
-  const src = readFileSync(join(here, "../src/game/discs.js"), "utf8");
-  ok("and that marker is still shown, word for word, until there is a recording", /f\.marker/.test(src) && /f\.body/.test(src));
+  ok("nothing on the page says it is a stand-in", !ft.marker && !/placeholder|replace this|generated/i.test([ft.kicker, ft.titleTemplate, ft.subtitle, ft.button, ...ft.body].join(" ")));
   ok("it is lying on the trail to be found, not sent on a timer", config.discs.fleet && !config.timing.fleetTransmissionDelayMs);
   ok("its words are the author's, untouched", ft.body.length === 3 && ft.body[2].includes("Find us somewhere with weather."));
 }

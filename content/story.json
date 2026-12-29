@@ -312,11 +312,10 @@
     }
   ],
   "fleetTransmission": {
-    "_DO_NOT_EDIT_THIS_NOTE": "This block is the placeholder. It is the one part of the game that is not to be written, polished, or expanded by anyone but the author. The marker line below stays until she replaces the whole block herself.",
+    "_note": "The message from the one he loves, on the capsule by the trail. These words are final unless the author changes them. If they change, press the voice again: see assets/voice/README.md.",
     "kicker": "Received · Anchorage relay · delayed 6 y 4 m",
     "titleTemplate": "Message for {surveyor}",
     "subtitle": "Recorded before cold sleep",
-    "marker": "[ Placeholder. Replace this whole block — it is the one part that cannot be generated. ]",
     "body": [
       "I'm told this reaches you years after I record it, and that by then I'll have been asleep for most of them. I don't understand the arithmetic and I've decided not to.",
       "Take your time out there. I know you can't. I'm saying it anyway.",
