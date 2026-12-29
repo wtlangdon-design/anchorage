@@ -14,41 +14,44 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=33";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=33";
-import * as terrain from "./world/terrain.js?v=33";
-import * as sky from "./world/sky.js?v=33";
-import * as grass from "./world/grass.js?v=33";
-import * as jungle from "./world/jungle.js?v=33";
-import * as minimap from "./ui/minimap.js?v=33";
-import * as floor from "./world/floor.js?v=33";
-import * as lens from "./world/lens.js?v=33";
-import * as opening from "./ui/opening.js?v=33";
-import * as debug from "./ui/debug.js?v=33";
-import * as fauna from "./world/fauna.js?v=33";
-import * as props from "./world/props.js?v=33";
-import * as sound from "./world/sound.js?v=33";
-import * as traces from "./game/traces.js?v=33";
-import * as gates from "./game/gates.js?v=33";
-import * as disc from "./ui/disc.js?v=33";
-import * as air from "./world/air.js?v=33";
-import * as fire from "./world/fire.js?v=33";
-import * as discs from "./game/discs.js?v=33";
-import * as homeward from "./game/homeward.js?v=33";
-import * as textures from "./world/textures.js?v=33";
-import { applyWorldScale } from "./world/scale.js?v=33";
-import { initGait, poseFor } from "./player/gait.js?v=33";
-import * as rig from "./player/rig.js?v=33";
-import * as controller from "./player/controller.js?v=33";
-import * as suit from "./player/suit.js?v=33";
-import * as clock from "./game/clock.js?v=33";
-import * as manifest from "./game/manifest.js?v=33";
-import * as story from "./game/story.js?v=33";
-import * as hud from "./ui/hud.js?v=33";
-import * as compass from "./ui/compass.js?v=33";
-import * as chart from "./ui/chart.js?v=33";
-import * as panels from "./ui/panels.js?v=33";
-import * as touch from "./ui/touch.js?v=33";
+import { initNoise, rand, fbm } from "./world/noise.js?v=34";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=34";
+import * as terrain from "./world/terrain.js?v=34";
+import * as sky from "./world/sky.js?v=34";
+import * as grass from "./world/grass.js?v=34";
+import * as jungle from "./world/jungle.js?v=34";
+import * as minimap from "./ui/minimap.js?v=34";
+import * as floor from "./world/floor.js?v=34";
+import * as lens from "./world/lens.js?v=34";
+import * as opening from "./ui/opening.js?v=34";
+import * as debug from "./ui/debug.js?v=34";
+import * as fauna from "./world/fauna.js?v=34";
+import * as props from "./world/props.js?v=34";
+import * as sound from "./world/sound.js?v=34";
+import * as traces from "./game/traces.js?v=34";
+import * as gates from "./game/gates.js?v=34";
+import * as disc from "./ui/disc.js?v=34";
+import * as air from "./world/air.js?v=34";
+import * as fire from "./world/fire.js?v=34";
+import * as discs from "./game/discs.js?v=34";
+import * as homeward from "./game/homeward.js?v=34";
+import * as save from "./game/save.js?v=34";
+import * as camp from "./game/camp.js?v=34";
+import * as lamp from "./world/lamp.js?v=34";
+import * as textures from "./world/textures.js?v=34";
+import { applyWorldScale } from "./world/scale.js?v=34";
+import { initGait, poseFor } from "./player/gait.js?v=34";
+import * as rig from "./player/rig.js?v=34";
+import * as controller from "./player/controller.js?v=34";
+import * as suit from "./player/suit.js?v=34";
+import * as clock from "./game/clock.js?v=34";
+import * as manifest from "./game/manifest.js?v=34";
+import * as story from "./game/story.js?v=34";
+import * as hud from "./ui/hud.js?v=34";
+import * as compass from "./ui/compass.js?v=34";
+import * as chart from "./ui/chart.js?v=34";
+import * as panels from "./ui/panels.js?v=34";
+import * as touch from "./ui/touch.js?v=34";
 
 const THREE = window.THREE;
 
@@ -63,8 +66,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=33").then(r => r.json()),
-    fetch("content/story.json?v=33").then(r => r.json())
+    fetch("content/config.json?v=34").then(r => r.json()),
+    fetch("content/story.json?v=34").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -185,8 +188,9 @@ function init() {
 
   sound.preload(["film", "canopy", "life", "water", ...config.audio.foot.samples]);
   opening.initOpening(config, story_data, { THREE, sound, renderer, tex: textures, draw: (sc, c) => lens.draw(sc, c, null) });
+  save.initSave(config, { S, parts: { clock, manifest, story, gates, discs, traces, homeward } });
   panels.initPanels(config, story_data, {
-    opening,
+    opening, saved: save,
     S, manifest, storyMod: story,
     toast: hud.toast, esc: hud.esc, mmss: hud.mmss, renderManifest: hud.renderManifest, rand, lostAtT,
     // built from inside the first click, on the commission — browsers only allow it there
@@ -206,7 +210,7 @@ function init() {
 
   controller.initController(config, story_data, {
     THREE, S, cam, getPlayer: rig.getPlayer, getHands: rig.getHands,
-    setHandPose: rig.setHandPose, heightAt: terrain.heightAt, blocked: gates.blocked,
+    setHandPose: rig.setHandPose, heightAt: terrain.heightAt, blocked: (x, z) => gates.blocked(x, z) || camp.blocked(x, z),
     toast: hud.toast, visorEl: document.getElementById("visor"),
     actions: {
       interact,
@@ -304,8 +308,10 @@ function init() {
   disc.initDisc(config, story_data, { sound });
   discs.initDiscs(config, story_data, { THREE, scene, S, sound, playDisc: disc.playDisc, file: story.file });
   discs.buildDiscs();                     // no draws
-  homeward.initHomeward(config, story_data, { THREE, scene, S, sound, figure: opening.figure, play: opening.play, showMsg: panels.showMsg, toast: hud.toast, esc: hud.esc, manifest, storyMod: story, turn: clock.turn, say: traces.say });
+  lamp.initLamp({ THREE, scene });
+  homeward.initHomeward(config, story_data, { THREE, scene, S, sound, figure: opening.figure, play: opening.play, showMsg: panels.showMsg, toast: hud.toast, esc: hud.esc, manifest, storyMod: story, turn: clock.turn, say: traces.say, finished: save.stop });
   homeward.buildHomeward();               // no draws
+  camp.initCamp(config, { THREE, scene, S }); camp.buildCamp();     // no draws
   air.initAir(config, { THREE, scene }); air.buildAir();       // no draws
   fire.initFire(config, { THREE, scene });
 
@@ -393,6 +399,8 @@ function animate() {
     gates.updateGates(Math.min(.25, real));
     discs.updateDiscs(dt);
     homeward.updateHomeward(dt);
+    camp.updateCamp(dt);
+    save.updateSave(Math.min(.25, real));
     manT += dt; if (manT > config.timing.manifestRefreshInterval) { manT = 0; hud.renderManifest(); } // ref 1149
   }
 
@@ -431,6 +439,7 @@ function animate() {
   // after the camera, because all three draw only what this frame's camera can see
   jungle.setGrowth(dawnX(S.t), S.animT, cam);
   terrain.followPlayer(cam.position.x);
+  lamp.updateLamp(cam.position.x, cam.position.z);
   sky.followCamera(cam);
   sky.updateDust(S.px, S.pz, gy, S.animT);   // ref 1195-1196
   air.updateAir(borrowed ? cam.position.x : S.px, borrowed ? cam.position.z : S.pz, cam.position.y, S.animT, cam, burning, borrowed ? 0 : S.near);

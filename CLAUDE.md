@@ -24,6 +24,8 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 
 **The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
+**The figures are what is left of the Meridian crew**, put back eight hundred times; looked at, they fall to ash. The crew saw
+them too and said so in the logs. If the words say something is in a room, it is in the room.
 **The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
 view narrows a little when he looks. **There is no minimap**: he should not know what is round the bend.
 The chart (M) is a paper sheet inked in as he walks: only what he has walked or logged is ever on it. The one
@@ -110,9 +112,9 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle air fire fauna props sky lens sound textures
+  world/  noise climate terrain floor grass jungle air fire lamp fauna props sky lens sound textures
   player/ rig gloves gait controller suit
-  game/   manifest story traces gates discs homeward clock
+  game/   manifest story traces gates discs homeward camp save clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0

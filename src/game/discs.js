@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=33";
+import { laneCentre, surface } from "../world/floor.js?v=34";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [];
 
 export function initDiscs(config, st, deps){
@@ -34,3 +34,7 @@ export function readDisc(d){
 let t = 0;
 export function updateDiscs(dt){ t += dt;
   for(const d of list) if(d.spark){ const k = d.read ? 0 : d.kind === "capsule" ? (t % 2.2 < .22 ? 1 : .05) : Math.pow(Math.max(0, Math.sin(t * 1.3 + d.x)), 6); d.spark.material.opacity += (k - d.spark.material.opacity) * Math.min(1, dt * 14); } }
+
+// for game/save.js
+export const memo = () => list.filter(d => d.read).map(d => d.id);
+export function recall(l){ list.forEach(d => { d.read = l.includes(d.id); }); }

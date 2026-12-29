@@ -5,11 +5,12 @@
 // number, uFire (world/floor.js), and the leaves, the bark and the ground all read it in their
 // shaders; everything here is what is IN the air: flame, smoke, sparks and the light of them.
 // Nothing is built until it is first asked for, and nothing draws from the world's random numbers.
-import { laneCentre, surface, setFire } from "./floor.js?v=33";
-let THREE, scene, C, R, S_ = null, flames = [], smoke = [], sparks = null, lights = [], fog0 = null, dens0 = 0;
+import { laneCentre, surface, setFire } from "./floor.js?v=34";
+import { ask } from "./lamp.js?v=34";
+let THREE, scene, C, R, S_ = null, flames = [], smoke = [], sparks = null, light = null, fog0 = null, dens0 = 0;
 const h = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); }, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function initFire(config, deps){ ({ THREE, scene } = deps); C = config.fire; R = config.render; }
+export function initFire(config, deps){ ({ THREE, scene } = deps); C = config.fire; R = config.render; light = ask({ x: 0, y: 0, z: 0, colour: 0xff7a28, power: 0, reach: 38, weight: 3 }); }
 function tongue(seed){
   const c = document.createElement("canvas"); c.width = 128; c.height = 256; const g = c.getContext("2d"); g.globalCompositeOperation = "lighter";
   for(let i = 0; i < 46; i++){ const t = h(i + seed), y = 186 - t * 150, w = (1 - t) * 27 + 5, x = 64 + (h(i + seed + 50) - .5) * w * 1.5 + Math.sin(t * 7 + seed) * 12 * t, q = g.createRadialGradient(x, y, 0, x, y, w); q.addColorStop(0, `rgba(255,${Math.round(190 - t * 110)},${Math.round(90 - t * 80)},.20)`); q.addColorStop(1, "rgba(200,40,0,0)"); g.fillStyle = q; g.save(); g.translate(x, y); g.scale(1, 1.9); g.translate(-x, -y); g.beginPath(); g.arc(x, y, w, 0, 7); g.fill(); g.restore(); }
@@ -22,7 +23,6 @@ function build(){
   for(let i = 0; i < C.smoke; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: P, color: 0x2a201a, depthWrite: false, transparent: true, opacity: 0 })); s.renderOrder = 2; S_.add(s); smoke.push(s); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(C.sparks * 3), 3)); const c = document.createElement("canvas"); c.width = c.height = 32; { const q = c.getContext("2d"), r = q.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, "rgba(255,240,200,1)"); r.addColorStop(.4, "rgba(255,140,40,.8)"); r.addColorStop(1, "rgba(255,80,0,0)"); q.fillStyle = r; q.fillRect(0, 0, 32, 32); }
   sparks = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: .11, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); sparks.frustumCulled = false; S_.add(sparks);
-  for(let i = 0; i < 2; i++){ const l = new THREE.PointLight(0xff7a28, 0, 34, 1.4); S_.add(l); lights.push(l); }
 }
 // The front itself, standing at x = front, `live` 0 to 1 how much of it there is.
 function draw(front, live, x, t){
@@ -31,9 +31,9 @@ function draw(front, live, x, t){
     s.visible = big > .05; s.position.set(fx, surface(fx, z) - .1, z); s.scale.set(big * (.62 + .1 * Math.sin(beat * 1.3)) * (i % 2 ? 1 : -1), big, 1); s.material.opacity = C.bright * live * sm(1.5, 7, Math.abs(fx - x)) * (.7 + .3 * h(i + 90)); });
   smoke.forEach((s, i) => { const u = (t * (.10 + h(i) * .07) + h(i + 5)) % 1, z = laneCentre(front) + (h(i + 60) - .5) * 26, gx = front - 5 + (h(i + 70) - .5) * 9 - u * 4; s.position.set(gx, surface(gx, z) + 2 + u * 9, z); const w = 5 + u * 9; s.scale.set(w, w, 1); s.material.opacity = Math.sin(u * Math.PI) * .75 * (.35 + .65 * live); });
   const p = sparks.geometry.attributes.position; for(let i = 0; i < C.sparks; i++){ const u = (t * (.22 + h(i) * .3) + h(i + 7)) % 1, z = laneCentre(front) + (h(i + 11) - .5) * C.width * 2; p.setXYZ(i, front + (h(i + 13) - .5) * 8 + u * 5 + Math.sin(t * 2 + i) * .4, surface(front, z) + u * u * 9 + .2, z + Math.sin(t * 1.7 + i * 2) * .5); } p.needsUpdate = true; sparks.material.opacity = live;
-  lights.forEach((l, i) => { l.position.set(front + 1, surface(front, laneCentre(front)) + 2.6, laneCentre(front) + (i ? 7 : -7)); l.intensity = live * C.light * (.8 + .2 * Math.sin(t * 11 + i * 2) + .12 * Math.sin(t * 23)); });
+  light.x = front + 1; light.z = laneCentre(front); light.y = surface(front, light.z) + 3; light.power = live * C.light * (.85 + .15 * Math.sin(t * 11) + .10 * Math.sin(t * 23));
 }
-const rest = () => { if(S_ && S_.visible){ S_.visible = false; lights.forEach(l => { l.intensity = 0; }); } };
+const rest = () => { if(S_ && S_.visible){ S_.visible = false; light.power = 0; } };
 const base = () => { if(!fog0){ fog0 = scene.fog.color.clone(); dens0 = scene.fog.density; } };
 // In the film: k is 0..1 through the shot, and it goes right through where the camera stands.
 export function burn(k, x, t){

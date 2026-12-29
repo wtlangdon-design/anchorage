@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=33";
+import * as tex from "./textures.js?v=34";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=33";
+import * as terrainPath from "./terrain.js?v=34";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -553,12 +553,7 @@ export function buildPlaces(){
   CAMPS.forEach(cp=>{
     const i=cp.i;
     const y=heightAt(cp.x,cp.z),n=Math.max(1,4-Math.floor(i*.7));   // TODO(lead): hut-count formula max(1,4-floor(i*.7)) not in config
-    for(let k=0;k<n;k++){const h=new THREE.Mesh(new THREE.BoxGeometry(6.5,3.2,4.8),metal);
-      h.position.set(cp.x+k*8-8,y+1.35,cp.z+(k%2)*4.2);h.rotation.y=(rand()-.5)*.5;put(h)}
-    const mast=new THREE.Mesh(new THREE.CylinderGeometry(.16,.30,20+i*2.5,7),metal);
-    mast.position.set(cp.x+5,y+10+i*1.25,cp.z-7);put(mast);
-    const dish=new THREE.Mesh(new THREE.SphereGeometry(1.9,M.dishSegments[0],M.dishSegments[1],0,6.28,0,1.1),dishM);
-    dish.position.set(cp.x+5,y+20+i*2.5,cp.z-7);dish.rotation.x=-.85;put(dish)});
+    for(let k=0;k<n;k++)rand()});     // the camp is built by game/camp.js; these draws stay so nothing after them moves
   GRAVES.forEach(g=>{const gi=g.i,y=heightAt(g.x,g.z);
     // It faces whoever is walking west along the trail toward it. No rand() here: the
     // draws below feed everything placed after them.

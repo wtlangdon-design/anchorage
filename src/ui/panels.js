@@ -38,7 +38,7 @@ export function initPanels(cfg, storyArg, deps){
   document.getElementById("nm-ok").onclick = commit;
   document.getElementById("nm-input").addEventListener("keydown", e => { if(e.key === "Enter") commit(); });
 
-  brief();   // ref 755: show step 0 at load
+  saved = deps.saved || null; const o = saved && saved.peek(); if(o && story.ui.resume) resume(o); else brief();   // ref 755: show step 0 at load
 }
 
 /* ---------- generic overlays ---------- */
@@ -171,6 +171,16 @@ function dots(i, n){
     out += `<span style="display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;` +
            `background:var(--dawnlight);opacity:${k === i ? ".75" : ".2"}"></span>`;
   return `<div style="margin-top:18px">${out}</div>`;
+}
+
+// He has been here before. He opens his eyes where he stopped.
+let saved = null;
+function resume(o){
+  const R = story.ui.resume, put = s => s.replace("{planet}", () => esc(o.s.planet || "")).replace("{surveyor}", () => esc(o.s.name || "")).replace("{ship}", () => esc(o.s.ship || ""));
+  if(opening) opening.hold(((BEATS.length ? BEATS : BEATS = buildBeats())[0] || {}).backdrop || null);
+  bs.innerHTML = `<h1>${put(R.title)}</h1><h2>${put(R.subtitle)}</h2><div class="rule"></div><button id="b-on">${R.on}</button><button id="b-new">${R.again}</button>`;
+  document.getElementById("b-new").onclick = () => { saved.forget(); bstep = 0; brief(); };
+  document.getElementById("b-on").onclick = () => { if(startAudio) startAudio(); saved.unpack(o); renderManifest(); if(opening) opening.play([{ shot: "world", at: [S.px, S.pz, S.camYaw, -S.camPitch, 0], seconds: R.seconds, wake: true }], startGame, true); else startGame(); };
 }
 
 export function brief(){

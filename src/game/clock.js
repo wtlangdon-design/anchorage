@@ -49,3 +49,7 @@ export function start(reason){
 export function hold(f){ held = f; }
 export function started(){ return !!S.clockStarted; }
 export function onClockStart(cb){ onStart = cb; }
+
+// for game/save.js
+export const memo = () => ({ furthest, creep, started: S.clockStarted, why: S.clockStartReason });
+export function recall(o){ furthest = o.furthest; creep = o.creep; S.t = Math.max(0, (furthest + lead + creep - dawn0) / speed); S.front = furthest + creep - gap; S.near = Math.min(1, creep / gap); if(o.started) start(o.why); }

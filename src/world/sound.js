@@ -241,6 +241,7 @@ export function phrase(gain, pan) { if (!muted) try { once("calling", { gain, pa
 export function note(i, gain, pan, his) { if (!muted) try { once("note" + i, { gain, pan, hz: his ? 2600 : 0 }); } catch (e) {} }
 // Somebody counting, under the ground.
 export function fire(gain = 1, hz = 0) { if (!muted && ctx && !dead) load("fire").then(() => once("fire", { gain: A.fire * gain, hz })).catch(() => {}); }
+export function ash() { if (!muted && ctx && !dead) try { const b = ctx.createBuffer(1, ctx.sampleRate * 2.6, ctx.sampleRate), x = b.getChannelData(0); let v = 0; for (let i = 0; i < x.length; i++) { const k = i / x.length; v += (Math.random() * 2 - 1 - v) * 0.35; x[i] = (v + (Math.random() < 0.004 ? (Math.random() - 0.5) * 1.6 : 0)) * Math.sin(Math.PI * Math.pow(k, 0.6)); } const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.5; g.gain.value = A.ash; s.connect(f); f.connect(g); g.connect(duck); s.start(); } catch (e) {} }
 export function count(gain, pan) { if (!muted) try { once("count", { gain, pan, rate: 0.96 + Math.random() * 0.08 }); } catch (e) {} }
 // One footfall that is not his, some way behind him.
 export function stepBehind(delay, gain) { if (!muted) try { lastSample = pick(A.foot.samples, lastSample); once(A.foot.samples[lastSample], { gain, delay, rate: 0.86, hz: 900, pan: 0 }); } catch (e) {} }

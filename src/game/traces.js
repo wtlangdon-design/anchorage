@@ -11,8 +11,8 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=33";
-import { stalk } from "./gates.js?v=33";
+import { laneCentre, surface } from "../world/floor.js?v=34";
+import { stalk } from "./gates.js?v=34";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
@@ -79,7 +79,7 @@ function layCutting(){
 export function buildTraces(){
   if(!C || typeof document === "undefined") return;
   el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings(); cutBoard(config_);
-  if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", live: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); men.push(m); }
+  if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", ruin: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); men.push(m); }
 }
 
 // A board with four stalks cut into it, tall and short, in the order they are sung.
@@ -96,6 +96,19 @@ function cutBoard(config){
   const face = new THREE.MeshPhongMaterial({ map: t, specular: 0x181410, shininess: 10, emissive: 0x2c241a, emissiveMap: t }), b = new THREE.Mesh(new THREE.BoxGeometry(.98, .61, .035), [wood, wood, wood, wood, face, wood]); b.position.y = 1.12; b.castShadow = b.receiveShadow = true; o.add(b); scene.add(o);
 }
 
+// Raman's clearing, the nth time. last: with somebody in it.
+export function clearing(n, last){
+  const c = document.createElement("canvas"); c.width = 384; c.height = 296; const g = c.getContext("2d"), r = (a, b) => (hash(a + n * 17, b) - .5);
+  g.fillStyle = "#cfc4a6"; g.fillRect(0, 0, 384, 296); for(let i = 0; i < 260; i++){ g.fillStyle = `rgba(${90 + hash(i, n) * 60},${74 + hash(i, n) * 40},40,.05)`; g.beginPath(); g.arc(hash(i, n + 3) * 384, hash(i, n + 5) * 296, 4 + hash(i, 9) * 26, 0, 7); g.fill(); }
+  g.strokeStyle = "rgba(34,29,24,.82)"; g.lineCap = "round"; const line = (pts, w) => { g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x + r(i, x) * 3, y + r(i, y) * 3) : g.moveTo(x, y)); g.stroke(); };
+  const hz = 150 + r(1, 1) * 26; line([[14, hz], [110, hz - 8 + r(2, 1) * 14], [200, hz + 4], [300, hz - 6], [372, hz + 2]], 1.6);
+  for(let i = 0; i < 9; i++){ const x = 26 + i * 41 + r(i, 7) * 22, big = Math.abs(i - 4) / 4, y = hz + 14 + big * 56, t = 22 + big * 14 + r(i, 3) * 10; if(Math.abs(i - 4) < 1.1) continue; line([[x, y], [x + r(i, 5) * 10, 18 + r(i, 6) * 16]], 2 + big * 4); line([[x + 4 + big * 3, y], [x + 4 + r(i, 5) * 10, 20 + r(i, 6) * 16]], 1.2); for(let k = 0; k < 7; k++) line([[x, 34 + r(k, i) * 20], [x + (k - 3) * t * .42, 46 + Math.abs(k - 3) * 10 + r(k, i + 4) * 14]], 1.1); }
+  for(let i = 0; i < 46; i++){ const x = 10 + hash(i, n + 20) * 364, y = hz + 26 + hash(i, n + 21) * 104; line([[x, y], [x + r(i, 11) * 14, y - 8 - hash(i, 12) * 14]], .9); }
+  line([[150 + r(3, 3) * 14, 290], [176, hz + 40], [192, hz + 8]], 1.4); line([[250 + r(4, 3) * 14, 290], [214, hz + 40], [200, hz + 8]], 1.4);
+  if(last){ const x = 197, y = hz + 34; g.fillStyle = "rgba(30,25,20,.92)"; g.beginPath(); g.ellipse(x, y - 49, 7.5, 8.5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 10, y - 38); g.quadraticCurveTo(x, y - 44, x + 10, y - 38); g.lineTo(x + 8, y - 16); g.lineTo(x + 7, y + 4); g.lineTo(x + 2, y + 4); g.lineTo(x, y - 14); g.lineTo(x - 2, y + 4); g.lineTo(x - 7, y + 4); g.lineTo(x - 8, y - 16); g.closePath(); g.fill(); g.fillRect(x - 13, y - 36, 4, 22); g.fillRect(x + 9, y - 36, 4, 22); g.fillStyle = "#cfc4a6"; g.fillRect(x - 5, y - 53, 10, 6); g.fillRect(x - 4, y - 31, 8, 5); }
+  return c;
+}
+
 /* ------------------------------------------------------------ the drawings ---
    Eleven of them, on stakes. The same clearing each time, and never quite. */
 function pinDrawings(){
@@ -103,14 +116,7 @@ function pinDrawings(){
   const wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), stake = new THREE.CylinderGeometry(.022, .030, 1.5, 6), sheet = new THREE.PlaneGeometry(.60, .46, 6, 4);
   { const q = sheet.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, .035 * Math.sin(q.getX(i) * 6 + 1) + .02 * Math.sin(q.getY(i) * 9)); sheet.computeVertexNormals(); }
   for(let n = 0; n < D.count; n++){
-    const c = document.createElement("canvas"); c.width = 384; c.height = 296; const g = c.getContext("2d"), r = (a, b) => (hash(a + n * 17, b) - .5), last = n === D.count - 1;
-    g.fillStyle = "#cfc4a6"; g.fillRect(0, 0, 384, 296); for(let i = 0; i < 260; i++){ g.fillStyle = `rgba(${90 + hash(i, n) * 60},${74 + hash(i, n) * 40},40,.05)`; g.beginPath(); g.arc(hash(i, n + 3) * 384, hash(i, n + 5) * 296, 4 + hash(i, 9) * 26, 0, 7); g.fill(); }
-    g.strokeStyle = "rgba(34,29,24,.82)"; g.lineCap = "round"; const line = (pts, w) => { g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x + r(i, x) * 3, y + r(i, y) * 3) : g.moveTo(x, y)); g.stroke(); };
-    const hz = 150 + r(1, 1) * 26; line([[14, hz], [110, hz - 8 + r(2, 1) * 14], [200, hz + 4], [300, hz - 6], [372, hz + 2]], 1.6);
-    for(let i = 0; i < 9; i++){ const x = 26 + i * 41 + r(i, 7) * 22, big = Math.abs(i - 4) / 4, y = hz + 14 + big * 56, t = 22 + big * 14 + r(i, 3) * 10; if(Math.abs(i - 4) < 1.1) continue; line([[x, y], [x + r(i, 5) * 10, 18 + r(i, 6) * 16]], 2 + big * 4); line([[x + 4 + big * 3, y], [x + 4 + r(i, 5) * 10, 20 + r(i, 6) * 16]], 1.2); for(let k = 0; k < 7; k++) line([[x, 34 + r(k, i) * 20], [x + (k - 3) * t * .42, 46 + Math.abs(k - 3) * 10 + r(k, i + 4) * 14]], 1.1); }
-    for(let i = 0; i < 46; i++){ const x = 10 + hash(i, n + 20) * 364, y = hz + 26 + hash(i, n + 21) * 104; line([[x, y], [x + r(i, 11) * 14, y - 8 - hash(i, 12) * 14]], .9); }
-    line([[150 + r(3, 3) * 14, 290], [176, hz + 40], [192, hz + 8]], 1.4); line([[250 + r(4, 3) * 14, 290], [214, hz + 40], [200, hz + 8]], 1.4);
-    if(last){ const x = 197, y = hz + 34; g.fillStyle = "rgba(30,25,20,.92)"; g.beginPath(); g.ellipse(x, y - 49, 7.5, 8.5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 10, y - 38); g.quadraticCurveTo(x, y - 44, x + 10, y - 38); g.lineTo(x + 8, y - 16); g.lineTo(x + 7, y + 4); g.lineTo(x + 2, y + 4); g.lineTo(x, y - 14); g.lineTo(x - 2, y + 4); g.lineTo(x - 7, y + 4); g.lineTo(x - 8, y - 16); g.closePath(); g.fill(); g.fillRect(x - 13, y - 36, 4, 22); g.fillRect(x + 9, y - 36, 4, 22); g.fillStyle = "#cfc4a6"; g.fillRect(x - 5, y - 53, 10, 6); g.fillRect(x - 4, y - 31, 8, 5); }
+    const c = clearing(n, n === D.count - 1), r = (a, b) => (hash(a + n * 17, b) - .5);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
     const x = D.x + n * D.every, z = laneCentre(x) + D.off + r(8, 8) * .3, y = surface(x, z), post = new THREE.Group(); post.position.set(x, y, z); post.rotation.set(r(5, 9) * .16, D.turn + r(6, 9) * .25, r(7, 9) * .16);
     const st = new THREE.Mesh(stake, wood); st.position.y = .62; st.castShadow = true; post.add(st); const sh = new THREE.Mesh(sheet, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, specular: 0x111111, shininess: 4, emissive: 0x2a2418, emissiveMap: t })); sh.position.set(0, 1.16, .035); sh.castShadow = sh.receiveShadow = true; post.add(sh); scene.add(post);
@@ -134,6 +140,18 @@ const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor
 // the last place he put a name to himself
 const named = () => { const l = S.log.filter(e => S.named && S.named.includes(e.name)); return l.length ? l[l.length - 1].name : ""; };
 export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
+
+// Every point on the figure becomes a flake where it was, and then they fall, head first.
+const falling = [];
+function crumble(g){
+  const pts = [], v = new THREE.Vector3(), N = C.ash.flakes; g.updateMatrixWorld(true); let total = 0; g.traverse(o => { if(o.isMesh) total += o.geometry.attributes.position.count; }); const step = Math.max(1, total / N); let k = 0;
+  g.traverse(o => { if(!o.isMesh) return; const a = o.geometry.attributes.position; for(; k < a.count; k += step){ v.fromBufferAttribute(a, Math.floor(k)).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); } k -= a.count; });
+  scene.remove(g); if(!pts.length) return; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));
+  const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, foot: { value: foot }, col: { value: new THREE.Color(Number(C.ash.colour)) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 } }, transparent: true,
+    vertexShader: "attribute vec3 wild; uniform float t, foot, den, px; varying float f, a; void main(){ vec3 p = position; float h = p.y - foot, at = (1.95 - h) * 1.25 + wild.x * .45, u = max(0.0, t - at); p.y = max(foot + .02 + wild.x * .05, p.y - u * u * (1.6 + wild.x * 1.8)); float g = min(1.0, u * 1.2); p.x += wild.y * g * (.5 + u * .35); p.z += wild.z * g * (.5 + u * .35); vec4 e = viewMatrix * vec4(p, 1.0); f = 1.0 - exp(-den * den * e.z * e.z); a = .55 + .45 * wild.x; gl_Position = projectionMatrix * e; gl_PointSize = max(1.5, px * .055 / -e.z); }",
+    fragmentShader: "uniform vec3 col, fog; varying float f, a; void main(){ if(length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(mix(col * a, fog, f), 1.0); }" });
+  const o = new THREE.Points(geo, m); o.frustumCulled = false; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; falling.push(c); if(sound) sound.ash();
+}
 
 let tick = 0, wait = 0, notes = 0, stillFor = 0, moved = 0;
 export function updateTraces(dt, cam){
@@ -165,7 +183,12 @@ export function updateTraces(dt, cam){
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
     man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
     if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; focus = 1; }
-    const met = man.seen > F.minSeconds;
-    if((met && (!ahead || d < F.reach || man.seen > F.maxSeconds)) || d < 4 || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
+    // it does not hold up to being looked at: it is ash, standing the way he stood, and it goes from the top
+    if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > .2){ man.gone = true; crumble(man.g); } }
+  for(const c of falling) c.t += dt;
   S.hush += (hush - S.hush) * Math.min(1, dt * (hush > S.hush ? .9 : .35)); S.focus += (focus - S.focus) * Math.min(1, dt * C.look.speed);
 }
+
+// for game/save.js. The lines he has already had do not come again, and what has fallen stays fallen.
+export const memo = () => ({ done: list.filter(p => p.done).map(p => p.id), gone: men.map(m => m.gone) });
+export function recall(o){ list.forEach(p => { p.done = o.done.includes(p.id); }); men.forEach((m, i) => { if(o.gone[i]){ m.gone = true; scene.remove(m.g); } }); queue.length = 0; line = null; if(el) el.classList.remove("on"); }

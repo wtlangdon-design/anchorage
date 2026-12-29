@@ -8,10 +8,10 @@
 // The reference read a global S.t inside dawnX()/tempAt(); climate.js now takes
 // an explicit t, so callers here pass S.t.
 
-import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=33";
+import { LETHAL, DAWN0, DAWN_V } from "../world/climate.js?v=34";
 // A band objective's deadline is "when the herd walks out of the walkable world",
 // which only terrain.js can answer — it owns the path's extent. Read-only.
-import * as terrainPath from "../world/terrain.js?v=33";
+import * as terrainPath from "../world/terrain.js?v=34";
 
 let S, dawnX, tempAt, lostAtT, shadeAt, config;
 let CRIT = [];
@@ -156,3 +156,7 @@ export function state(){
     timeLeft: (c.band ? bandDeadline() : lostAtT(c.x, c.shade)) - S.t
   }));
 }
+
+// for game/save.js
+export const memo = () => CRIT.filter(c => c.done).map(c => [c.id, c.by, c.name]);
+export function recall(l){ for(const [id, by, name] of l) Object.assign(crit(id), { done: true, by, name }); }

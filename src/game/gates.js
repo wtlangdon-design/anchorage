@@ -12,8 +12,8 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=33";
-import { pathPlan } from "../world/terrain.js?v=33";
+import { laneCentre, surface } from "../world/floor.js?v=34";
+import { pathPlan } from "../world/terrain.js?v=34";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -126,3 +126,7 @@ export function updateGates(dt){
 
   for(const t of thickets){ const want = t.shut ? 0 : 1; if(t.o !== want){ const v = dt / (t.shut ? C.closeSeconds : C.openSeconds); t.o = t.o < want ? Math.min(want, t.o + v) : Math.max(want, t.o - v); } if(Math.abs(t.x - S.px) < 60 && !(t.x < S.front)) pose(t, clock); else t.strands.forEach(s => { s.visible = false; }); }
 }
+
+// for game/save.js. S.path has already been put back.
+export const memo = () => ({ open: !!(tune && tune.open), wrong: tune ? tune.wrong : 0 });
+export function recall(o){ if(tune){ tune.wrong = o.wrong; if(o.open){ tune.open = true; tune.wall.shut = false; tune.wall.o = 1; } } for(const t of thickets) if(t.way && S.path && t.way !== S.path){ t.shut = true; t.o = 0; } }

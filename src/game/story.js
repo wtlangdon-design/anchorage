@@ -198,7 +198,7 @@ export function targetReadable(){
   for(const g of GRAVES){ if(g.read) continue;
     if(Math.hypot(g.x - S.px, g.z - S.pz) <= g.r && facing(g, 1.6)) return { k: "grave", o: g, label: ui.promptReadMarker }; }
   for(const cp of CAMPS){ if(cp.read) continue;
-    if(Math.hypot(cp.x - S.px, cp.z - S.pz) <= cp.r && facing(cp, 12)) return { k: "camp", o: cp, label: ui.promptReadRecord }; }
+    if(Math.hypot(cp.x - S.px, cp.z - S.pz) <= cp.r && facing(cp, 1)) return { k: "camp", o: cp, label: ui.promptReadRecord }; }
   if(!LAST.read && Math.hypot(LAST.x - S.px, LAST.z - S.pz) <= LAST.r)
     return { k: "last", o: LAST, label: ui.promptEnterShelter };
   return null;
@@ -279,3 +279,8 @@ export function readLast(){
   renderManifest();
   setTimeout(() => toast(afterReadToast, 13000), 900);
 }
+
+// for game/save.js
+const readable = () => [...CAMPS, ...GRAVES, LAST];
+export const memo = () => ({ read: readable().filter(o => o.read).map(o => o.id), said: CONCLUSIONS, locked: LOCKED });
+export function recall(o){ readable().forEach(q => { q.read = o.read.includes(q.id); }); CONCLUSIONS = o.said; LOCKED = o.locked; }

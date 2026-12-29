@@ -8,15 +8,16 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=33";
-import { growth } from "./gates.js?v=33";
+import { laneCentre, surface } from "../world/floor.js?v=34";
+import { growth } from "./gates.js?v=34";
+import { ask } from "../world/lamp.js?v=34";
 
-let fell = [], turn = null, speak = null;
+let fell = [], turn = null, finished = null, speak = null;
 let THREE, scene, S, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
 const h = n => { const v = Math.sin(n * 127.1 + 9.2) * 43758.5453; return v - Math.floor(v); };
 
 export function initHomeward(config, story, deps){
-  ({ THREE, scene, S, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
+  ({ THREE, scene, S, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, finished, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
   fell = []; S.report = null; filed = seenName = false; ship = { x: C.ship.x, z: laneCentre(C.ship.x) + C.ship.off };
 }
 
@@ -35,17 +36,17 @@ const fill = s => String(s).replace(/\{planet\}/g, () => esc(S.planet)).replace(
 
 /* ------------------------------------------------------------------ things --- */
 let M = null, creepers = [];
-function mats(){
+export function mats(){
   if(M) return M; const L = new THREE.TextureLoader(), map = (f, x, y, srgb) => { const t = L.load("assets/textures/" + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); t.anisotropy = 4; if(srgb) t.encoding = THREE.sRGBEncoding; return t; };
   const P = (color, o) => new THREE.MeshPhongMaterial(Object.assign({ color, specular: 0x222222, shininess: 24 }, o));
   const pale = (f, x, y, mean, gain) => { const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"); g.fillStyle = "#c9c6bb"; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(x, y); t.anisotropy = 4; t.encoding = THREE.sRGBEncoding;
     new THREE.ImageLoader().load("assets/textures/" + f, im => { g.drawImage(im, 0, 0, 512, 512); const d = g.getImageData(0, 0, 512, 512), a = d.data; for(let i = 0; i < a.length; i += 4){ const l = (a[i] + a[i + 1] + a[i + 2]) / 3, v = 186 + (l - mean) * gain, dirt = Math.max(0, (mean - l) * .5); a[i] = v + 6; a[i + 1] = v + 1 - dirt * .1; a[i + 2] = v - 12 - dirt * .4; } g.putImageData(d, 0, 0); t.needsUpdate = true; }, undefined, () => {}); return t; };
   return M = { hull: P(0xb9b5a8, { map: pale("hull_diff.jpg", 3, 2, 60, 1.7), normalMap: map("plate_nor.jpg", 4, 3), specular: 0x55534c, shininess: 40 }), plate: P(0x9d9a90, { map: map("plate_diff.jpg", 2, 2, true), normalMap: map("plate_nor.jpg", 2, 2) }), dark: P(0x1a1b1c, { shininess: 12 }), tile: P(0x2b2a28, { map: map("plate_diff.jpg", 6, 2, true), normalMap: map("plate_nor.jpg", 6, 2) }), foil: P(0x6b4a1e, { normalMap: map("rock_nor.jpg", 3, 1), specular: 0x6a5226, shininess: 40 }), metal: P(0x55595a, { specular: 0x666666, shininess: 60 }), rubber: P(0x24221f), glass: P(0x0a1014, { specular: 0xbfd0d8, shininess: 160 }), orange: P(0x7d3714), wood: P(0x5a5042, { map: map("bark_diff.jpg", 3, 1, true), normalMap: map("bark_nor.jpg", 3, 1) }) };
 }
-const add = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const add = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // A creeper over something: a stem through these points, in leaf all the way along.
-function creeper(g, pts, size, n, seed){
+export function creeper(g, pts, size, n, seed){
   const G = growth(), curve = new THREE.CatmullRomCurve3(pts.map(p => V(...p))); add(g, new THREE.TubeGeometry(curve, 24, .022, 5), G.stem, 0, 0, 0);
   const pos = [], uv = [], nor = [], ind = [], q = new THREE.Quaternion(), e = new THREE.Euler();
   for(let k = 0; k < n; k++){ const at = curve.getPoint((k + .5) / n), s = size * (.5 + h(k + seed) * .8), c = Math.hypot(at.x, at.z) || 1, out = V(at.x / c, .55, at.z / c); q.setFromEuler(e.set((h(k + seed + 1) - .5) * 2, h(k + seed + 2) * 6.3, (h(k + seed + 3) - .3) * 2)); const b = pos.length / 3;
@@ -54,7 +55,7 @@ function creeper(g, pts, size, n, seed){
   const m = new THREE.BufferGeometry(); m.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); m.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); m.setIndex(ind); add(g, m, G.leaf, 0, 0, 0);
 }
 function glow(colour){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${colour},.9)`); q.addColorStop(.3, `rgba(${colour},.28)`); q.addColorStop(1, `rgba(${colour},0)`); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
-const halo = (g, colour, x, y, z, s, o) => { const k = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(colour), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o })); k.position.set(x, y, z); k.scale.setScalar(s); g.add(k); return k; };
+export const halo = (g, colour, x, y, z, s, o) => { const k = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(colour), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o })); k.position.set(x, y, z); k.scale.setScalar(s); g.add(k); return k; };
 
 function buildSuits(){
   for(const p of C.suits) laySuit(p, laneCentre(p.x) + p.off);
@@ -77,7 +78,7 @@ function buildShelter(){
   // the door is in the long side, which faces him
   const d = new THREE.Group(); d.position.set(-.4, 0, R + .10); g.add(d); add(d, new THREE.BoxGeometry(1.5, 2.15, .75), K.plate, 0, 1.0, -.32); add(d, new THREE.BoxGeometry(1.0, 1.85, .07), K.metal, 0, .98, .08); add(d, new THREE.BoxGeometry(.86, 1.70, .05), K.hull, 0, .98, .12); add(d, new THREE.TorusGeometry(.15, .022, 8, 24), K.metal, .22, .95, .17); for(const q of [-.62, .62]) add(d, new THREE.CylinderGeometry(.035, .035, 1.9, 8), K.metal, q, 1.0, .09);
   const pane = add(d, new THREE.CircleGeometry(.17, 28), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), 0, 1.5, .150); pane.castShadow = false; add(d, new THREE.TorusGeometry(.18, .03, 8, 28), K.metal, 0, 1.5, .15); halo(d, "255,205,140", 0, 1.5, .24, 1.5, .55);
-  const lamp = new THREE.PointLight(0xffc98a, 1.1, 9, 2); lamp.position.set(-.4, 1.7, R + 1.0); g.add(lamp);
+  { const p = V(-.4, 1.7, R + 1.0).applyAxisAngle(V(0, 1, 0), g.rotation.y); ask({ x: g.position.x + p.x, y: g.position.y + p.y, z: g.position.z + p.z, colour: 0xffc98a, power: 1.2, reach: 10 }); }
   // the relay: a mast, guyed, with a red eye that still opens every few seconds
   add(g, new THREE.CylinderGeometry(.05, .09, 7.4, 8), K.metal, 2.2, 3.7, -1.3); add(g, new THREE.SphereGeometry(.62, 20, 10, 0, 6.3, 0, 1.1), K.metal, 2.2, 5.6, -.95, 1.9, 0, 0); for(const [a, b] of [[4.4, -3.2], [.2, -3.6], [3.4, 1.4]]){ const l = Math.hypot(a - 2.2, b + 1.3, 6.8), w = add(g, new THREE.CylinderGeometry(.008, .008, l, 4), K.dark, (a + 2.2) / 2, 3.4, (b - 1.3) / 2); w.quaternion.setFromUnitVectors(V(0, 1, 0), V(2.2 - a, 6.8, -1.3 - b).normalize()); }
   eye = halo(g, "255,70,40", 2.2, 7.5, -1.3, 1.6, 0);
@@ -152,7 +153,7 @@ export function write(then){
   document.querySelectorAll("#msheet button[data-k]").forEach(b => { b.onclick = () => { S.report = b.dataset.k; document.getElementById("msg").classList.remove("on"); S.log = S.log.filter(l => l.kind !== R.logKind); S.log.push({ name: fill(R.logName), kind: R.logKind, desc: R[S.report].entry, h: S.t / 60 }); if(then) then(); else toast(T.written, 4500); }; });
 }
 function depart(){
-  S.ended = true; const D = T.departure, shots = D.shots.map(s => Object.assign({}, s, { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
+  S.ended = true; if(finished) finished(); const D = T.departure, shots = D.shots.map(s => Object.assign({}, s, { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
   if(sound) sound.cue("grave"); play(shots, card, true);
 }
 function card(){
@@ -166,3 +167,7 @@ export function updateHomeward(dt){
   t += dt; if(!ship || !ship.g) return; if(Math.abs(S.px - ship.x) < 70) paintName();
   if(ship.beacon) ship.beacon.material.opacity = t % 3.1 < .10 || (t % 3.1 > .22 && t % 3.1 < .32) ? .9 : 0; if(eye) eye.material.opacity = t % 4.6 < .5 ? .8 : .04;
 }
+
+// for game/save.js
+export const memo = () => ({ fell: fell.map(o => [o.x, o.z, o.read]), filed, seenName });
+export function recall(o){ fell = o.fell.map(([x, z, read]) => ({ x, z, read })); if(M) fell.forEach(q => laySuit({ x: q.x, pose: "stand", turn: C.fallen.turn, lift: C.fallen.lift }, q.z)); filed = o.filed; seenName = o.seenName; }

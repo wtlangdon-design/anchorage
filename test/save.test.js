@@ -1,0 +1,25 @@
+// What he has done is still done when he comes back.
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+import * as save from "../src/game/save.js";
+import * as clock from "../src/game/clock.js";
+import * as manifest from "../src/game/manifest.js";
+import * as story from "../src/game/story.js";
+import { initClimate, dawnX, tempAt, lostAtT } from "../src/world/climate.js";
+const here = dirname(fileURLToPath(import.meta.url)), read = f => JSON.parse(readFileSync(join(here, "..", f), "utf8")), config = read("content/config.json"), words = read("content/story.json"); initClimate(config.climate);
+let bad = 0; const ok = (n, v, x = "") => { console.log(`  ${v ? "ok" : "FAIL"}: ${n} ${x}`); if(!v) bad++; };
+const store = {}; globalThis.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+const fresh = () => { const S = { px: config.player.spawn.x, pz: 0, camYaw: 0, camPitch: 0, integrity: 100, log: [], started: true, dead: false, ended: false, seen: new Uint8Array(400), seenCount: 0, name: "", ship: "", planet: "" };
+  clock.initClock(config, {}, { S }); manifest.initManifest(config, words, { S, dawnX, tempAt, lostAtT }); clock.onClockStart(() => manifest.grant()); story.initStory(config, words, { S, manifest, showPanel(){}, renderManifest(){}, esc: String, toast(){} }); save.initSave(config, { S, parts: { clock, manifest, story } }); return S; };
+globalThis.document = { hidden: false, addEventListener(){} };
+let S = fresh(); ok("nothing to go back to, the first time", save.peek() === null);
+Object.assign(S, { name: "Ana", ship: "Heron", planet: "Home <b>", px: 120.5, pz: -8, path: "left", report: "caveat", knowTruth: true }); S.log.push({ name: "x", kind: "y", desc: "z", h: 1 }); S.walked = [[1.234, 2]]; S.seen.fill(1, 50, 90); clock.start("camp"); for(let i = 0; i < 300; i++) clock.tick(.1, true); manifest.complete("soil", "you", "Ember"); story.CAMPS[0].read = true; const front = S.front, t = S.t; save.write();
+S = fresh(); const o = save.peek(); ok("it was kept", !!o); save.unpack(o);
+ok("his names, his place and his choice", S.name === "Ana" && S.planet === "Home <b>" && S.px === 120.5 && S.path === "left" && S.report === "caveat");
+ok("the chart and the logbook", S.log.length === 1 && S.seen[49] === 0 && S.seen[50] === 1 && S.seen[89] === 1 && S.seen[90] === 0 && S.seenCount === 40 && S.walked.length === 1);
+ok("what he found, and what he named it", manifest.isGranted() && manifest.crit("soil").name === "Ember" && story.CAMPS[0].read);
+ok("the fire is where it was", Math.abs(S.front - front) < 1e-6 && Math.abs(S.t - t) < 1e-6);
+save.stop(); save.write(); ok("and when it is over, it is over", save.peek() === null);
+store["anchorage.save"] = "{nonsense"; ok("a broken save is no save", save.peek() === null);
+process.exit(bad ? 1 : 0);

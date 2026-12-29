@@ -674,11 +674,11 @@
     "_bioNote": "bio is the biosphere and it is the one finding that MOVES: it is surveyed by catching up to the herd, whose x is pinned to the dawn line by striders.bandOffset. followsBand still means 'this objective is wherever the herd is', but it no longer means 'never lost'. The herd walks forward at the same speed as the dawn and eventually walks out past the far end of the path, and that is a real deadline the manifest counts down to — see manifest.bandDeadline(). striders.reachAtEnd is how close to the head of the path a survey can still be taken from."
   },
   "camps": {
-    "_note": "Only camp five is here. The Meridian moved across the planet for forty years, so camps one to four are somewhere else on this world and exist only in the record; their findings are recovered from the relay archive at the shelter — see shelter.archive. grantsSurvey is the one that matters: the camp carrying Vantaa's final entry is where the six findings are handed over, and reading it is what puts them on the manifest and starts the clock. Before it there is no manifest and nothing is expiring. Exactly one camp should carry this flag, and it must be one the player can actually reach.",
+    "_note": "Only camp five is here. The Meridian moved across the planet for forty years, so camps one to four are somewhere else on this world and exist only in the record; their findings are recovered from the relay archive at the shelter — see shelter.archive. grantsSurvey is the one that matters: the camp carrying Vantaa's final entry is where the six findings are handed over, and reading it is what puts them on the manifest and starts the clock. Before it there is no manifest and nothing is expiring. Exactly one camp should carry this flag, and it must be one the player can actually reach. c5 is where the disc stands on the table inside the hut (homeward.camp says where the hut is).",
     "c5": {
-      "x": -500,
-      "z": 18,
-      "radius": 34,
+      "x": -497.1,
+      "z": 12.6,
+      "radius": 3.4,
       "gives": null,
       "grantsSurvey": true
     }
@@ -850,9 +850,9 @@
         "x0": 99999
       },
       "camp": {
-        "x": -500,
-        "z": 18,
-        "r": 20
+        "x": -500.7,
+        "z": 13.9,
+        "r": 2.3
       },
       "mouth": {
         "x": -934,
@@ -1130,7 +1130,7 @@
         "range": 60,
         "clear": 27,
         "reach": 12,
-        "minSeconds": 1.3,
+        "minSeconds": 1.0,
         "hush": 44,
         "aim": 0.955,
         "maxSeconds": 5
@@ -1143,7 +1143,7 @@
         "range": 60,
         "clear": 27,
         "reach": 12,
-        "minSeconds": 1.3,
+        "minSeconds": 1.0,
         "hush": 42,
         "aim": 0.955,
         "maxSeconds": 5
@@ -1170,6 +1170,11 @@
       "narrow": 0.2,
       "speed": 1.6,
       "seconds": 3.2
+    },
+    "ash": {
+      "_note": "What the figures are made of.",
+      "flakes": 5200,
+      "colour": "0x8a847a"
     }
   },
   "gates": {
@@ -1414,11 +1419,13 @@
       "curve": 1.6
     },
     "hush": 0.82,
-    "fire": 1.0
+    "fire": 1.0,
+    "ash": 0.5
   },
   "timing": {
     "manifestRefreshInterval": 0.4,
-    "toastDefaultMs": 4600
+    "toastDefaultMs": 4600,
+    "saveSeconds": 6
   },
   "render": {
     "maxPixelRatio": 1.7,
@@ -1454,7 +1461,7 @@
   "mobile": {
     "_note": "What a phone starts at, applied immediately instead of waiting to measure a stutter the player has already seen. These are RENDER-ONLY reductions: the world is still generated in full, so a phone and a desktop see the same rocks in the same places — only fewer of them are drawn. Set 'force' to true or false to override the automatic detection while testing on a desktop.",
     "force": null,
-    "maxPixelRatio": 1.5,
+    "maxPixelRatio": 1.35,
     "grassMultiplier": 0.3,
     "jungleMultiplier": 0.45,
     "striderMultiplier": 0.4,
@@ -1472,7 +1479,8 @@
     },
     "lookSensitivity": 0.006,
     "pitchSensitivity": 0.005,
-    "_jungleNote": "jungleMultiplier is a render-only reduction: the jungle is generated in full and fewer instances are drawn. Raise toward 1.0 for a denser jungle on a phone, lower it if the frame rate suffers; it is five draw calls either way."
+    "_jungleNote": "jungleMultiplier is a render-only reduction: the jungle is generated in full and fewer instances are drawn. Raise toward 1.0 for a denser jungle on a phone, lower it if the frame rate suffers; it is five draw calls either way.",
+    "lensSamples": 2
   },
   "props": {
     "_note": "Water and frost surfaces. water.depth is how far the surface sits above the LOWEST ground inside its radius — raise it and the pool spreads and deepens, lower it and it shrinks to nothing. frost.lift is how far the sheet floats above the ground it lies on.",
@@ -1778,7 +1786,7 @@
       "gain": 2.2
     },
     "clear": {
-      "camp": 6,
+      "camp": 9.6,
       "grave": 3.2,
       "site": 4.5,
       "shelter": 9,
@@ -1879,7 +1887,7 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-28 #33 · the way off",
+  "buildStamp": "BUILD 12-28 #34 · camp five",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -1958,6 +1966,11 @@
       "aside": 1.0,
       "turn": 0.7,
       "lift": 0.13
+    },
+    "camp": {
+      "x": -500,
+      "off": -6.6,
+      "lamp": 1.15
     }
   },
   "fire": {
