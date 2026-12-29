@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=37";
+import * as tex from "./textures.js?v=38";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -212,7 +212,7 @@ export function lightUniforms(){
   }, {});
   const e = (config.world.sunElevationDeg || 0) * Math.PI / 180, L = G.dapple;
   shared = { uDapple: { value: map }, uSway: { value: 0 }, uCover: { value: 1 },
-             uSun: { value: new THREE.Vector4(1 / Math.tan(e), Math.sin(e), 1 / L.size, map ? L.floor : 1) }, uGain: { value: L.gain }, uFire: { value: -1e5 }, uGrow: { value: new THREE.Vector4(0, 0, 0, 9) } };
+             uSun: { value: new THREE.Vector4(1 / Math.tan(e), Math.sin(e), 1 / L.size, map ? L.floor : 1) }, uGain: { value: L.gain }, uFire: { value: -1e5 }, uGrow: { value: new THREE.Vector4(0, 0, 0, 9) }, uSoft: { value: null }, uSoftAt: { value: new THREE.Vector4(0, 1, 1, 0) }, uTrail: { value: cutUniforms().uLane.value }, uTrailAt: cutUniforms().uLaneAt };
   return shared;
 }
 export function setFire(x){ lightUniforms().uFire.value = x; }
@@ -223,6 +223,11 @@ export const DAPPLE_GLSL = `
 uniform sampler2D uDapple; uniform float uSway, uCover, uGain, uFire; uniform vec4 uSun, uGrow;
 // how burnt this point is, 0 to 1. uFire is where the front of the burn stands (world/fire.js)
 float charred(vec3 w){ if(uFire < -9e4) return 0.0; return clamp((uFire - w.x + sin(w.z * .9 + w.y) * 1.4 + sin(w.z * 3.1 + w.x * 2.0) * .7 - w.y * .0) / 7.0, 0.0, 1.0); }
+uniform sampler2D uSoft; uniform highp sampler2D uTrail; uniform highp vec4 uSoftAt; uniform highp vec2 uTrailAt;
+// how much sky is lost here: r to the low growth, g to the trees (world/soft.js)
+vec2 lost(highp vec3 w){ if(uSoftAt.w <= 0.0) return vec2(0.0); highp float a = w.x - uTrailAt.x, i = floor(a);
+  highp float c = mix(texture2D(uTrail, vec2((i + .5) / uTrailAt.y, .5)).r, texture2D(uTrail, vec2((i + 1.5) / uTrailAt.y, .5)).r, a - i), v = (w.z - c) / uSoftAt.z + .5;
+  return v < 0.0 || v > 1.0 ? vec2(0.0) : texture2D(uSoft, vec2((w.x - uSoftAt.x) / uSoftAt.y, v)).rg * uSoftAt.w * smoothstep(0.0, .08, min(v, 1.0 - v)); }
 float grown(vec3 w){ return uGrow.z <= 0.0 ? 0.0 : 1.0 - smoothstep(uGrow.z - uGrow.w, uGrow.z, distance(w.xz, uGrow.xy) + sin(w.x * 1.7 + w.z * 2.3) * 1.2); }
 float speck(vec3 w){ return fract(sin(dot(floor(w * 52.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float dapple(vec3 w){
@@ -292,6 +297,7 @@ export function groundMaterial(){
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
         float dp = dapple(vW); reflectedLight.directDiffuse *= dp; reflectedLight.directSpecular *= dp;
         float cav = mix(.55, 1.0, smoothstep(.05, .5, hole)); reflectedLight.indirectDiffuse *= cav;
+        { vec2 lo = lost(vW) * (1.0 - charred(vW) * (1.0 - grown(vW))); reflectedLight.indirectDiffuse *= (1.0 - lo.r * .88) * (1.0 - lo.g * .45) * mix(vec3(1.0), vec3(.80, 1.08, .62), lo.r); reflectedLight.directDiffuse *= 1.0 - lo.r * .42; reflectedLight.directSpecular *= 1.0 - lo.r * .7; }
         // wet ground takes the colour of the lit haze ahead of it
         float fr = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 4.0);
         reflectedLight.indirectSpecular += vec3(${G.material.sky.map(g).join(",")}) * fr * gWet;`);

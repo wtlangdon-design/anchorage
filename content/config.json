@@ -1531,7 +1531,7 @@
     "jungleMultiplier": 0.45,
     "striderMultiplier": 0.4,
     "dustMultiplier": 0.25,
-    "textureScale": 0.5,
+    "textureScale": 0.75,
     "shadowMapSize": 512,
     "disableShadows": false,
     "fogDensityMultiplier": 1.35,
@@ -1545,9 +1545,10 @@
     "lookSensitivity": 0.006,
     "pitchSensitivity": 0.005,
     "_jungleNote": "jungleMultiplier is a render-only reduction: the jungle is generated in full and fewer instances are drawn. Raise toward 1.0 for a denser jungle on a phone, lower it if the frame rate suffers; it is five draw calls either way.",
-    "lensSamples": 2,
+    "lensSamples": 4,
     "puddleFrames": 4,
-    "fireExtra": 45
+    "fireExtra": 45,
+    "stillPixelRatio": 2.2
   },
   "props": {
     "_note": "Water and frost surfaces. water.depth is how far the surface sits above the LOWEST ground inside its radius — raise it and the pool spreads and deepens, lower it and it shrinks to nothing. frost.lift is how far the sheet floats above the ground it lies on.",
@@ -1680,7 +1681,10 @@
       0.006,
       -0.012
     ],
-    "grain": 0.022
+    "grain": 0.022,
+    "sharpen": 0.55,
+    "calmMs": 260,
+    "tooSlowMs": 62
   },
   "opening": {
     "_note": "The film at the start. What plays, for how long, and its captions are in story.json under briefing; these are how it plays.",
@@ -1952,9 +1956,10 @@
       "reach": 13,
       "drift": 0.6,
       "dark": 0.72
-    }
+    },
+    "smoothEdges": true
   },
-  "buildStamp": "BUILD 12-29 #37 · it goes over",
+  "buildStamp": "BUILD 12-29 #38 · softer light",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2780,5 +2785,74 @@
         16
       ]
     ]
+  },
+  "soft": {
+    "_note": "Shade that is worked out once from where the plants stand (world/soft.js). metres: how fine. across: how wide a strip along the trail. plants: [metres of shade for each unit of size, how dark, 1 if it is a tree]. strength 0 turns it off. skylight: how much brighter the open sky is made, so that what is not in shade gains what the rest loses.",
+    "strength": 0.72,
+    "metres": 0.7,
+    "across": 56,
+    "plants": {
+      "treefern": [
+        1.0,
+        0.62,
+        0
+      ],
+      "understory": [
+        1.05,
+        0.66,
+        0
+      ],
+      "shrub": [
+        1.0,
+        0.6,
+        0
+      ],
+      "fern": [
+        1.1,
+        0.6,
+        0
+      ],
+      "splitleaf": [
+        1.0,
+        0.6,
+        0
+      ],
+      "sapling": [
+        0.7,
+        0.4,
+        0
+      ],
+      "blades": [
+        0.9,
+        0.42,
+        0
+      ],
+      "stone": [
+        1.5,
+        0.7,
+        0
+      ],
+      "root": [
+        0.8,
+        0.35,
+        0
+      ],
+      "trunk": [
+        2.4,
+        0.72,
+        0
+      ],
+      "canopy": [
+        1.1,
+        0.3,
+        1
+      ],
+      "crown": [
+        1.1,
+        0.35,
+        1
+      ]
+    },
+    "skylight": 1.42
   }
 }

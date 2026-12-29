@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=37";
-import * as earth from "./floor.js?v=37";
-import { laneAt, baseAt as footing } from "./floor.js?v=37";
+import * as tex from "./textures.js?v=38";
+import * as earth from "./floor.js?v=38";
+import { laneAt, baseAt as footing } from "./floor.js?v=38";
 
 // world/jungle.js — what fills the trail.
 //
@@ -261,15 +261,15 @@ function solidMaterial(name, tint){
 }
 function foliageMaterial(map, wind){
   const m = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: Number(J.sheen), shininess: 26 });
-  if(map){ m.map = map; m.alphaTest = J.alphaTest; }
+  if(map){ m.map = map; m.alphaTest = J.alphaTest; m.alphaToCoverage = !!J.smoothEdges; m.extensions = { derivatives: true }; }
   return edit(m, wind, !!map);
 }
 function edit(m, wind, leafy){
   const W = J.wind, g = n => Number(n).toFixed(5);
   m.onBeforeCompile = sh => {
-    sh.uniforms.uT = { value: 0 }; Object.assign(sh.uniforms, earth.lightUniforms());
+    sh.uniforms.uT = { value: 0 }; sh.uniforms.uLow = { value: m.userData.low === false ? 0 : 1 }; Object.assign(sh.uniforms, earth.lightUniforms());
     // coming back after the fire: nothing, and then up, a little too far, and settled
-    sh.vertexShader = "varying vec3 vW; varying float vGrown; uniform vec4 uGrow; uniform float uFire;\n" + sh.vertexShader.replace("#include <project_vertex>", `
+    sh.vertexShader = "varying vec3 vW; varying float vGrown; uniform vec4 uGrow; uniform float uFire; uniform float uLow; varying float vLost;\n" + earth.DAPPLE_GLSL.replace("uniform float uSway, uCover, uGain, uFire; uniform vec4 uSun, uGrow;", "uniform float uSway, uCover, uGain; uniform vec4 uSun;") + sh.vertexShader.replace("#include <project_vertex>", `
        vGrown = 0.0;
        #ifdef USE_INSTANCING
          if(uGrow.z > 0.0){ vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float gd = distance(root.xz, uGrow.xy) + fract(sin(dot(root.xz, vec2(12.9898, 78.233))) * 43758.5453) * 5.0;
@@ -277,8 +277,10 @@ function edit(m, wind, leafy){
            ${leafy ? "float up = vGrown * (1.0 + .16 * sin(vGrown * 3.1416)); transformed *= vec3(up * up, up, up * up);" : ""} }
        #endif
        #include <project_vertex>
+       vLost = 0.0;
        #ifdef USE_INSTANCING
          vW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+         { vec3 rt = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec2 lo = lost(vec3(vW.x, 0.0, vW.z)); float up = vW.y - rt.y; vLost = uLow > .5 ? (lo.r * .9 + .22 * step(.001, uSoftAt.w)) * (1.0 - smoothstep(.05, 1.9, up)) + lo.g * .25 : 0.0; }
        #else
          vW = (modelMatrix * vec4(transformed, 1.0)).xyz;
        #endif`);
@@ -291,7 +293,7 @@ function edit(m, wind, leafy){
          transformed.y += sin(uT * ${g(W.speed * 1.7)} + ph * 1.7 + position.x * 3.0) * bend * 0.5;
          transformed.z += cos(uT * ${g(W.speed * .8)} + ph * 1.3) * bend * 0.7;
        #endif`);
-    let fs = "varying vec3 vW; varying float vGrown;\n" + earth.DAPPLE_GLSL + sh.fragmentShader;
+    let fs = "varying vec3 vW; varying float vGrown; varying float vLost;\n" + earth.DAPPLE_GLSL + sh.fragmentShader;
     if(leafy){
       // the map is premultiplied so its edges do not go dark as it shrinks with distance
       fs = fs.replace("#include <map_fragment>",
@@ -300,6 +302,8 @@ function edit(m, wind, leafy){
          #ifdef USE_FOG
            if(fogDepth < ${g(J.nearFade)} && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > fogDepth / ${g(J.nearFade)}) discard;
          #endif`);
+      // the edge of a leaf is part-covered, not there or not there: the samples share it out
+      if(m.alphaToCoverage) fs = fs.replace("#include <alphatest_fragment>", `{ float ae = (diffuseColor.a - ${g(J.alphaTest)}) / max(fwidth(diffuseColor.a), .0001) + .5; if(ae < .06) discard; diffuseColor.a = clamp(ae, 0.0, 1.0); }`);
       // a leaf is lit the same from either face: its normals already lean up toward the sky
       fs = fs.replace("#include <normal_fragment_begin>", "float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;");
       // the vein and the blade do not shine alike
@@ -317,6 +321,7 @@ function edit(m, wind, leafy){
     // between you and the sun is a lamp
     fs = fs.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
       float dp = dapple(vW); reflectedLight.directDiffuse *= dp; reflectedLight.directSpecular *= dp;
+      { float lo = clamp(vLost, 0.0, 1.0); reflectedLight.indirectDiffuse *= (1.0 - lo * .85) * mix(vec3(1.0), vec3(.86, 1.06, .70), lo); reflectedLight.directDiffuse *= 1.0 - lo * .5; reflectedLight.directSpecular *= 1.0 - lo * .8; }
       ${leafy ? `#if NUM_DIR_LIGHTS > 0
         vec3 sunV = directionalLights[0].direction; float through = max(dot(-normal, sunV), 0.0) * .6 + pow(max(dot(-normalize(vViewPosition), sunV), 0.0), 3.0) * .8;
         reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(${J.throughLeaf.map(g).join(",")}) * through * dp * ${g(J.translucency)};
@@ -324,7 +329,7 @@ function edit(m, wind, leafy){
     sh.fragmentShader = fs;
     shaders.push(sh);
   };
-  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "h";
+  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "i" + (m.alphaToCoverage ? 1 : 0);
   return m;
 }
 
@@ -567,6 +572,7 @@ function place(count, pick, rand_ = rand){
   return out;
 }
 
+const HIGH = ["canopy", "crown", "climber", "hanging", "vine", "trunk"];      // rooted in the air, or too tall to sit in anything's shade
 function build(name, geo, mat, list, opt = {}){
   // One central bound for every layer. Anything non-finite is dropped too: a NaN in an
   // instance matrix silently kills the whole draw call, not just that instance.
@@ -579,7 +585,7 @@ function build(name, geo, mat, list, opt = {}){
   for(const o of list){ const k = Math.floor(o.x / size); if(!chunks.has(k)) chunks.set(k, []); chunks.get(k).push(o); }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(),
         v = new THREE.Vector3(), sc = new THREE.Vector3();
-  let depth = null;
+  mat.userData.low = !HIGH.includes(name); let depth = null;
   if(opt.cast && mat.map) depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: J.alphaTest });
   for(const [k, items] of chunks){
     const im = new THREE.InstancedMesh(geo, mat, items.length);
@@ -811,6 +817,8 @@ export function setGrowth(dawnLineX, animT, cam){
 
 // Burnt off: what is not there throws no shadow. While it is coming back its shadow waits for it.
 export function ashen(gone, back){ for(const l of layers){ if(l.cast === undefined) l.cast = l.mesh.castShadow; if(l.name === "trunk" || l.name === "stone") continue; l.gone = gone; l.mesh.castShadow = back ? l.cast : false; } }
+// every plant that was placed, for the light to be worked out from (world/soft.js)
+export const placed = () => layers;
 // The small stuff a puddle need not mirror: it doubles the cost and nobody can see it.
 export function smallLayers(){
   return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine" && l.name !== "splitleaf" && l.name !== "sapling" && l.name !== "climber").map(l => l.mesh);

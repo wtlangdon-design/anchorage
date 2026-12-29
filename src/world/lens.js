@@ -7,7 +7,7 @@
 //
 // If anything fails to build, or the machine is too slow, draw() is just renderer.render.
 
-let THREE, renderer, L, on = false, rt = null, a = null, b = null, rays = null, quad = null, qs = null, qc = null, M = null;
+let THREE, renderer, L, on = false, rt = null, moving = null, share = 1, seen = null, calm = 0, slow = 0, then = 0, a = null, b = null, rays = null, quad = null, qs = null, qc = null, M = null;
 
 export function initLens(config, deps){
   THREE = deps.THREE; renderer = deps.renderer; L = config.lens;
@@ -29,32 +29,41 @@ export function initLens(config, deps){
         { t: { value: null }, d: { value: new THREE.Vector2() } }),
       rays: mat(`uniform sampler2D t; uniform vec2 s; uniform float j; void main(){ vec2 d = (s - u) * ${g(L.rayLength / 28)}; vec2 q = u + d * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); vec3 c = vec3(0.0); float w = 1.0;
         for(int i = 0; i < 28; i++){ c += texture2D(t, q).rgb * w; w *= .955; q += d; } gl_FragColor = vec4(c / 14.0, 1.0); }`, { t: { value: null }, s: { value: new THREE.Vector2() }, j: { value: 0 } }),
-      out: mat(`uniform sampler2D t, bl, ry; uniform float r, n; void main(){
+      out: mat(`uniform vec2 px; uniform sampler2D t, bl, ry; uniform float r, n; void main(){
         vec2 e = u - .5; float k = dot(e, e); vec2 o = e * k * ${g(L.fringe)};
         vec3 c = vec3(texture2D(t, u + o).r, texture2D(t, u).g, texture2D(t, u - o).b);
+        { vec3 near = (texture2D(t, u + vec2(px.x, 0.0)).rgb + texture2D(t, u - vec2(px.x, 0.0)).rgb + texture2D(t, u + vec2(0.0, px.y)).rgb + texture2D(t, u - vec2(0.0, px.y)).rgb) * .25; c += clamp((c - near) * ${g(L.sharpen)}, -.09, .09); }
         vec3 x = texture2D(bl, u).rgb * ${g(L.bloom)} + texture2D(ry, u).rgb * vec3(1.0, .90, .68) * r;
         c = 1.0 - (1.0 - c) * (1.0 - clamp(x, 0.0, 1.0));                                      // screened, so it never clips
         float l = dot(c, vec3(.299, .587, .114));
         c = mix(vec3(l), c, ${g(L.saturation)}); c = mix(c, c * c * (3.0 - 2.0 * c), ${g(L.contrast)});
         c += mix(vec3(${L.shadowTint.map(g).join(",")}), vec3(${L.lightTint.map(g).join(",")}), smoothstep(.0, .75, l));
         c += (fract(sin(dot(gl_FragCoord.xy + n, vec2(12.9898, 78.233))) * 43758.5453) - .5) * ${g(L.grain)};
-        gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, bl: { value: null }, ry: { value: null }, r: { value: 0 }, n: { value: 0 } })
+        gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, bl: { value: null }, ry: { value: null }, r: { value: 0 }, n: { value: 0 }, px: { value: new THREE.Vector2(1, 1) } })
     };
+    if(deps.phone && deps.share < 1){ share = deps.share; moving = rt.clone(); if(moving.isWebGLMultisampleRenderTarget) moving.samples = rt.samples; moving.texture.encoding = THREE.sRGBEncoding; }
     on = true;
   } catch(e){ on = false; }
 }
 const pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(qs, qc); };
 const size = { x: 0, y: 0 };
+// On a phone the picture is drawn small while he moves and at the full fineness of the screen once
+// he stops to look. If the phone cannot keep up with that, it is not asked again.
+function which(cam, v){
+  if(!moving || share >= 1) return rt; const p = cam.position, q = cam.quaternion, now = performance.now(), dt = now - then; then = now;
+  const same = seen && Math.abs(p.x - seen[0]) + Math.abs(p.y - seen[1]) + Math.abs(p.z - seen[2]) < .004 && Math.abs(q.x - seen[3]) + Math.abs(q.y - seen[4]) + Math.abs(q.z - seen[5]) + Math.abs(q.w - seen[6]) < .0008; seen = [p.x, p.y, p.z, q.x, q.y, q.z, q.w];
+  calm = same ? calm + dt : 0; if(calm > L.calmMs + 500 && slow < 40) slow += dt > L.tooSlowMs ? 1 : -.2; return calm > L.calmMs && slow < 40 ? rt : moving;
+}
 
 // sun: a world position, or null when there is none in this scene.
 export function draw(scene, cam, sun){
   if(!on){ renderer.setRenderTarget(null); renderer.render(scene, cam); return; }
   const v = renderer.getDrawingBufferSize(new THREE.Vector2()), auto = renderer.shadowMap.autoUpdate;
-  if(v.x !== size.x || v.y !== size.y){ size.x = v.x; size.y = v.y; rt.setSize(v.x, v.y); const w = Math.max(2, v.x >> 2), h = Math.max(2, v.y >> 2); for(const t of [a, b, rays]) t.setSize(w, h); }
-  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+  if(v.x !== size.x || v.y !== size.y){ size.x = v.x; size.y = v.y; rt.setSize(v.x, v.y); if(moving) moving.setSize(Math.round(v.x * share), Math.round(v.y * share)); const w = Math.max(2, v.x >> 2), h = Math.max(2, v.y >> 2); for(const t of [a, b, rays]) t.setSize(w, h); }
+  const to = which(cam, v); renderer.setRenderTarget(to); renderer.clear(); renderer.render(scene, cam);
   renderer.shadowMap.autoUpdate = false;
   const w = a.width, h = a.height;
-  M.bright.uniforms.t.value = rt.texture; M.bright.uniforms.p.value.set(1 / v.x, 1 / v.y); pass(M.bright, a);
+  M.bright.uniforms.t.value = to.texture; M.bright.uniforms.p.value.set(1 / v.x, 1 / v.y); pass(M.bright, a);
   let power = 0;
   if(sun){
     const p = sun.clone().project(cam), d = new THREE.Vector3(); cam.getWorldDirection(d);
@@ -65,7 +74,7 @@ export function draw(scene, cam, sun){
   for(let i = 0; i < 2; i++){ const s = 1 + i * 1.6;
     M.blur.uniforms.t.value = a.texture; M.blur.uniforms.d.value.set(s / w, 0); pass(M.blur, b);
     M.blur.uniforms.t.value = b.texture; M.blur.uniforms.d.value.set(0, s / h); pass(M.blur, a); }
-  const u = M.out.uniforms; u.t.value = rt.texture; u.bl.value = a.texture; u.ry.value = rays.texture; u.r.value = power; u.n.value = (performance.now() * .06 | 0) % 97;
+  const u = M.out.uniforms; u.t.value = to.texture; u.px.value.set(1 / to.width, 1 / to.height); u.bl.value = a.texture; u.ry.value = rays.texture; u.r.value = power; u.n.value = (performance.now() * .06 | 0) % 97;
   pass(M.out, null);
   renderer.shadowMap.autoUpdate = auto;
 }
