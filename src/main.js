@@ -14,48 +14,48 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=35";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=35";
-import * as terrain from "./world/terrain.js?v=35";
-import * as sky from "./world/sky.js?v=35";
-import * as grass from "./world/grass.js?v=35";
-import * as jungle from "./world/jungle.js?v=35";
-import * as minimap from "./ui/minimap.js?v=35";
-import * as floor from "./world/floor.js?v=35";
-import * as lens from "./world/lens.js?v=35";
-import * as opening from "./ui/opening.js?v=35";
-import * as debug from "./ui/debug.js?v=35";
-import * as fauna from "./world/fauna.js?v=35";
-import * as props from "./world/props.js?v=35";
-import * as sound from "./world/sound.js?v=35";
-import * as traces from "./game/traces.js?v=35";
-import * as gates from "./game/gates.js?v=35";
-import * as disc from "./ui/disc.js?v=35";
-import * as air from "./world/air.js?v=35";
-import * as fire from "./world/fire.js?v=35";
-import * as discs from "./game/discs.js?v=35";
-import * as homeward from "./game/homeward.js?v=35";
-import * as save from "./game/save.js?v=35";
-import * as camp from "./game/camp.js?v=35";
-import * as slide from "./player/slide.js?v=35";
-import * as surveys from "./game/surveys.js?v=35";
-import * as camps from "./game/camps.js?v=35";
-import * as parting from "./game/parting.js?v=35";
-import * as lamp from "./world/lamp.js?v=35";
-import * as textures from "./world/textures.js?v=35";
-import { applyWorldScale } from "./world/scale.js?v=35";
-import { initGait, poseFor } from "./player/gait.js?v=35";
-import * as rig from "./player/rig.js?v=35";
-import * as controller from "./player/controller.js?v=35";
-import * as suit from "./player/suit.js?v=35";
-import * as clock from "./game/clock.js?v=35";
-import * as manifest from "./game/manifest.js?v=35";
-import * as story from "./game/story.js?v=35";
-import * as hud from "./ui/hud.js?v=35";
-import * as compass from "./ui/compass.js?v=35";
-import * as chart from "./ui/chart.js?v=35";
-import * as panels from "./ui/panels.js?v=35";
-import * as touch from "./ui/touch.js?v=35";
+import { initNoise, rand, fbm } from "./world/noise.js?v=36";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=36";
+import * as terrain from "./world/terrain.js?v=36";
+import * as sky from "./world/sky.js?v=36";
+import * as grass from "./world/grass.js?v=36";
+import * as jungle from "./world/jungle.js?v=36";
+import * as minimap from "./ui/minimap.js?v=36";
+import * as floor from "./world/floor.js?v=36";
+import * as lens from "./world/lens.js?v=36";
+import * as opening from "./ui/opening.js?v=36";
+import * as debug from "./ui/debug.js?v=36";
+import * as fauna from "./world/fauna.js?v=36";
+import * as props from "./world/props.js?v=36";
+import * as sound from "./world/sound.js?v=36";
+import * as traces from "./game/traces.js?v=36";
+import * as gates from "./game/gates.js?v=36";
+import * as disc from "./ui/disc.js?v=36";
+import * as air from "./world/air.js?v=36";
+import * as fire from "./world/fire.js?v=36";
+import * as discs from "./game/discs.js?v=36";
+import * as homeward from "./game/homeward.js?v=36";
+import * as save from "./game/save.js?v=36";
+import * as camp from "./game/camp.js?v=36";
+import * as slide from "./player/slide.js?v=36";
+import * as surveys from "./game/surveys.js?v=36";
+import * as camps from "./game/camps.js?v=36";
+import * as parting from "./game/parting.js?v=36";
+import * as lamp from "./world/lamp.js?v=36";
+import * as textures from "./world/textures.js?v=36";
+import { applyWorldScale } from "./world/scale.js?v=36";
+import { initGait, poseFor } from "./player/gait.js?v=36";
+import * as rig from "./player/rig.js?v=36";
+import * as controller from "./player/controller.js?v=36";
+import * as suit from "./player/suit.js?v=36";
+import * as clock from "./game/clock.js?v=36";
+import * as manifest from "./game/manifest.js?v=36";
+import * as story from "./game/story.js?v=36";
+import * as hud from "./ui/hud.js?v=36";
+import * as compass from "./ui/compass.js?v=36";
+import * as chart from "./ui/chart.js?v=36";
+import * as panels from "./ui/panels.js?v=36";
+import * as touch from "./ui/touch.js?v=36";
 
 const THREE = window.THREE;
 
@@ -70,8 +70,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=35").then(r => r.json()),
-    fetch("content/story.json?v=35").then(r => r.json())
+    fetch("content/config.json?v=36").then(r => r.json()),
+    fetch("content/story.json?v=36").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -93,7 +93,6 @@ function init() {
   document.body.appendChild(renderer.domElement);
   renderer.domElement.style.position = "fixed"; renderer.domElement.style.inset = "0";
   scene = new THREE.Scene();
-  lens.initLens(config, { THREE, renderer });
   scene.fog = new THREE.FogExp2(Number(config.render.fogColour), config.render.fogDensity);
   const camCfg = config.player.camera;
   // far follows the fog down. Under FogExp2 at 0.055 nothing past ~40 m contributes a
@@ -140,7 +139,9 @@ function init() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, config.mobile.maxPixelRatio));
     if (config.mobile.disableShadows) renderer.shadowMap.enabled = false;
     scene.fog.density *= config.mobile.fogDensityMultiplier;
+    config.ground.puddle.everyFrames = config.mobile.puddleFrames;      // a new reflection every so many frames
   }
+  lens.initLens(config, { THREE, renderer, phone: onMobile });
 
   // ---- pure cores ----
   initClimate(config.climate);
@@ -321,8 +322,8 @@ function init() {
   homeward.initHomeward(config, story_data, { THREE, scene, S, sound, figure: opening.figure, play: opening.play, showMsg: panels.showMsg, toast: hud.toast, esc: hud.esc, manifest, storyMod: story, turn: clock.turn, say: traces.say, finished: save.stop });
   homeward.buildHomeward();               // no draws
   camp.initCamp(config, { THREE, scene, S }); camp.buildCamp();     // no draws
-  surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.say, finish: panels.finishSurvey }); surveys.buildSurveys();                    // no draws
-  camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.say, showMsg: panels.showMsg, unlock: discs.unlock }); camps.buildCamps();                       // no draws
+  surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.sayNow, finish: panels.finishSurvey }); surveys.buildSurveys();                    // no draws
+  camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, showMsg: panels.showMsg, unlock: discs.unlock }); camps.buildCamps();                       // no draws
   parting.initParting(config, story_data, { THREE, scene, S, sound, say: traces.say, figure: opening.figure, file: story.file }); parting.buildParting();                      // no draws
   air.initAir(config, { THREE, scene }); air.buildAir();       // no draws
   fire.initFire(config, { THREE, scene });
@@ -348,7 +349,7 @@ function interact() {
   // his camp, and hers after it: the same piece, because it is the same mistake
   if (t.k === "camp") { sound.cue("camp"); sound.setMood("unease"); return story.readCamp(t.o); }
   if (t.k === "last") { sound.cue("camp"); return story.readLast(); }
-  if (t.k === "home") return homeward.doHome(t.o, traces.say);
+  if (t.k === "home") return homeward.doHome(t.o, traces.sayNow);
   if (t.k === "disc") return discs.readDisc(t.o);
   if (t.k === "trace") return traces.readTrace(t.o);
 }

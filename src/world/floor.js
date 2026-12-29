@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=35";
+import * as tex from "./textures.js?v=36";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -391,8 +391,9 @@ export function updateFloor(renderer, cam, animT, cover, hide){
   const pos = cam.position, dir = new THREE.Vector3(); cam.getWorldDirection(dir);
   c.fov = cam.fov; c.aspect = cam.aspect; c.near = cam.near; c.far = G.puddle.mirrorFar; c.updateProjectionMatrix();
   c.position.set(pos.x, 2 * y - pos.y, pos.z); c.up.set(0, -1, 0); c.lookAt(pos.x + dir.x, 2 * y - pos.y - dir.y, pos.z + dir.z); c.updateMatrixWorld();
-  mirror.m.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+  // not every frame: the picture keeps the projection it was drawn with until the next one
   if(mirror.tick++ % G.puddle.everyFrames) return;
+  mirror.m.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   // only what stands above the water
   mirror.plane.set(new THREE.Vector3(0, 1, 0), -(y + .02));
   const was = [renderer.getRenderTarget(), renderer.clippingPlanes, renderer.shadowMap.autoUpdate], hid = hide().concat(puddles.map(p => p.mesh), [...chunks.values()]).filter(o => o && o.visible);

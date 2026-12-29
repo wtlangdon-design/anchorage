@@ -1,7 +1,7 @@
 {
   "_readme": "Every word the game says. Edit anything in here freely — nothing in this file is code. Two rules: keep the double quotes at the start and end of each block of text, and if you need a line break inside a paragraph use <br><br>. Text in <em>...</em> comes out in the warm dawn colour. HTML attributes use single quotes on purpose so you never have to escape anything.",
   "briefing": {
-    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption, or a list of captions that share the shot. Shots available: fleet, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Any screen can have a \"backdrop\" shot behind it. The naming beat comes last, on the trail itself; it may carry an \"arrival\", shots to play before the player can move.",
+    "_note": "The opening, as an ordered list. Add, cut, reorder or rewrite freely — the game reads this array and nothing else. One beat must keep \"kind\":\"naming\" or the world can never be named and the game cannot start. \"kind\":\"commission\" is the screen with the name and ship fields. Everything else is \"kind\":\"text\". \"kind\":\"film\" is a list of shots played by the game: each has a shot name, seconds, and an optional caption, or a list of captions that share the shot. Shots available: fleet, away, sleepers, pod, corridor, suit, cockpit, planet, entry, black, and world (the real trail, at [x, z, turn, tilt, how many metres it creeps forward]). Any screen can have a \"backdrop\" shot behind it. The naming beat comes last, on the trail itself; it may carry an \"arrival\", shots to play before the player can move.",
     "beats": [
       {
         "id": "commission",
@@ -37,13 +37,17 @@
             "seconds": 6
           },
           {
-            "shot": "corridor",
+            "shot": "away",
             "seconds": 7,
-            "caption": "You were sent ahead. One ship. One surveyor."
+            "caption": [
+              "You are not with them.",
+              "You were sent ahead, alone, in a small ship of your own."
+            ]
           },
           {
             "shot": "suit",
-            "seconds": 5.5
+            "seconds": 5.5,
+            "caption": "There is nobody else aboard."
           },
           {
             "shot": "cockpit",
@@ -826,7 +830,7 @@
     },
     "season": {
       "prompt": "look at the gauge",
-      "promptChoose": "write this one down",
+      "promptChoose": "write down {owner}'s",
       "owners": [
         "RUIZ",
         "VANTAA",

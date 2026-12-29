@@ -15,7 +15,7 @@ export function initLens(config, deps){
   try {
     const gl2 = renderer.capabilities.isWebGL2, o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     rt = gl2 && L.samples ? new THREE.WebGLMultisampleRenderTarget(4, 4, Object.assign({ format: THREE.RGBAFormat }, o)) : new THREE.WebGLRenderTarget(4, 4, o);
-    if(rt.isWebGLMultisampleRenderTarget) rt.samples = L.samples;
+    if(rt.isWebGLMultisampleRenderTarget) rt.samples = deps.phone ? config.mobile.lensSamples : L.samples;
     rt.texture.encoding = THREE.sRGBEncoding;       // so the frame arrives exactly as it would on the screen
     a = new THREE.WebGLRenderTarget(4, 4, o); b = new THREE.WebGLRenderTarget(4, 4, o); rays = new THREE.WebGLRenderTarget(4, 4, o);
     for(const t of [a, b, rays]) t.texture.wrapS = t.texture.wrapT = THREE.ClampToEdgeWrapping;

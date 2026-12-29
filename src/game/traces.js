@@ -11,8 +11,8 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=35";
-import { stalk } from "./gates.js?v=35";
+import { laneCentre, surface } from "../world/floor.js?v=36";
+import { stalk } from "./gates.js?v=36";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
@@ -139,6 +139,8 @@ const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": 
 const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named()));
 // the last place he put a name to himself
 const named = () => { const l = S.log.filter(e => S.named && S.named.includes(e.name)); return l.length ? l[l.length - 1].name : ""; };
+// something he has just done: what it says about that does not wait its turn
+export function sayNow(lines){ queue.length = 0; if(line) line.t = 0; wait = 0; say(lines); }
 export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
 
 // Every point on the figure becomes a flake where it was, and then they fall, head first.

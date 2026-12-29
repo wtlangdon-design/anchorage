@@ -14,8 +14,8 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { surface } from "../world/floor.js?v=35";
-import { mats, add, V, creeper } from "./homeward.js?v=35";
+import { surface } from "../world/floor.js?v=36";
+import { mats, add, V, creeper } from "./homeward.js?v=36";
 
 let THREE, scene, S, C, T, manifest, say, sound, finish, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };
@@ -92,7 +92,7 @@ function buildSeason(c){
   W.gauges.forEach((d, i) => { const x = -2.1 + i * 1.05, tex = paint(256, 256, (q, w) => { q.fillStyle = "#d6cdb4"; q.beginPath(); q.arc(128, 128, 126, 0, 7); q.fill(); q.strokeStyle = q.fillStyle = "#2a231a"; for(let v = -80; v <= -30; v += 2){ const a = (v + 80) / 50 * 4.4 + 2.5, r0 = v % 10 ? 104 : 94; q.lineWidth = v % 10 ? 2 : 4; q.beginPath(); q.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); q.lineTo(128 + Math.cos(a) * 114, 128 + Math.sin(a) * 114); q.stroke(); }
       const a = (d.reads + 80) / 50 * 4.4 + 2.5; q.strokeStyle = "#9c2a12"; q.lineWidth = 7; q.lineCap = "round"; q.beginPath(); q.moveTo(128 - Math.cos(a) * 24, 128 - Math.sin(a) * 24); q.lineTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90); q.stroke(); q.beginPath(); q.arc(128, 128, 10, 0, 7); q.fill(); q.textAlign = "center"; q.font = "700 40px Georgia,serif"; q.fillText(String(d.reads).replace("-", "\u2212"), 128, 190); });
     add(g, new THREE.CylinderGeometry(.36, .36, .10, 40), K.metal, x, 1.34, .04, Math.PI / 2); add(g, new THREE.CircleGeometry(.325, 40), phong({ map: tex, emissive: 0x1c1812, emissiveMap: tex }), x, 1.34, .095); const tag = paint(256, 96, (q, w, hh) => { q.fillStyle = "#b9ad8c"; q.fillRect(0, 0, w, hh); q.fillStyle = "#2a231a"; q.font = "600 44px Georgia,serif"; q.textAlign = "center"; q.fillText(T.season.owners[i], w / 2, 62); }); add(g, new THREE.PlaneGeometry(.46, .17), phong({ map: tag, emissive: 0x1c1812, emissiveMap: tag, side: THREE.DoubleSide }), x, .76, .06, 0, 0, (h(i) - .5) * .12);
-    const o = thing("season", c.x + W.off[0] - x, c.z + W.off[1], 2.1, T.season.prompt, () => { if(!o.told){ o.told = true; o.label = T.season.promptChoose; say([T.season.tags[i]]); return; } i === W.answer ? solved("season") : (missed("season"), things.forEach(q => { if(q.id === "season"){ q.told = false; q.label = T.season.prompt; } })); }); });
+    const o = thing("season", c.x + W.off[0] - x, c.z + W.off[1], 2.1, T.season.prompt, () => { if(!o.told){ o.told = true; o.label = T.season.promptChoose.replace("{owner}", () => { const n = T.season.owners[i]; return n[0] + n.slice(1).toLowerCase(); }); say([T.season.tags[i]]); return; } i === W.answer ? solved("season") : (missed("season"), things.forEach(q => { if(q.id === "season"){ q.told = false; q.label = T.season.prompt; } })); }); });
   for(let i = 0; i < 26; i++){ const x = c.x + W.off[0] + (h(i) - .5) * 9, z = c.z + W.off[1] - 1 + (h(i + 40) - .5) * 5, k = .05 + h(i + 80) * .16, q = put(x, z); add(q, new THREE.IcosahedronGeometry(k, 0), phong({ color: 0xb9cdd2, transparent: true, opacity: .8, shininess: 120, specular: 0xffffff }), 0, k * .3, 0, h(i) * 3, h(i + 1) * 3, 0); }
 }
 export function buildSurveys(){ if(!C || typeof document === "undefined") return; const at = id => manifest.crit(id); buildSoil(at("soil")); buildWater(at("water")); buildRad(at("rad")); buildBio({ x: C.bio.at[0], z: C.bio.at[1] }); buildSite(at("site")); buildSeason(at("season")); }

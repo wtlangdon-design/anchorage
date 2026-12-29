@@ -8,6 +8,7 @@
 // recaption freely; an unknown shot name is skipped.
 //
 //   fleet      nine ships, running dark
+//   away       his own ship leaving them: small, and one man in the window
 //   sleepers   the hall of pods, lights coming on down its length
 //   pod        one of them, close
 //   corridor   the survey ship, a lamp that will not stay on
@@ -356,6 +357,23 @@ const MAKE = {
     return { scene: s, update(t, k){ blink.forEach(([b, i]) => { const p = (clock * .42 + h(i * 7)) % 1; b.material.opacity = p < .05 ? 1 : 0; });
       ships.forEach((g, i) => { const w = g.getObjectByName("wheel"); if(w) w.rotation.x = clock * .10 + i; });
       cam.position.set(13.5 - k * 7, 2.0 - k * .8, 12.5 - k * 1.2); cam.lookAt(-22 + k * 5, -.5 + k * .5, -17); cam.rotation.z += .07 - k * .02; } };
+  },
+
+  // the survey ship leaving: one lit window with one man in it, against a hull that carries thousands
+  away(){
+    const s = stage(0x000000); stars(s, 1500, 380, .7); const key = shadowed(new THREE.DirectionalLight(lin(0xfff0dc), 4.6), 15, 2048, 1, 120); key.position.set(20, 16, 30); s.add(key); s.add(key.target); s.add(new THREE.HemisphereLight(lin(0x3a5068), 0x000000, .22));
+    const big = shipModel(); big.position.set(-3, 3.4, -9); big.rotation.set(.5, .10, 0); s.add(big); const far = [[-46, -5, -60], [-20, 16, -84], [30, 13, -120]].map(p => { const g = shipModel(); g.position.set(...p); g.rotation.set(p[0], .08, 0); g.traverse(o => { o.castShadow = false; }); s.add(g); return g; });
+    const c = new THREE.Group(), white = worn(0xd6d4cc, 1, { metalness: .15 }), dark = sheet(0x2b2d30, 1), grey = worn(0x777a7e, 1, { metalness: .5 }), foil = std(0xb98a3c, { roughness: .34, metalness: 1, normalMap: foilNormal() }); s.add(c);
+    cyl(c, white, .235, .36, .40, 0, .30, 0, 0, 0, 0, 36); cyl(c, dark, .365, .365, .035, 0, .09, 0, 0, 0, 0, 36); cyl(c, white, .10, .235, .13, 0, .565, 0, 0, 0, 0, 30); cyl(c, foil, .35, .29, .22, 0, -.04, 0, 0, 0, 0, 28); cyl(c, dark, .08, .17, .16, 0, -.21, 0, 0, 0, 0, 24); cyl(c, grey, .008, .008, .34, .05, .78, 0, 0, 0, 0, 6);
+    for(let i = 0; i < 4; i++){ const q = i * Math.PI / 2 + .78, x = Math.cos(q), z = Math.sin(q); cable(c, grey, [[x * .33, .12, z * .33], [x * .46, -.04, z * .46], [x * .50, -.24, z * .50]], .014); cyl(c, grey, .06, .07, .018, x * .50, -.25, z * .50, 0, 0, 0, 16); }
+    // the window, and him in it
+    const at = .30, r = .36 - (at - .10) * .3125 + .006, w = new THREE.Group(); w.position.set(0, at, r); w.rotation.x = -.30; c.add(w); const rim = new THREE.Mesh(new THREE.TorusGeometry(.105, .016, 10, 36), grey); w.add(rim);
+    const pane = canvasTexture(256, 256, (g, W) => { const l = g.createRadialGradient(128, 90, 8, 128, 128, 150); l.addColorStop(0, "#ffe2ae"); l.addColorStop(1, "#8a4f1c"); g.fillStyle = l; g.fillRect(0, 0, W, W); g.fillStyle = "#120b07"; g.beginPath(); g.ellipse(128, 112, 32, 40, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(112, 140); g.lineTo(144, 140); g.bezierCurveTo(150, 172, 210, 168, 220, 256); g.lineTo(36, 256); g.bezierCurveTo(46, 168, 106, 172, 112, 140); g.fill(); });
+    w.add(new THREE.Mesh(new THREE.CircleGeometry(.10, 36), glow(0xffffff, { map: pane }))); const warmth = lamp(w, 0xffb866, .55, 0, 0, .03, .22), fire = lamp(c, 0xbfe0ff, 1.2, 0, -.34, 0, 0), core = lamp(c, 0xffffff, .42, 0, -.32, 0, 0), red = lamp(c, 0xff3a22, .3, .05, .95, 0, 0);
+    lightFromWithin(s, [3, 0, 6]);
+    return { scene: s, update(t, k){ for(const g of [big, ...far]){ const q = g.getObjectByName("wheel"); if(q) q.rotation.x = clock * .10; } const go = Math.max(0, (k - .55) / .45), run = go * go;
+      c.position.set(1.0 + k * 1.5 + run * 7, -1.15 - k * .35 + run * 1.7, 4.2 - k * .3 - run * 26); c.rotation.set(-run * .9, .25 - k * .35, -.10 - go * .75); const on = go > 0 ? Math.min(1, go * 9) * (.85 + .15 * Math.sin(t * 60)) : 0; fire.material.opacity = on * .8; core.material.opacity = on; fire.scale.setScalar(1.2 + run * 2.6); core.scale.setScalar(.42 + run * 1.1); red.material.opacity = (clock * .8) % 1 < .08 ? .9 : 0; warmth.material.opacity = .22;
+      cam.position.set(1.9 + k * .9, -1.05, 7.1 + k * .5); cam.lookAt(1.25 + k * 1.6 + run * 1.2, -.75 + run * .5, 0); drift(t, .7); } };
   },
 
   sleepers(){
