@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=34";
+import * as tex from "./textures.js?v=35";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=34";
+import * as terrainPath from "./terrain.js?v=35";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -547,7 +547,7 @@ export function buildPlaces(){
      new THREE.MeshLambertMaterial({color:0xdfe9ef, transparent:true, opacity:F.opacity}), true);}
   {const c=config.sites.soil;
    for(let i=0;i<44;i++){const a=rand()*6.28,d=rand()*76,s=.5+rand()*1.2;   // TODO(lead): soil rock count 44 and 76/.5/1.2 not in config
-     const b=new THREE.Mesh(roughRock(s),soilRockM);
+     const b=new THREE.Mesh(roughRock(s),soilRockM); if(d<config.sites.soil.clear+3) b.visible=false;   // room for the rack and the bank
      const x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;
      b.position.set(x,heightAt(x,z)+s*.3,z);b.rotation.set(rand()*3,rand()*3,rand()*3);put(b)}}
   CAMPS.forEach(cp=>{

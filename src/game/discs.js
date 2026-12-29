@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=34";
+import { laneCentre, surface } from "../world/floor.js?v=35";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [];
 
 export function initDiscs(config, st, deps){
@@ -17,13 +17,16 @@ export function buildDiscs(){
     if(d.kind === "capsule"){ // dropped ahead of him, from a ship that is still six years away
       const b = new THREE.Group(); b.rotation.set(.10, 0, -.16); b.position.y = -.06; g.add(b); add(b, new THREE.CylinderGeometry(.27, .31, .62, 28), white, 0, .36, 0); add(b, new THREE.CylinderGeometry(.275, .275, .07, 28), orange, 0, .54, 0); add(b, new THREE.SphereGeometry(.27, 28, 10, 0, 6.283, 0, 1.2), white, 0, .60, 0).scale.y = .55; add(b, new THREE.CylinderGeometry(.33, .30, .08, 28), dark, 0, .06, 0); for(let i = 0; i < 3; i++) add(b, new THREE.BoxGeometry(.05, .5, .03), dark, Math.cos(i * 2.09 + .5) * .36, .18, Math.sin(i * 2.09 + .5) * .36, Math.sin(i * 2.09 + .5) * .5, 0, -Math.cos(i * 2.09 + .5) * .5);
       const p = new THREE.Group(); p.position.set(-.29, .40, 0); p.rotation.z = 1.45; b.add(p); plate(p); hy = .86; }
+    else if(d.kind === "set"){ const p = new THREE.Group(); p.position.set(0, d.lift, 0); p.rotation.set(0, 0, .55); p.scale.setScalar(1.3); g.add(p); plate(p); hy = d.lift + .1; }
     else { add(g, new THREE.CylinderGeometry(.018, .026, .74, 7), wood, 0, .33, 0, .04, 0, .05); const p = new THREE.Group(); p.position.set(-.04, .70, 0); p.rotation.z = 1.05; p.scale.setScalar(1.5); g.add(p); plate(p); }
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.position.set(-.10, hy, 0); s.scale.setScalar(d.kind === "capsule" ? 1.1 : 1.0); g.add(s); d.spark = s; scene.add(g); }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.position.set(-.10, hy, 0); s.scale.setScalar(d.kind === "capsule" ? 1.1 : 1.0); g.add(s); d.spark = s; d.g = g; g.visible = !d.locked; scene.add(g); }
 }
 export function targetDisc(){
-  for(const d of list){ if(d.read) continue; const dx = d.x - S.px, dz = d.z - S.pz, r = Math.hypot(dx, dz); if(r <= d.r && (r < 1 || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / r > .45)) return { k: "disc", o: d, label: story.ui.promptScan }; }
+  for(const d of list){ if(d.read || d.locked) continue; const dx = d.x - S.px, dz = d.z - S.pz, r = Math.hypot(dx, dz); if(r <= d.r && (r < 1 || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / r > .45)) return { k: "disc", o: d, label: story.ui.promptScan }; }
   return null;
 }
+// a camp has given up its record (game/camps.js)
+export function unlock(id){ const d = list.find(q => q.id === id); if(d){ d.locked = false; if(d.g) d.g.visible = true; } }
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export function readDisc(d){
   d.read = true; if(sound) sound.cue("find");

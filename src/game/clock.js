@@ -17,7 +17,7 @@
 //
 // Nothing else in the codebase may move S.t; clock.test.js scans for it.
 
-let S, creep = 0, gap = 1, pace = 0, past = 0, lead = 0, dawn0 = 0, speed = 1, held = () => Infinity, onStart = null, furthest = -Infinity;
+let S, creep = 0, gap = 1, pace = 0, past = 0, lead = 0, dawn0 = 0, speed = 1, held = () => Infinity, easy = () => 1, onStart = null, furthest = -Infinity;
 
 export function initClock(config, story, deps){
   S = deps.S; lead = config.climate.dawnLead; dawn0 = config.climate.dawn0; speed = config.climate.dawnVelocity; furthest = -Infinity;
@@ -29,7 +29,8 @@ export function tick(dt, running){
   S.animT += dt;
   if(!running || !Number.isFinite(S.px)) return;
   const on = Math.max(0, S.px - furthest); furthest = Math.max(furthest, S.px); if(!Number.isFinite(on)) creep = 0;
-  creep = Math.min(gap + past, Math.max(0, creep - (Number.isFinite(on) ? on : 0)) + pace * dt); creep = Math.max(0, Math.min(creep, held() - furthest + gap)); S.front = furthest + creep - gap; S.near = Math.min(1, creep / gap);
+  creep = Math.max(0, creep - (Number.isFinite(on) ? on : 0)); creep = Math.max(creep, Math.min(gap + past, creep + pace * easy() * dt, held() - furthest + gap));   // held back, never pushed back
+  S.front = furthest + creep - gap; S.near = Math.min(1, creep / gap);
   S.t = Math.max(S.t, (furthest + lead + creep - dawn0) / speed);
 }
 
@@ -46,7 +47,8 @@ export function start(reason){
   if(onStart) onStart(S.clockStartReason);
   return true;
 }
-export function hold(f){ held = f; }
+// hold: the x it will not come past just now. ease: how fast it comes, 1 or less.
+export function hold(f, g){ held = f; if(g) easy = g; }
 export function started(){ return !!S.clockStarted; }
 export function onClockStart(cb){ onStart = cb; }
 

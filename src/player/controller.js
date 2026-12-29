@@ -3,6 +3,8 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
+import * as slide from "./slide.js?v=35";
+
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
 
@@ -26,7 +28,7 @@ export function applyLook(dx,dy,lookSens,pitchSens){
   S.camPitch=Math.max(c.minPitch,Math.min(c.maxPitch,S.camPitch+dy*(pitchSens||c.pitchSensitivity)));
 }
 
-let blocked=null;
+let blocked=null, drawn=null;
 export function initController(cfg, st, deps){
   config = cfg;
   story = st;
@@ -36,7 +38,7 @@ export function initController(cfg, st, deps){
   getPlayer = deps.getPlayer;
   getHands = deps.getHands;
   setHandPose = deps.setHandPose;
-  heightAt = deps.heightAt; blocked = deps.blocked;
+  heightAt = deps.heightAt; blocked = deps.blocked; drawn = deps.drawn;
   toast = deps.toast;
   visorEl = deps.visorEl;
   actions = deps.actions;
@@ -86,11 +88,16 @@ export function updateMovement(dt){
     if(keys.d||keys.arrowright)fx+=1;
   }
   const mag=Math.hypot(fx,fz),spd=running?p.sprintSpeed:p.walkSpeed;
+  if(slide.sliding()){                         // off his feet: the slope has him, and he can only steer
+    const m=Math.max(1,mag),cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
+    slide.tickSlide(dt,(cy*fz+sy*fx)/m,(-sy*fz+cy*fx)/m); S.speed+=(0-S.speed)*p.deceleration; return;
+  }
   if(mag>0){
     if(S.surveying){actions.cancelSurvey()}
     fx/=mag;fz/=mag;
     const cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
     const wx=cy*fz+sy*fx,wz=-sy*fz+cy*fx;
+    if(slide.tryStart(wx,wz,spd))return;
     const dx=wx*spd*dt, dz=wz*spd*dt;
     const y0=heightAt(S.px,S.pz);
     const walkable=(nx,nz)=>{
@@ -119,9 +126,13 @@ export function updateCamera(dt){
   const gy=heightAt(S.px,S.pz);
   getPlayer().visible=false;
   const k=Math.min(1,S.speed/config.gait.speedNormaliser);
-  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight+Math.sin(S.bob)*.035*k,S.pz);
+  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight-slide.drop()*config.player.slide.sit+Math.sin(S.bob)*.035*k,S.pz);
+  // close in against a bank the ground that is drawn stands higher than the ground he is on,
+  // and his eyes must never go under it
+  if(drawn) cam.position.y=Math.max(cam.position.y,drawn(S.px,S.pz)+camCfg.clear);
   const dir=new THREE.Vector3(Math.cos(S.camYaw),Math.sin(-S.camPitch)*1.25,-Math.sin(S.camYaw)); // TODO(lead): 1.25 pitch-look multiplier not in config
   cam.lookAt(cam.position.clone().add(dir));
+  slide.dress(dt);
   // Arms rest low and out of frame; the scanner comes up while surveying.
   if(setHandPose) setHandPose(S.surveying ? 1 : 0, S.bob, k, S.camYaw);
 }

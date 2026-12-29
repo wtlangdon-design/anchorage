@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=34";
-import * as earth from "./floor.js?v=34";
-import { laneAt, baseAt as footing } from "./floor.js?v=34";
+import * as tex from "./textures.js?v=35";
+import * as earth from "./floor.js?v=35";
+import { laneAt, baseAt as footing } from "./floor.js?v=35";
 
 // world/jungle.js — what fills the trail.
 //
@@ -120,7 +120,9 @@ function collectClear(){
   const B = config.traces && config.traces.places.board; if(B) for(const t of [0, .33, .66, 1]) out.push([B.x - t * 3, laneAt(B.x, plan(B.x)).z + B.off * (1 - t * .55), 1.15]);
   const H = config.homeward; if(H){ for(const p of H.suits) for(const t of [0, .5, 1]) out.push([p.x - t * 2, laneAt(p.x, plan(p.x)).z + p.off * (1 - t * .5), 1.25]); out.push([H.ship.x, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off, H.ship.clear]); out.push([H.ship.x - 6, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off * .6, H.ship.clear * .7]); }
   for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each
-  all(config.camps, c.camp); all(config.graves, c.grave); all(config.sites, c.site);
+  all(config.camps, c.camp); all(config.graves, c.grave); for(const k in config.sites){ const o = config.sites[k]; if(o && Number.isFinite(o.x)) out.push([o.x, o.z, o.clear || c.site]); }
+  const M = config.camps_; if(M) for(const k of ["c2", "c3", "c4"]) for(const [dx, off, r] of M[k].clear) out.push([M[k].x + dx, laneAt(M[k].x + dx, plan(M[k].x + dx)).z + off, r]);
+  const Q = config.parting; if(Q){ for(let i = 0; i < Q.roll.count; i++){ const x = Q.roll.x + i * Q.roll.every; out.push([x, plan(x).centre + Q.offset + Q.roll.off, 1.0]); } out.push([Q.book.x, plan(Q.book.x).centre + Q.offset + Q.book.off, 1.1], [Q.case.x, plan(Q.case.x).centre - Q.offset + Q.case.off, 1.6]); }
   out.push([config.shelter.x, config.shelter.z, c.shelter]);
   out.push([config.player.spawn.x, config.player.spawn.z, c.spawn]);
   return out;

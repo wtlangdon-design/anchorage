@@ -354,7 +354,14 @@
           "dropRun": 0,
           "dropTail": 0,
           "floorRelief": 0.9,
-          "canopy": 0.68
+          "canopy": 0.68,
+          "fork": {
+            "at": 0.1744186046511628,
+            "length": 116,
+            "run": 24,
+            "offset": 8,
+            "laneHalfWidth": 3.4
+          }
         }
       ],
       "_wallNote": "The inner ridge. run is how far out from the floor's edge the ridge takes to reach its top; the talus pair is a short walkable scree apron then a SQUARE ROOT face, whose gradient at the toe is what stops you. Nothing here contains you — the outer wall does — so these numbers are free to be whatever reads best.",
@@ -450,7 +457,7 @@
     },
     "dawn0": -880,
     "dawnLead": 290,
-    "_note_dawnLead": "THE BURN FOLLOWS HIM. The dawn line stays this many metres ahead of the furthest he has walked, so the burn is about 160 m behind him while he keeps going. If he stops it creeps up: creepSeconds is how long it takes to reach his heels if he does not take another step (180 is three minutes; bigger is gentler). creepPast is how many metres beyond him it will go.",
+    "_note_dawnLead": "THE BURN FOLLOWS HIM. The dawn line stays this many metres ahead of the furthest he has walked, so the burn is about 160 m behind him while he keeps going. If he stops it creeps up: creepSeconds is how long it takes to reach his heels if he does not take another step (180 is three minutes; bigger is gentler). creepPast is how many metres beyond him it will go. creepWorking: how much slower it comes while he is at a survey or a locked camp; and it stops short of those until they are done.",
     "takesPlaces": false,
     "dawnVelocity": 3.4,
     "lethal": 52,
@@ -466,7 +473,8 @@
     "shadeStepMetres": 24,
     "shadeSoftnessMetres": 7,
     "creepSeconds": 180,
-    "creepPast": 40
+    "creepPast": 40,
+    "creepWorking": 0.45
   },
   "player": {
     "spawn": {
@@ -492,7 +500,10 @@
       "lookSensitivity": 0.005,
       "pitchSensitivity": 0.004,
       "autoTurnRate": 1.3,
-      "firstPersonEyeHeight": 1.74
+      "firstPersonEyeHeight": 1.74,
+      "clear": 0.85,
+      "keepOff": 0.45,
+      "bank": 0.6
     },
     "_climbNote": "maxClimbGrade is the steepest ground the suit will take, as a rise over run: 0.8 is about 39 degrees. The canyon walls are far steeper than this, which is what keeps you in the canyon — there is no invisible wall anywhere in this game.",
     "maxClimbGrade": 0.8,
@@ -524,6 +535,24 @@
       "raiseRoll": 0.05,
       "glow": 0.1,
       "glowColour": "0xbfd8dc"
+    },
+    "slide": {
+      "_note": "Ground too steep to run down (player/slide.js). starts: how steep, as rise over run, before his feet go; drop: metres it must fall within ahead metres, so a bump does not do it. ends/up: how level, and how slow, before he is on his feet. sit: how far his eyes come down.",
+      "starts": 0.75,
+      "drop": 1.7,
+      "ahead": 3,
+      "feel": 0.7,
+      "ends": 0.32,
+      "up": 5,
+      "pull": 9.8,
+      "scrape": 2.6,
+      "air": 0.12,
+      "steer": 7,
+      "top": 13,
+      "sit": 0.85,
+      "lean": 0.16,
+      "shake": 0.022,
+      "bits": 22
     }
   },
   "gait": {
@@ -637,38 +666,44 @@
       "x": -140,
       "z": -24,
       "radius": 26,
-      "duration": 12
+      "duration": 12,
+      "clear": 7.5
     },
     "water": {
       "x": 50,
       "z": 104,
       "radius": 24,
-      "duration": 12
+      "duration": 12,
+      "clear": 7
     },
     "rad": {
       "x": 235,
       "z": 108,
       "radius": 48,
-      "duration": 12
+      "duration": 12,
+      "clear": 11
     },
     "bio": {
       "x": 742,
       "z": -4,
       "radius": 130,
       "duration": 12,
-      "followsBand": true
+      "followsBand": true,
+      "clear": 8
     },
     "site": {
       "x": 618,
       "z": -112,
       "radius": 70,
-      "duration": 12
+      "duration": 12,
+      "clear": 11.5
     },
     "season": {
       "x": 858,
       "z": 108,
       "radius": 30,
-      "duration": 12
+      "duration": 12,
+      "clear": 7
     },
     "_durationNote": "duration is how long a survey takes, in seconds, and it is the ONE cost the player cannot buy their way out of by sprinting. The arithmetic, because it is not obvious: a detour's walking cost scales with 1/speed, so sprint (9 m/s) pays 2.14x less for it than walk (4.2 m/s) — which means no amount of geometry can stop a sprinter taking every finding. Survey time is speed-neutral, so it is the only lever that makes the choice a choice. For a sprinter to be unable to take all six while a walker can still take two or three, duration has to exceed roughly (run - mainLine/sprint - allDetours/sprint) / 4. These were 3 seconds, which was a placeholder; run npm run balance after changing them and read the 'how many of the six' line rather than guessing.",
     "_bioNote": "bio is the biosphere and it is the one finding that MOVES: it is surveyed by catching up to the herd, whose x is pinned to the dawn line by striders.bandOffset. followsBand still means 'this objective is wherever the herd is', but it no longer means 'never lost'. The herd walks forward at the same speed as the dawn and eventually walks out past the far end of the path, and that is a real deadline the manifest counts down to — see manifest.bandDeadline(). striders.reachAtEnd is how close to the head of the path a survey can still be taken from."
@@ -765,7 +800,9 @@
       "Camp five, the hut": "hut",
       "An empty suit": "suit",
       "Another one": "suit",
-      "The name on the hull": "ship"
+      "The name on the hull": "ship",
+      "The roll": "sheet",
+      "A survey case": "find"
     },
     "palette": {
       "table": "#0c0b09",
@@ -1178,7 +1215,7 @@
     }
   },
   "gates": {
-    "_note": "Where the growth decides whether he may pass. tune is the wall he has to sing to: phrase is which of the five notes, counting from the lowest as 0, in order. fork is where the trail divides (its shape is in terrain.path, segment slot): whichever way he goes, the other grows shut at mouth and exit.",
+    "_note": "Where the growth decides whether he may pass. tune is the wall he has to sing to: phrase is which of the five notes, counting from the lowest as 0, in order. fork is where the trail divides (its shape is in terrain.path, segment slot): whichever way he goes, the other grows shut at mouth and exit. fork2 is the second time it divides (terrain.path, segment end).",
     "strands": 52,
     "height": 4.4,
     "stand": 4.4,
@@ -1226,10 +1263,17 @@
       "chosenAt": -896,
       "offset": 8,
       "half": 3.6
+    },
+    "fork2": {
+      "mouth": 929,
+      "exit": 1001,
+      "chosenAt": 941,
+      "offset": 8,
+      "half": 3.6
     }
   },
   "discs": {
-    "_note": "Voices cut into metal, lying beside the trail. camp says whose log it is (story.json camps, assets/voice). fleet is the message from the one he loves; recorded false shows it without a voice. None of these is on any map.",
+    "_note": "Voices cut into metal, lying beside the trail. camp says whose log it is (story.json camps, assets/voice). fleet is the message from the one he loves; recorded false shows it without a voice. None of these is on any map. kind set lies on something; locked stays shut until its camp is worked out (camps_).",
     "c1": {
       "camp": "c1",
       "x": -1238,
@@ -1247,24 +1291,33 @@
     },
     "c2": {
       "camp": "c2",
-      "x": -728,
-      "off": 2.2,
-      "r": 3.6,
-      "turn": -0.3
+      "x": -728.9,
+      "off": 4.4,
+      "r": 2.4,
+      "turn": 0,
+      "kind": "set",
+      "locked": true,
+      "lift": 0.6
     },
     "c3": {
       "camp": "c3",
-      "x": -640,
-      "off": -2.3,
-      "r": 3.6,
-      "turn": 0.2
+      "x": -639.0,
+      "off": 4.7,
+      "r": 2.4,
+      "turn": 0,
+      "kind": "set",
+      "locked": true,
+      "lift": 0.95
     },
     "c4": {
       "camp": "c4",
-      "x": -566,
-      "off": 2.3,
-      "r": 3.6,
-      "turn": -0.2
+      "x": -564.1,
+      "off": 4.0,
+      "r": 2.4,
+      "turn": 0,
+      "kind": "set",
+      "locked": true,
+      "lift": 0.93
     }
   },
   "deduction": {
@@ -1420,7 +1473,8 @@
     },
     "hush": 0.82,
     "fire": 1.0,
-    "ash": 0.5
+    "ash": 0.5,
+    "scrape": 0.5
   },
   "timing": {
     "manifestRefreshInterval": 0.4,
@@ -1887,7 +1941,7 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-28 #34 · camp five",
+  "buildStamp": "BUILD 12-28 #35 · six questions",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -1994,5 +2048,614 @@
     ],
     "bright": 0.62,
     "seen": 48
+  },
+  "surveys": {
+    "_note": "The six findings (game/surveys.js). soil.bank is the ground: [shade, thickness] from the top down; cores are the five in the rack and answer is which one matches. water: three tanks, levels 0 to levels-1; a wheel fills its own and the next. rad.posts: [x, z, how far its needle is out]; source is where the thing is, in metres from the site. bio.odd is the one that breathes late. site.from is where she sat. season.answer is which gauge is right. hold: how near counts as being at one, and how far short of it the fire stops.",
+    "settle": 2.6,
+    "hintAfter": 3,
+    "hold": {
+      "within": 30,
+      "back": 34
+    },
+    "soil": {
+      "bank": [
+        [
+          0,
+          1.2
+        ],
+        [
+          1,
+          0.8
+        ],
+        [
+          2,
+          0.35
+        ],
+        [
+          0,
+          0.6
+        ],
+        [
+          3,
+          1.4
+        ],
+        [
+          2,
+          0.35
+        ],
+        [
+          0,
+          0.9
+        ],
+        [
+          1,
+          1.6
+        ],
+        [
+          4,
+          1.2
+        ],
+        [
+          2,
+          0.35
+        ],
+        [
+          0,
+          1.1
+        ]
+      ],
+      "answer": 3,
+      "cores": [
+        [
+          [
+            0,
+            1.2
+          ],
+          [
+            1,
+            0.8
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.6
+          ],
+          [
+            3,
+            1.75
+          ],
+          [
+            0,
+            0.9
+          ],
+          [
+            1,
+            1.6
+          ],
+          [
+            4,
+            1.2
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            1.1
+          ]
+        ],
+        [
+          [
+            0,
+            1.2
+          ],
+          [
+            1,
+            0.8
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            3,
+            1.4
+          ],
+          [
+            0,
+            0.6
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.9
+          ],
+          [
+            1,
+            1.6
+          ],
+          [
+            4,
+            1.2
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            1.1
+          ]
+        ],
+        [
+          [
+            0,
+            1.2
+          ],
+          [
+            1,
+            0.8
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.6
+          ],
+          [
+            3,
+            1.4
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.9
+          ],
+          [
+            1,
+            0.7
+          ],
+          [
+            4,
+            1.2
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            1.1
+          ]
+        ],
+        [
+          [
+            0,
+            1.2
+          ],
+          [
+            1,
+            0.8
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.6
+          ],
+          [
+            3,
+            1.4
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.9
+          ],
+          [
+            1,
+            1.6
+          ],
+          [
+            4,
+            1.2
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            1.1
+          ]
+        ],
+        [
+          [
+            0,
+            1.2
+          ],
+          [
+            1,
+            0.8
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.6
+          ],
+          [
+            3,
+            1.4
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            0,
+            0.9
+          ],
+          [
+            1,
+            1.6
+          ],
+          [
+            2,
+            0.35
+          ],
+          [
+            4,
+            1.2
+          ],
+          [
+            0,
+            1.1
+          ]
+        ]
+      ]
+    },
+    "water": {
+      "start": [
+        1,
+        0,
+        1
+      ],
+      "target": [
+        2,
+        3,
+        3
+      ],
+      "levels": 4,
+      "floor": 0.42,
+      "step": 0.38,
+      "hintAfter": 14,
+      "lift": 0.5
+    },
+    "rad": {
+      "posts": [
+        [
+          -8,
+          -6,
+          0
+        ],
+        [
+          7.5,
+          -7,
+          0
+        ],
+        [
+          8.5,
+          3,
+          0.85
+        ],
+        [
+          -6.5,
+          5.5,
+          0
+        ]
+      ],
+      "source": [
+        2.4,
+        -0.6
+      ],
+      "needle": 2.1,
+      "middle": -1,
+      "reach": 9.5,
+      "near": 1.8
+    },
+    "bio": {
+      "at": [
+        742,
+        -6
+      ],
+      "young": [
+        [
+          -6,
+          4.6,
+          0.4
+        ],
+        [
+          -2.4,
+          5.6,
+          2.8
+        ],
+        [
+          2.2,
+          5.0,
+          0.9
+        ],
+        [
+          6.2,
+          4.4,
+          2.2
+        ],
+        [
+          -4.4,
+          -4.6,
+          3.6
+        ],
+        [
+          3.6,
+          -5.0,
+          5.6
+        ]
+      ],
+      "odd": 3,
+      "rate": 1.15,
+      "late": 1.35,
+      "holdBreath": 6
+    },
+    "site": {
+      "from": [
+        4.6,
+        5.0
+      ],
+      "toward": [
+        -1.0,
+        -6.5
+      ],
+      "easel": [
+        -6.2,
+        6.4,
+        2.6
+      ],
+      "near": 2.3,
+      "middle": 0,
+      "reach": 12,
+      "marks": [
+        {
+          "kind": "pillar",
+          "at": [
+            -5.4,
+            -7.6
+          ]
+        },
+        {
+          "kind": "split",
+          "at": [
+            -2.0,
+            -3.2
+          ]
+        },
+        {
+          "kind": "trunk",
+          "at": [
+            1.4,
+            -8.2
+          ]
+        },
+        {
+          "kind": "cairn",
+          "at": [
+            4.4,
+            -4.2
+          ]
+        }
+      ]
+    },
+    "season": {
+      "off": [
+        -8.5,
+        -2.5
+      ],
+      "gauges": [
+        {
+          "reads": -57
+        },
+        {
+          "reads": -55
+        },
+        {
+          "reads": -49
+        },
+        {
+          "reads": -57
+        },
+        {
+          "reads": -61
+        }
+      ],
+      "answer": 1
+    }
+  },
+  "camps_": {
+    "_note": "Camps two, three and four (game/camps.js): x is along the trail. c2.out is who was not in that night, and boots are the pairs by the tent. c3: what each breaker draws; the needle must stand on mark, and at red it trips. c4.five is which nights there were five at supper, out of nights. clear is [along, across, radius] kept free of plants.",
+    "hintAfter": 4,
+    "hold": {
+      "within": 24,
+      "back": 30
+    },
+    "c2": {
+      "x": -728,
+      "names": [
+        [
+          "v",
+          "I. Vantaa"
+        ],
+        [
+          "r",
+          "T. Ruiz"
+        ],
+        [
+          "o",
+          "A. Okonkwo"
+        ],
+        [
+          "d",
+          "Y. Demir"
+        ],
+        [
+          "p",
+          "P. Raman"
+        ],
+        [
+          "l",
+          "M. Lindqvist"
+        ]
+      ],
+      "out": [
+        "r",
+        "o"
+      ],
+      "boots": [
+        "I.V.",
+        "Y.D.",
+        "P.R.",
+        "M.L."
+      ],
+      "clear": [
+        [
+          0,
+          4.6,
+          2.6
+        ],
+        [
+          3.6,
+          5.6,
+          3.2
+        ],
+        [
+          1,
+          -6,
+          2.0
+        ],
+        [
+          -5.6,
+          5.2,
+          1.9
+        ]
+      ]
+    },
+    "c3": {
+      "x": -640,
+      "loads": [
+        6,
+        1,
+        13,
+        9,
+        4
+      ],
+      "start": [
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "mark": 18,
+      "red": 22,
+      "full": 30,
+      "clear": [
+        [
+          0,
+          5.0,
+          2.4
+        ],
+        [
+          4.4,
+          6.6,
+          1.6
+        ],
+        [
+          -5.2,
+          5.8,
+          2.4
+        ]
+      ]
+    },
+    "c4": {
+      "x": -566,
+      "five": [
+        17,
+        43
+      ],
+      "nights": 56,
+      "clear": [
+        [
+          0,
+          5.6,
+          3.0
+        ],
+        [
+          -3.9,
+          4.5,
+          1.6
+        ],
+        [
+          2.2,
+          4.2,
+          1.5
+        ],
+        [
+          4,
+          5.6,
+          1.2
+        ]
+      ]
+    }
+  },
+  "parting": {
+    "_note": "The second time the trail divides (game/parting.js). Right is the roll call, left is the survey case. off is from the middle of that lane.",
+    "offset": 8,
+    "after": 1012,
+    "roll": {
+      "x": 953,
+      "every": 7.5,
+      "count": 5,
+      "off": 2.2,
+      "turn": -1.9,
+      "range": 34,
+      "near": 11,
+      "seconds": 1.3
+    },
+    "book": {
+      "x": 947,
+      "off": -1.9
+    },
+    "case": {
+      "x": 957,
+      "off": -2.2,
+      "turn": 0.5
+    }
   }
 }

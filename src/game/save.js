@@ -5,7 +5,7 @@
 // thrown away when the world is finished or he begins again. If the browser will not keep
 // things, the game simply starts from the beginning, as it always did.
 const KEY = "anchorage.save", VERSION = 1;
-const KEEP = ["name", "ship", "planet", "px", "pz", "camYaw", "camPitch", "integrity", "path", "report", "knowTruth", "named", "log", "fp"];
+const KEEP = ["name", "ship", "planet", "px", "pz", "camYaw", "camPitch", "integrity", "path", "path2", "report", "knowTruth", "named", "log", "fp"];
 let S, parts = {}, since = 0, every = 8, off = false;
 
 export function initSave(config, deps){ S = deps.S; parts = deps.parts; every = config.timing.saveSeconds; since = 0; off = false;

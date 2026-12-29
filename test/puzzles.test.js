@@ -1,0 +1,15 @@
+// Every puzzle has an answer, it has only one, and there is something said when he gets it.
+import { readFileSync } from "fs"; import { fileURLToPath } from "url"; import { dirname, join } from "path";
+const here = dirname(fileURLToPath(import.meta.url)), read = f => JSON.parse(readFileSync(join(here, "../content", f), "utf8")), c = read("config.json"), s = read("story.json"); let bad = 0; const ok = (n, v, x = "") => { console.log(`  ${v ? "ok" : "FAIL"}: ${n} ${x}`); if(!v) bad++; };
+const Q = c.surveys, P = c.camps_, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+ok("one core matches the bank, and it is the one that counts", Q.soil.cores.filter(k => same(k, Q.soil.bank)).length === 1 && same(Q.soil.cores[Q.soil.answer], Q.soil.bank));
+{ const W = Q.water, ways = []; for(let a = 0; a < W.levels; a++) for(let b = 0; b < W.levels; b++) for(let d = 0; d < W.levels; d++) if(same([a + d, b + a, d + b].map((v, i) => (v + W.start[i]) % W.levels), W.target)) ways.push([a, b, d]); ok("the tanks can be set right", ways.length > 0, JSON.stringify(ways)); }
+{ const R = Q.rad, n = R.posts.length, good = R.posts.filter(p => !p[2]).length; ok("all the needles agree but one", good === n - 1 && n === 4); const [sx, sz] = R.source; ok("and what they point at is inside the clearing", Math.hypot(sx, sz - R.middle) < R.reach - R.near); }
+ok("one of the young ones breathes late", Q.bio.odd >= 0 && Q.bio.odd < Q.bio.young.length); ok("she did not draw it from her easel", Math.hypot(Q.site.from[0] - Q.site.easel[0], Q.site.from[1] - Q.site.easel[1]) > Q.site.near * 2);
+{ const g = Q.season.gauges.map(x => x.reads), ok1 = g[2] - 6 === g[Q.season.answer] && g[0] === g[3] && g[0] !== g[Q.season.answer] && g.filter(v => v === g[Q.season.answer]).length === 1; ok("six too warm, less six, is on one other gauge", ok1); }
+for(const id of ["soil", "water", "rad", "bio", "site", "season"]) ok(`${id} has its words`, !!s.surveys[id].prompt && s.surveys[id].hint && s.surveys[id].right);
+{ const T = P.c2, ini = T.boots.map(b => b.replace(/\./g, "")), of = n => n[1].replace(/[^A-Z]/g, ""); ok("whoever has boots outside is in, and nobody else", T.names.every(n => ini.includes(of(n)) === !T.out.includes(n[0]))); }
+{ const T = P.c3; let ways = 0; for(let m = 0; m < 1 << T.loads.length; m++) if(T.loads.reduce((a, v, i) => a + (m >> i & 1 ? v : 0), 0) === T.mark) ways++; ok("one way to set the breakers", ways === 1); }
+ok("two nights of five, inside the tally", P.c4.five.length === 2 && P.c4.five.every(n => n <= P.c4.nights));
+for(const id of ["c2", "c3", "c4"]) ok(`${id}'s log is locked until then`, c.discs[id].locked === true && !!s.camps_[id].right);
+process.exit(bad ? 1 : 0);

@@ -11,8 +11,8 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=34";
-import { stalk } from "./gates.js?v=34";
+import { laneCentre, surface } from "../world/floor.js?v=35";
+import { stalk } from "./gates.js?v=35";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
@@ -143,7 +143,7 @@ export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length
 
 // Every point on the figure becomes a flake where it was, and then they fall, head first.
 const falling = [];
-function crumble(g){
+export function crumble(g){
   const pts = [], v = new THREE.Vector3(), N = C.ash.flakes; g.updateMatrixWorld(true); let total = 0; g.traverse(o => { if(o.isMesh) total += o.geometry.attributes.position.count; }); const step = Math.max(1, total / N); let k = 0;
   g.traverse(o => { if(!o.isMesh) return; const a = o.geometry.attributes.position; for(; k < a.count; k += step){ v.fromBufferAttribute(a, Math.floor(k)).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); } k -= a.count; });
   scene.remove(g); if(!pts.length) return; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));

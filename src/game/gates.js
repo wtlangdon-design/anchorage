@@ -12,8 +12,8 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=34";
-import { pathPlan } from "../world/terrain.js?v=34";
+import { laneCentre, surface } from "../world/floor.js?v=35";
+import { pathPlan } from "../world/terrain.js?v=35";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -22,7 +22,7 @@ const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; re
 
 export function initGates(config, story, deps){
   ({ THREE, scene, S, sound, say, file } = deps); C = config.gates; T = story.gates || {};
-  S.path = null; thickets = []; pods = [];
+  S.path = S.path2 = null; thickets = []; pods = [];
 }
 
 /* ---------------------------------------------------------------- growth --- */
@@ -79,12 +79,15 @@ function singers(){
 export function buildGates(){
   if(!C || typeof document === "undefined") return;
   const G = C.tune; tune = { wall: thicket(G.x, laneCentre(G.x), G.half, true, 3), said: [], wrong: 0, wait: 0, step: -1, met: false, open: false }; tune.wall.keep = true; singers();
-  const F = C.fork; for(const [name, s] of [["left", -1], ["right", 1]]) for(const x of [F.mouth, F.exit]){ const t = thicket(x, pathPlan(x).centre + s * F.offset, F.half, false, 20 + x + s); t.way = name; }
+  for(const [F, key] of forks()) for(const [name, s] of [["left", -1], ["right", 1]]) for(const x of [F.mouth, F.exit]){ const t = thicket(x, pathPlan(x).centre + s * F.offset, F.half, false, 20 + x + s); t.way = name; t.key = key; }
   ui = document.getElementById("tune");
   if(ui){ ui.innerHTML = ""; dots = G.scale.map((_, i) => { const b = document.createElement("button"); b.style.setProperty("--h", `${Math.round(stalk(i) * 30)}px`); b.innerHTML = `<i></i><span>${i + 1}</span>`; b.setAttribute("aria-label", String(i + 1)); const go = e => { e.preventDefault(); e.stopPropagation(); press(i); }; b.addEventListener("pointerdown", go); ui.appendChild(b); return b; });
     // by the key and not the character: with Shift held to run, a 3 arrives as a #
     addEventListener("keydown", e => { const k = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""); if(k && !e.repeat && +k[1] <= dots.length && ui.classList.contains("on") && !document.querySelector(".overlay.on")) press(+k[1] - 1); }); }
 }
+
+// The trail divides twice. Which way he went is S.path, and then S.path2.
+const forks = () => [[C.fork, "path"], [C.fork2, "path2"]].filter(f => f[0]);
 
 /* ------------------------------------------------------------------ rules --- */
 // Is there growth in the way of a step from here to there?
@@ -122,11 +125,11 @@ export function updateGates(dt){
   if(tune.sulk) tune.sulk = Math.max(0, tune.sulk - dt * .6);
 
   // --- the fork
-  const F = C.fork; if(!S.path && S.px > F.chosenAt && S.px < F.exit){ const off = S.pz - pathPlan(S.px).centre; if(Math.abs(off) > 2){ S.path = off < 0 ? "left" : "right"; for(const t of thickets) if(t.way && t.way !== S.path) t.shut = true; } }
+  for(const [F, key] of forks()) if(!S[key] && S.px > F.chosenAt && S.px < F.exit){ const off = S.pz - pathPlan(S.px).centre; if(Math.abs(off) > 2){ S[key] = off < 0 ? "left" : "right"; for(const t of thickets) if(t.key === key && t.way !== S[key]) t.shut = true; } }
 
   for(const t of thickets){ const want = t.shut ? 0 : 1; if(t.o !== want){ const v = dt / (t.shut ? C.closeSeconds : C.openSeconds); t.o = t.o < want ? Math.min(want, t.o + v) : Math.max(want, t.o - v); } if(Math.abs(t.x - S.px) < 60 && !(t.x < S.front)) pose(t, clock); else t.strands.forEach(s => { s.visible = false; }); }
 }
 
 // for game/save.js. S.path has already been put back.
 export const memo = () => ({ open: !!(tune && tune.open), wrong: tune ? tune.wrong : 0 });
-export function recall(o){ if(tune){ tune.wrong = o.wrong; if(o.open){ tune.open = true; tune.wall.shut = false; tune.wall.o = 1; } } for(const t of thickets) if(t.way && S.path && t.way !== S.path){ t.shut = true; t.o = 0; } }
+export function recall(o){ if(tune){ tune.wrong = o.wrong; if(o.open){ tune.open = true; tune.wall.shut = false; tune.wall.o = 1; } } for(const t of thickets) if(t.way && S[t.key] && t.way !== S[t.key]){ t.shut = true; t.o = 0; } }

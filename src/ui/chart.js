@@ -16,8 +16,8 @@
 //  3. IT KNOWS WHAT HE KNOWS. Things are drawn because they are in his logbook, never because
 //     they are in the world. There is one exception, and he did not draw it: see theOther().
 
-import { LETHAL, K } from "../world/climate.js?v=34";
-import { hash2 } from "../world/textures.js?v=34";
+import { LETHAL, K } from "../world/climate.js?v=35";
+import { hash2 } from "../world/textures.js?v=35";
 
 let config, story, S, manifest, storyMod, heightAt, dawnX, lane, plan, puddles;
 let CELL, LX, LZ, GWX, GWZ;
@@ -233,8 +233,9 @@ function writeNames(g, names, w, b){
 function theOther(g, way, line, px, py, R, s, F, names){
   names.taken = names.taken || [];
   const own = story.traces && story.traces.entry && story.traces.entry.entry; if(!own || !S.path || !S.log.some(l => l.kind === own.kind)) return;
-  const side = S.path === "left" ? 1 : -1, P = CH.palette; let mid = null;
-  for(const run of way(side, x => plan(x).fork > .5)){ g.strokeStyle = P.other; g.lineWidth = 1.2; line(run, -1.6, .7, 5); line(run, 1.6, .7, 6); g.lineWidth = 1.9; g.setLineDash([.1, 5.2]); line(run, 0, .5, 7); g.setLineDash([]); if(run.length > 12) mid = run[run.length >> 1]; }
+  const P = CH.palette; let mid = null;
+  const took = x => x < 0 ? S.path : S.px > x ? S.path2 : null, run1 = side => way(side, x => plan(x).fork > .5 && took(x) === (side > 0 ? "left" : "right"));
+  for(const run of [...run1(-1), ...run1(1)]){ g.strokeStyle = P.other; g.lineWidth = 1.2; line(run, -1.6, .7, 5); line(run, 1.6, .7, 6); g.lineWidth = 1.9; g.setLineDash([.1, 5.2]); line(run, 0, .5, 7); g.setLineDash([]); if(run.length > 12) mid = run[run.length >> 1]; }
   if(mid && !names.some(q => q.ink === P.other)) names.push({ x: px(mid[0]), y: py(mid[1]), k: F, text: T("chartOther", "I went this way."), ink: P.other });
 }
 function furniture(g, w, h, b, F, s){

@@ -755,5 +755,198 @@
         "<em>Mara Lindqvist made this decision alone, on worse information, and spent eleven years afterwards deciding whether she had been right. You had her notes and you made it in a minute.</em>"
       ]
     }
+  },
+  "surveys": {
+    "_note": "The six findings, worked out (game/surveys.js). prompt is what E does. wrong is said after a wrong answer, hint after the third; right just before he names it. season.owners and tags go with the gauges in config.surveys.season, left to right as he faces them.",
+    "soil": {
+      "prompt": "take this core",
+      "wrong": [
+        "It is not from this bank."
+      ],
+      "hint": [
+        "The bank has been scraped clean. Somebody wanted the two held up against each other."
+      ],
+      "right": [
+        "Line for line."
+      ]
+    },
+    "water": {
+      "prompt": "turn the wheel",
+      "hint": [
+        "There is a line on each tank where the water used to stand."
+      ],
+      "right": [
+        "It stands where it stood."
+      ]
+    },
+    "rad": {
+      "prompt": "take a reading here",
+      "promptPost": "look at the needle",
+      "post": [
+        "The needle holds steady. It is pointing at something under the ground."
+      ],
+      "wrong": [
+        "Nothing here. The needles do not all agree."
+      ],
+      "hint": [
+        "Three of them agree. Walk to where they cross."
+      ],
+      "right": [
+        "It goes over, and stays over. Whatever this is, somebody buried it deep."
+      ]
+    },
+    "bio": {
+      "prompt": "put a hand on it",
+      "wrong": [
+        "Warm. It breathes with the others. They have all stopped now, and are waiting for you to go."
+      ],
+      "hint": [
+        "They breathe together. Watch their sides."
+      ],
+      "right": [
+        "Warm. It breathes in a moment after the others, every time."
+      ]
+    },
+    "site": {
+      "prompt": "it was drawn from here",
+      "promptEasel": "look at the drawing",
+      "easel": [
+        "Raman's. The clearing, and the four things standing in it.",
+        "She did not draw it from here."
+      ],
+      "wrong": [
+        "No. They do not stand like that from here."
+      ],
+      "hint": [
+        "Look at which of them stands in front of which, and how far apart."
+      ],
+      "right": [
+        "From here it is exactly right."
+      ]
+    },
+    "season": {
+      "prompt": "look at the gauge",
+      "promptChoose": "write this one down",
+      "owners": [
+        "RUIZ",
+        "VANTAA",
+        "OKONKWO",
+        "DEMIR",
+        "RAMAN"
+      ],
+      "tags": [
+        "Ruiz's. “Same as Demir's. We made them together, on the same bad day.”",
+        "Vantaa's. “Dropped once. I would not go by it.”",
+        "Okonkwo's. “Six too warm. It has always been six too warm.”",
+        "Demir's. “Same as Ruiz's. Do not take that for a good sign.”",
+        "Raman's. “Very pretty. I have not checked it.”"
+      ],
+      "wrong": [
+        "You hold it up against the others. It does not hold."
+      ],
+      "hint": [
+        "One of them has told you exactly how wrong it is."
+      ],
+      "right": [
+        "The one she would not go by."
+      ]
+    }
+  },
+  "camps_": {
+    "_note": "Camps two, three and four (game/camps.js). prompt opens the lock; the others are what there is to look at. wrong shows under the lock, hint after four tries.",
+    "leave": "Leave it",
+    "c2": {
+      "prompt": "look at the board",
+      "promptClue": "look at the boots",
+      "clue": [
+        "Four pairs of boots, outside to dry. I.V., Y.D., P.R., M.L."
+      ],
+      "promptTent": "look in the small tent",
+      "tent": [
+        "A lamp, still on, and a cot nobody has got into.",
+        "A. Okonkwo, on the label. Hours to be kept under the lamp, and all of them crossed out."
+      ],
+      "promptSledge": "look at the rack",
+      "sledge": [
+        "A rack for a sledge. The sledge is not on it."
+      ],
+      "title": "In, or out",
+      "body": "Six names on a board, and a box with a lid that will not lift. Vantaa has written along the top: <em>Nobody opens the log until the board is right.</em>",
+      "in": "In",
+      "out": "Out",
+      "button": "Try the lid",
+      "wrong": "The lid does not move.",
+      "hint": "Whoever is in has left their boots outside.",
+      "right": [
+        "The lid lifts."
+      ]
+    },
+    "c3": {
+      "prompt": "look at the breakers",
+      "promptClue": "look at the reactor",
+      "clue": [
+        "Demir's reactor, still warm under two centuries of leaves.",
+        "He has scratched one line on the gauge, and next to it: <em>There, and not a hair over.</em>"
+      ],
+      "title": "Demir's breakers",
+      "body": "Five breakers and one gauge. None of them is labelled. There is an old scratch on the glass.",
+      "wrong": "It trips. Everything drops out at once.",
+      "hint": "Try them one at a time and see what each of them takes.",
+      "right": [
+        "The needle comes up to the scratch and stands there.",
+        "Overhead, something starts to turn."
+      ]
+    },
+    "c4": {
+      "prompt": "look at the box",
+      "promptClue": "look at the tally",
+      "clue": [
+        "Every supper for eight weeks. A mark for each person at the table.",
+        "There were four of them left by then."
+      ],
+      "promptTable": "look at the table",
+      "table": [
+        "Laid for four. There is a fifth plate."
+      ],
+      "title": "Vantaa's box",
+      "body": "Four wheels, and a label in her hand: <em>The nights it came to five.</em>",
+      "button": "Try it",
+      "wrong": "It does not open.",
+      "hint": "Count along the tally. Two nights, two numbers each.",
+      "right": [
+        "It opens."
+      ]
+    }
+  },
+  "parting": {
+    "_note": "The second time the trail divides (game/parting.js). Right is the roll, left is the case. other is what he hears of the way he did not take.",
+    "logKind": "Trace",
+    "promptBook": "look at the book",
+    "promptCase": "look in the case",
+    "roll": [
+      "There are people standing along the path. They are in a line, the way you stand to be counted."
+    ],
+    "book": {
+      "log": "The roll",
+      "lines": [
+        "A roll, in Lindqvist's hand. Five names, ticked off every eighty-eight days.",
+        "The ticks stop a hundred and sixty years ago. They still come."
+      ]
+    },
+    "case": {
+      "log": "A survey case",
+      "lines": [
+        "A survey case, standing open. It is the same as the one on your back.",
+        "The one on your back has a crack in the lid. This one does not."
+      ]
+    },
+    "other": {
+      "left": [
+        "Through the trees, on the other path, somebody is calling names. Nobody answers."
+      ],
+      "right": [
+        "Through the trees, on the other path, something metal is ringing. There is no wind."
+      ]
+    }
   }
 }

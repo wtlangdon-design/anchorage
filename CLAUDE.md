@@ -31,6 +31,11 @@ view narrows a little when he looks. **There is no minimap**: he should not know
 The chart (M) is a paper sheet inked in as he walks: only what he has walked or logged is ever on it. The one
 exception is the way he did not take, which appears in another ink once the page he did not write is in the log.
 
+**Each of the six surveys is worked out, not waited for** (`game/surveys.js`), and camps two, three and four keep their
+logs locked until what is lying about in the camp has been read properly (`game/camps.js`). `puzzles.test.js` checks each
+answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
+(`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
+
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.
 
@@ -113,8 +118,8 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle air fire lamp fauna props sky lens sound textures
-  player/ rig gloves gait controller suit
-  game/   manifest story traces gates discs homeward camp save clock
+  player/ rig gloves gait controller slide suit
+  game/   manifest story traces gates discs homeward camp camps surveys parting save clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0
