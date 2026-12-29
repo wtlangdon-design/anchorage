@@ -248,6 +248,7 @@ export function stepBehind(delay, gain) { if (!muted) try { lastSample = pick(A.
 // to { stop, level } or to nothing; `began` is told how long it is the moment it starts.
 export function voiceOver(name, began) {
   if (!ctx || dead) return Promise.resolve(null);
+  murmur(null);        // one voice at a time
   return fetch(`assets/voice/${name}.mp3${stamp}`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => {
     const s = ctx.createBufferSource(), g = ctx.createGain(), an = ctx.createAnalyser(), d = new Uint8Array(256), t = ctx.currentTime, V = A.voice, hush = v => { const n = ctx.currentTime; for (const [k, base] of [[musicGain, A.music.gain]]) { k.gain.cancelScheduledValues(n); k.gain.setValueAtTime(k.gain.value, n); k.gain.linearRampToValueAtTime(base * v, n + V.fade); } };
     an.fftSize = 256; s.buffer = b; g.gain.value = V.gain; s.connect(g); g.connect(an); an.connect(duck); s.start(t); hush(V.hush); let over = false;

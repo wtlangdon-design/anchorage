@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=29";
+import * as tex from "./textures.js?v=30";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 

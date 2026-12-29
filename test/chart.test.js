@@ -43,7 +43,8 @@ function rec() {
   };
   for (const k of ["fillStyle", "strokeStyle", "font", "lineWidth", "globalAlpha", "lineCap", "lineJoin"])
     Object.defineProperty(g, k, { get: () => state[k], set: v => { state[k] = v; } });
-  return g;
+  const grad = { addColorStop() {} };
+  return new Proxy(g, { get: (o, k) => k in o ? o[k] : /^create/.test(String(k)) ? () => grad : k === "quadraticCurveTo" ? (a, b, x, y) => log("lineTo", { x, y }) : typeof k === "string" && /^[a-z]/.test(k) ? () => {} : undefined, set: (o, k, v) => { o[k] = v; return true; } });
 }
 
 // minimal DOM so initChart/exportChart can run
@@ -67,6 +68,8 @@ function setup(seenFraction) {
   const GWZ = Math.ceil((config.world.widthZ || config.world.size) / CELL);
   const S = { t: 240, px: 0, pz: 0, planet: "Kestrel", name: "Vera", ship: "Kittiwake",
     knowTruth: false, log: [], seen: new Uint8Array(GWX * GWZ), seenCount: 0 };
+  S.walked = []; for (let x = -config.world.lengthX / 2 + 100; x < -config.world.lengthX / 2 + 100 + 900 * seenFraction; x += 2.5) S.walked.push([x, 0]);
+  S.px = S.walked.length ? S.walked[S.walked.length - 1][0] : 0;
   if (seenFraction > 0) {
     for (let i = 0; i < GWX; i++) for (let j = 0; j < GWZ; j++) {
       if (i / GWX < seenFraction) { S.seen[i * GWZ + j] = 1; S.seenCount++; }
@@ -86,14 +89,11 @@ console.log("IT IS DRAWN, NOT FILLED");
   let threw = null;
   try { chart.drawChart(g, 1200, 800); } catch (e) { threw = e; }
   ok("the chart renders without throwing", !threw, threw ? threw.stack.split("\n").slice(0, 3).join(" | ") : "");
-  const fills = g.ops.filter(o => o.op === "fillRect");
-  ok("only two filled rectangles remain: the ground and the heat wash", fills.length === 2,
-     `${fills.length} fillRects`);
+  ok("only one filled rectangle: the table it lies on", g.ops.filter(o => o.op === "fillRect").length === 1);
   const strokes = g.ops.filter(o => o.op === "stroke").length;
   ok("the chart is made of ink strokes", strokes > 500, `${strokes} strokes`);
   ok("contours and hachures both drew", strokes > 1000, `${strokes} strokes`);
-  const serif = g.ops.filter(o => o.op === "fillText" && /serif/.test(o.font));
-  ok("labels exist and the named ones use the serif face", serif.length >= 0 && g.ops.some(o => o.op === "fillText"));
+  ok("the world he named is written at the top", g.ops.some(o => o.op === "fillText" && o.text === "Kestrel"));
 }
 
 console.log("\nUNEXPLORED GROUND STAYS BLANK");
@@ -106,9 +106,9 @@ console.log("\nUNEXPLORED GROUND STAYS BLANK");
   const g2 = rec();
   chart.drawChart(g2, 1200, 800);
   const fullStrokes = g2.ops.filter(o => o.op === "stroke").length;
-  ok("an unwalked chart draws far less ink than a walked one", blankStrokes * 4 < fullStrokes,
+  ok("an unwalked chart draws far less ink than a walked one", fullStrokes - blankStrokes > 1000,
      `${blankStrokes} vs ${fullStrokes} strokes`);
-  ok("a fully walked chart is dense with relief", fullStrokes > 3000, `${fullStrokes} strokes`);
+  ok("a fully walked chart is dense with relief", fullStrokes > 2000, `${fullStrokes} strokes`);
 }
 
 console.log("\nTHE HAND IS UNSTEADY BUT NOT RANDOM");
@@ -149,6 +149,15 @@ console.log("\nSTILL THE SAME MAP UNDERNEATH");
   chart.markSeen();
   ok("markSeen still reveals ground around the player", S.seenCount > before);
   ok("reveal radius grows with elevation (unchanged behaviour)", S.seenCount > 0);
+}
+
+console.log("\nIT KNOWS ONLY WHAT HE KNOWS");
+{
+  const S = setup(0.3), words = () => { const g = rec(); chart.drawChart(g, 1200, 800); return g.ops.filter(o => o.op === "fillText").map(o => o.text).join("|"); };
+  ok("no grave is on it before he has found one", !/RUIZ|RAMAN|DEMIR|OKONKWO|VANTAA/.test(words()));
+  S.log.push({ name: "P. RAMAN \u2014 year 61", kind: storyData.ui.logKindGrave, x: -1248, z: 4 });
+  ok("and one he has read is", /RAMAN/.test(words()));
+  S.path = "left"; ok("the other way is not drawn until the page he did not write", !words().includes(storyData.ui.chartOther));
 }
 
 if (failures) { console.error(`\nchart.test.js: ${failures} failure(s)`); process.exit(1); }

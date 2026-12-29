@@ -23,6 +23,8 @@ player at his own pace; there is no countdown. What closes a path is having take
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
 **The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
 view narrows a little when he looks. **There is no minimap**: he should not know what is round the bend.
+The chart (M) is a paper sheet inked in as he walks: only what he has walked or logged is ever on it. The one
+exception is the way he did not take, which appears in another ink once the page he did not write is in the log.
 
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.

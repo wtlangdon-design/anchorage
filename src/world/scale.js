@@ -91,7 +91,7 @@ const SCALED = [
   // see the note above: these four keep refillGrass's draw count invariant
   "grass.bandOffset", "grass.spawnWidth", "grass.falloffSigma", "grass.refillThreshold",
 
-  "chart.revealBaseRadius", "chart.gridSpacing",
+  "chart.revealBaseRadius",
 
   "climate.dawn0", "climate.dawnVelocity"
 ];

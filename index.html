@@ -136,12 +136,10 @@ select.fate option{background:#0A0E15;color:var(--ink)}
 #crew-commit button{margin-top:0}
 #crew-note{opacity:.75;margin-top:0}
 .crewrow .cx{font-family:var(--serif);font-size:13.5px;line-height:1.5}
-#chart .sheet{max-width:none;width:100%;height:100%;display:flex;flex-direction:column}
-#chartcv{flex:1;width:100%;min-height:0;border:1px solid var(--hair)}
-#cfoot{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-#cfoot .hint{margin-top:12px;flex:1;min-width:220px}
-#cfoot button{margin-top:12px;flex:none}
-#chead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#chart{padding:0;background:#0c0b09}#chart .sheet{max-width:none;width:100%;height:100%;max-height:none;padding:0;position:relative}
+#chartcv{display:block;width:100%;height:100%}
+#cfoot{position:absolute;right:max(26px,4.2vmin);bottom:max(20px,4.6vmin);display:flex;gap:10px}
+#cfoot button{margin:0;padding:8px 14px;background:rgba(58,41,23,.88);color:#eadbb4;border:1px solid rgba(58,41,23,.9)}
 .tabs{display:flex;gap:16px;margin-bottom:16px}
 .tab{font-size:9px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;
   padding-bottom:5px;border-bottom:1px solid transparent;opacity:.5}
@@ -340,13 +338,8 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   <button onclick="document.getElementById('logbook').classList.remove('on')">Close</button>
 </div></div>
 <div class="overlay" id="chart"><div class="sheet">
-  <div id="chead"><div><h1 style="font-size:22px;margin:0" id="c-title">Chart</h1>
-    <h2 style="margin:4px 0 0" id="c-sub"></h2></div><div class="lab" id="c-cov"></div></div>
   <canvas id="chartcv"></canvas>
-  <div id="cfoot">
-    <div class="hint">Dashed line is the dawn. Everything left of the red edge is already too hot to reach.</div>
-    <button id="c-export">Export chart</button>
-  </div>
+  <div id="cfoot"><button id="c-export">Export chart</button><button id="c-close" onclick="document.getElementById('chart').classList.remove('on')">Close</button></div>
 </div></div>
 <div class="overlay" id="msg"><div class="sheet" id="msheet"></div></div>
 <div class="overlay" id="disc"><div class="sheet"><canvas></canvas><div class="right"><div class="head"></div><div class="words"></div><button></button></div></div></div>
@@ -368,6 +361,6 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   }catch(e){}
 })();
 </script>
-<script type="module" src="src/main.js?v=29"></script>
+<script type="module" src="src/main.js?v=30"></script>
 </body>
 </html>
