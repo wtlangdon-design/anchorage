@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=32";
+import * as tex from "./textures.js?v=33";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -212,11 +212,15 @@ export function lightUniforms(){
   }, {});
   const e = (config.world.sunElevationDeg || 0) * Math.PI / 180, L = G.dapple;
   shared = { uDapple: { value: map }, uSway: { value: 0 }, uCover: { value: 1 },
-             uSun: { value: new THREE.Vector4(1 / Math.tan(e), Math.sin(e), 1 / L.size, map ? L.floor : 1) }, uGain: { value: L.gain } };
+             uSun: { value: new THREE.Vector4(1 / Math.tan(e), Math.sin(e), 1 / L.size, map ? L.floor : 1) }, uGain: { value: L.gain }, uFire: { value: -1e5 } };
   return shared;
 }
+export function setFire(x){ lightUniforms().uFire.value = x; }
 export const DAPPLE_GLSL = `
-uniform sampler2D uDapple; uniform float uSway, uCover, uGain; uniform vec4 uSun;
+uniform sampler2D uDapple; uniform float uSway, uCover, uGain, uFire; uniform vec4 uSun;
+// how burnt this point is, 0 to 1. uFire is where the front of the burn stands (world/fire.js)
+float charred(vec3 w){ if(uFire < -9e4) return 0.0; return clamp((uFire - w.x + sin(w.z * .9 + w.y) * 1.4 + sin(w.z * 3.1 + w.x * 2.0) * .7 - w.y * .0) / 7.0, 0.0, 1.0); }
+float speck(vec3 w){ return fract(sin(dot(floor(w * 52.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float dapple(vec3 w){
   vec2 p = vec2((w.x - w.y * uSun.x) * uSun.y, w.z) * uSun.z;
   vec2 s = vec2(sin(uSway * .7), cos(uSway * .53)) * .006;
@@ -272,6 +276,7 @@ export function groundMaterial(){
         gWet = clamp(vWet * 1.2, 0.0, 1.0) * k.y;
         alb *= mix(1.0, .62, gWet);
         diffuseColor.rgb = alb * ${g(M.brightness)} * (.55 + vColor * ${g(M.macro)});
+        { float ch = charred(vW); vec3 ash = vec3(.030 + .05 * speck(vW * .6) * speck(vW * 1.7) + .02 * cM.a); diffuseColor.rgb = mix(diffuseColor.rgb, ash, smoothstep(.25, .8, ch)); gWet *= 1.0 - ch; }
         vec3 tn = (texture2D(nL, uL).xyz * k.x + texture2D(nM, uM).xyz * k.y + (texture2D(nR, uR).xyz * .5 + texture2D(nR, mat2(.77, .64, -.64, .77) * uR * 4.3 + .4).xyz * .5) * k.z) * 2.0 - 1.0; tn.xy *= 1.0 + k.z * .8;
         tn.xy *= ${g(M.normal)};
         gN = side ? normalize(wn + (an.x > an.z ? vec3(0.0, tn.y, tn.x) : vec3(tn.x, tn.y, 0.0))) : normalize(wn + vec3(tn.x, 0.0, tn.y));
@@ -366,6 +371,7 @@ export function buildFloor(){
 // Once a frame, before the picture is drawn. `hide` is what must not appear in the water.
 export function updateFloor(renderer, cam, animT, cover, hide){
   if(!mirror) return;
+  if(waterMat && scene.fog) waterMat.uniforms.uFog.value.copy(scene.fog.color);
   const u = lightUniforms(); u.uSway.value = animT; u.uCover.value += (cover - u.uCover.value) * .04;
   const D = G.detail, len = D.chunkLength, k0 = Math.floor((cam.position.x - D.view) / len), k1 = Math.floor((cam.position.x + D.view) / len);
   let built = 0;

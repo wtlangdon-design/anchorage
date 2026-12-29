@@ -17,7 +17,10 @@ Loom (tunes that open things), Myst (what happened here), The Alters (the you wh
 The planet turns once in 88 days. The jungle burns to ash behind the dawn and grows back overnight, and
 **it grows back whatever walked through it, people included**, a little less accurate each time. That is
 why there are fresh boot prints on day-old ground. Nothing says this outright. The burn follows the
-player at his own pace; there is no countdown. What closes a path is having taken the other one.
+player slowly (about three minutes to reach him if he stands still, `climate.creepSeconds`) and is felt, never counted: no timer on screen.
+**The player is a copy**, and does not know: `claude/the-whole-story.md` in the Project is the whole story. The planet
+keeps one version of each person and replaces it after every burn. **When he burns there is no save point**: a turn
+later he opens his eyes in the same place beside an empty suit, and one more letter of his ship's name is wrong.
 
 **The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
@@ -36,9 +39,9 @@ decline nobody in them noticed, and a reveal that recontextualises the ending.
 
 ## Design invariants — do not change these without being asked
 
-1. **There is no clock. Choices take things away permanently.** Nothing is lost by standing still, and
-   nothing ever hurries him. At a fork the way not taken closes behind him for good, and the planet
-   lets him find out what the other him did there.
+1. **No countdown, and time never takes a place away.** The burn creeps up if he dawdles and can kill him,
+   but dying loses him nothing he has found. Choices are what take things away: at a fork the way not taken
+   closes behind him for good, and the planet lets him find out what the other him did there.
 2. **The player is told where the six sites are. The player is not told where the
    graves or the sixth camp are.** Orbital survey gave them the manifest; it did
    not give them the story. Never add markers for story content.
@@ -107,9 +110,9 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle air fauna props sky lens sound textures
+  world/  noise climate terrain floor grass jungle air fire fauna props sky lens sound textures
   player/ rig gloves gait controller suit
-  game/   manifest story endings traces gates discs clock
+  game/   manifest story traces gates discs homeward clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/ — photo-scanned, Poly Haven, CC0

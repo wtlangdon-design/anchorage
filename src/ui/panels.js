@@ -268,6 +268,7 @@ function commit(){
   const i = document.getElementById("nm-input");
   const nm = i.value.trim() || i.placeholder;
   manifest.complete(pending.id, "you", nm);
+  (S.named = S.named || []).push(nm);
   S.log.push({ name: nm, kind: pending.place, desc: pending.find, h: S.t / 60 });
   document.getElementById("naming").classList.remove("on");
   toast(story.toasts.siteAnsweredTemplate.replace("{name}", () => esc(nm)).replace("{finding}", () => esc(pending.n.toLowerCase())));

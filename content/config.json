@@ -344,7 +344,7 @@
           "kind": "chamber",
           "id": "end",
           "character": "the last clearing; the growth ahead has not come up yet",
-          "length": 340,
+          "length": 430,
           "halfWidth": 10,
           "centre": 60,
           "ridgeTop": 9,
@@ -450,7 +450,7 @@
     },
     "dawn0": -880,
     "dawnLead": 290,
-    "_note_dawnLead": "THERE IS NO CLOCK. The dawn line stays this many metres ahead of the furthest he has walked, so the burn follows him at his own pace: it is about 260 m behind him, always.",
+    "_note_dawnLead": "THE BURN FOLLOWS HIM. The dawn line stays this many metres ahead of the furthest he has walked, so the burn is about 160 m behind him while he keeps going. If he stops it creeps up: creepSeconds is how long it takes to reach his heels if he does not take another step (180 is three minutes; bigger is gentler). creepPast is how many metres beyond him it will go.",
     "takesPlaces": false,
     "dawnVelocity": 3.4,
     "lethal": 52,
@@ -464,7 +464,9 @@
     "shadeRelief": 0.62,
     "shadeSamples": 12,
     "shadeStepMetres": 24,
-    "shadeSoftnessMetres": 7
+    "shadeSoftnessMetres": 7,
+    "creepSeconds": 180,
+    "creepPast": 40
   },
   "player": {
     "spawn": {
@@ -561,7 +563,10 @@
     "oxygenRefillRadius": 26,
     "oxygenRefillRate": 10,
     "gaugeWarnBelow": 38,
-    "gaugeBadBelow": 18
+    "gaugeBadBelow": 18,
+    "burnRate": 45,
+    "scorchRange": 9,
+    "scorchRate": 8
   },
   "grass": {
     "maxBlades": 15000,
@@ -701,7 +706,7 @@
     "_note": "The sixth camp. Only appears on the compass after camp five is read, and then only as '?'.",
     "x": 1206,
     "z": 66,
-    "radius": 34,
+    "radius": 9,
     "_archiveNote": "The relay terminal held everything the survey ever filed, because Lindqvist ran the relay. Each pair is [finding, which camp's record describes it] — the gift text is that camp's own line from story.json, so nothing new is written. Camp five carries the final entry and nothing else; loading four findings onto that beat would bury it.",
     "archive": [
       [
@@ -757,7 +762,10 @@
       "The other path": "prints",
       "Four stalks": "stalks",
       "Eleven drawings": "sheet",
-      "Camp five, the hut": "hut"
+      "Camp five, the hut": "hut",
+      "An empty suit": "suit",
+      "Another one": "suit",
+      "The name on the hull": "ship"
     },
     "palette": {
       "table": "#0c0b09",
@@ -878,6 +886,31 @@
         "off": 2.7,
         "r": 4.2,
         "turn": -1.35
+      },
+      "again": {
+        "x": -398,
+        "off": 0,
+        "x0": -398
+      },
+      "shorter": {
+        "x": -236,
+        "off": 0,
+        "x0": -236
+      },
+      "suit": {
+        "x": -62,
+        "off": 2.7,
+        "r": 4.4
+      },
+      "suit2": {
+        "x": 474,
+        "off": -2.9,
+        "r": 4.6
+      },
+      "none": {
+        "x": 540,
+        "off": 0,
+        "x0": 540
       }
     },
     "cues": {
@@ -888,7 +921,9 @@
       "mouth": "find",
       "rejoin": "unease",
       "drawings": "find",
-      "board": "find"
+      "board": "find",
+      "suit": "unease",
+      "suit2": "grave"
     },
     "walkers": [
       {
@@ -1042,6 +1077,34 @@
         },
         "stride": 0.76,
         "size": 1.04
+      },
+      {
+        "x0": -400,
+        "x1": -240,
+        "off": 0.2,
+        "stride": 0.74,
+        "size": 1.04
+      },
+      {
+        "x0": -239,
+        "x1": -130,
+        "off": 0.2,
+        "stride": 0.58,
+        "size": 1.04
+      },
+      {
+        "x0": -129,
+        "x1": -64,
+        "off": 0.5,
+        "stride": 0.42,
+        "size": 1.04
+      },
+      {
+        "x0": 210,
+        "x1": 470,
+        "off": -0.3,
+        "stride": 0.72,
+        "size": 1.04
       }
     ],
     "notes": {
@@ -1149,7 +1212,8 @@
         0
       ],
       "tellAfter": 6,
-      "_note": "phrase is the true tune, which he hears in the trees and sees on the board. sings is what the wall sings: one note wrong. hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that somebody wrote it down."
+      "_note": "phrase is the true tune, which he hears in the trees and sees on the board. sings is what the wall sings: one note wrong. hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that somebody wrote it down. fireKeepsOff: the burn will not come past this x until the wall is open, so the board can always be walked back to.",
+      "fireKeepsOff": -1142
     },
     "fork": {
       "mouth": -911,
@@ -1349,7 +1413,8 @@
       "_note": "The ashwaiter silence. At full null everything is multiplied by zero — actual silence, not a quiet mix. 'curve' above 1 makes the drop bite earlier as you approach the den.",
       "curve": 1.6
     },
-    "hush": 0.82
+    "hush": 0.82,
+    "fire": 1.0
   },
   "timing": {
     "manifestRefreshInterval": 0.4,
@@ -1814,10 +1879,10 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-28 #32 · field chart",
+  "buildStamp": "BUILD 12-28 #33 · the way off",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
-    "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, and insects. Nothing here touches play. A slow machine drops the mist first.",
+    "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
     "mist": {
       "every": 7,
       "count": 12,
@@ -1843,6 +1908,78 @@
       "size": 0.022,
       "spread": 0.9,
       "opacity": 0.55
+    },
+    "ash": {
+      "count": 420,
+      "few": 26,
+      "radius": 14,
+      "top": 9,
+      "speed": 0.55,
+      "size": 0.05,
+      "colour": "0x9a948a",
+      "opacity": 0.75,
+      "close": 230
     }
+  },
+  "homeward": {
+    "_note": "The second half of the first world (game/homeward.js). suits: what is left of the ones before him; pose is sit or stand (laid on its back). ship: at the end of the trail. off is metres from the trodden line (+ is his right), turn is which way it faces. None of this is on any map.",
+    "suits": [
+      {
+        "x": -62,
+        "off": 2.7,
+        "turn": -1.2,
+        "pose": "sit",
+        "lift": 0.0,
+        "lean": 0.12
+      },
+      {
+        "x": 474,
+        "off": -3.0,
+        "turn": 0.9,
+        "pose": "stand",
+        "lift": 0.13
+      }
+    ],
+    "shelter": {
+      "turn": 3.14,
+      "reach": 9
+    },
+    "ship": {
+      "x": 1282,
+      "off": -6.5,
+      "turn": -0.32,
+      "reach": 9.5,
+      "clear": 5.2,
+      "look": 4
+    },
+    "fallen": {
+      "_note": "Where the empty suit lies when he wakes after burning, from where he stands: metres ahead and to his right.",
+      "ahead": 2.3,
+      "aside": 1.0,
+      "turn": 0.7,
+      "lift": 0.13
+    }
+  },
+  "fire": {
+    "_note": "The burn, seen from inside it (world/fire.js), in the film that plays as he leaves. from/to: how many metres short of the camera the front starts, and how far past it ends. passes: how much of the shot that takes. width and height of the flames in metres.",
+    "from": 34,
+    "to": 14,
+    "passes": 0.62,
+    "flames": 90,
+    "smoke": 22,
+    "sparks": 420,
+    "width": 13,
+    "height": 4.6,
+    "light": 2.6,
+    "_near": "What he notices as it comes: tint is how far the air goes orange, from startsAt (0 is a full distance away, 1 is at his heels). heardAt: when he hears it.",
+    "startsAt": 0.4,
+    "tint": 0.55,
+    "heardAt": [
+      0.5,
+      0.75,
+      0.95
+    ],
+    "bright": 0.62,
+    "seen": 48
   }
 }

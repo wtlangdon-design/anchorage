@@ -16,7 +16,7 @@ applyWorldScale(config); initClimate(config.climate);
 terrain.initTerrain(config, {}, { THREE: {}, scene: { add(){} }, rand: () => 0.5, fbm }); initNoise(config.terrain.noiseSeed);
 let bad = 0; const ok = (n, v, x = "") => { console.log(`  ${v ? "ok" : "FAIL"}: ${n} ${x}`); if(!v) bad++; };
 
-const st = 0.6, X0 = -1290, Z0 = -170, NX = Math.ceil(2560 / st), NZ = Math.ceil(340 / st), max = config.player.maxClimbGrade, sp = config.player.spawn;
+const st = 0.6, X0 = -1290, Z0 = -170, NX = Math.ceil(2660 / st), NZ = Math.ceil(340 / st), max = config.player.maxClimbGrade, sp = config.player.spawn;
 const H = new Float32Array(NX * NZ).fill(NaN), at = (a, b) => { const i = a * NZ + b; return Number.isNaN(H[i]) ? (H[i] = terrain.heightAt(X0 + a * st, Z0 + b * st)) : H[i]; };
 // `shut` is growth across one lane, as game/gates.js puts it there
 function walk(shut = []){
@@ -34,6 +34,7 @@ for(const [what, set] of [["finding", config.sites], ["camp", config.camps], ["g
 ok("the shelter", all(config.shelter.x, config.shelter.z, 12));
 for(const [k, v] of real(config.traces.places)) if(v.r) ok(`trace ${k}`, all(v.x, Number.isFinite(v.z) ? v.z : cz(v.x) + v.off, v.r));
 
+ok("the ship", all(config.homeward.ship.x, cz(config.homeward.ship.x) + config.homeward.ship.off, 9));
 for(const [k, v] of real(config.discs)) ok(`disc ${k}`, all(v.x, cz(v.x) + v.off, v.r));
 
 console.log("\nTHE FORK IS A CHOICE");
@@ -46,7 +47,7 @@ const G = config.gates.tune, barred = walk([{ x: G.x, z: cz(G.x), half: G.half }
 ok("there is no way round the singing", !barred(F.mouth, cz(F.mouth), 6) && barred(G.x - 6, cz(G.x), 3));
 
 console.log("\nNOTHING IS IN A HURRY");
-let hot = -99, cold = 99; for(let x = sp.x; x < 1230; x += 5){ const t = Math.max(0, (x + config.climate.dawnLead - DAWN0) / DAWN_V), T = tempAt(x, t, 0); hot = Math.max(hot, T); cold = Math.min(cold, T); }
+let hot = -99, cold = 99; for(let x = sp.x; x < 1290; x += 5){ const t = Math.max(0, (x + config.climate.dawnLead - DAWN0) / DAWN_V), T = tempAt(x, t, 0); hot = Math.max(hot, T); cold = Math.min(cold, T); }
 ok("wherever he has got to, the ground he stands on is kind to him", hot < config.suit.heatDamageThreshold && cold > config.suit.coldDamageThreshold, `${cold.toFixed(0)} to ${hot.toFixed(0)} C`);
 const behind = (config.suit.heatDamageThreshold - config.climate.baseTemp) / config.climate.k - config.climate.dawnLead;
 ok("he can turn back a good way before the burn meets him", behind > 160, `${behind.toFixed(0)} m`);

@@ -12,8 +12,8 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=32";
-import { pathPlan } from "../world/terrain.js?v=32";
+import { laneCentre, surface } from "../world/floor.js?v=33";
+import { pathPlan } from "../world/terrain.js?v=33";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -34,6 +34,7 @@ function leafTexture(){
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
 let mats = null;
+export const growth = () => materials();
 const materials = () => mats || (mats = { stem: new THREE.MeshPhongMaterial({ color: 0x2a2116, specular: 0x1c1a12, shininess: 12 }),
   leaf: new THREE.MeshPhongMaterial({ map: leafTexture(), alphaTest: .4, side: THREE.DoubleSide, color: 0x9fb87a, specular: 0x20281a, shininess: 20 }) });
 
@@ -101,6 +102,9 @@ function press(i){
     if(copied && !tune.copied){ tune.copied = true; say(T.copied); } else if(tune.wrong === C.tune.hintAfter) say(T.hint); else if(tune.wrong === C.tune.tellAfter) say(T.tell); return; }
   { tune.open = true; tune.wall.shut = false; tune.opening = true; if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
 }
+// The true tune is on a board a good way back. While the wall is shut the fire keeps off it, so
+// that he can always go and look.
+export const hold = () => tune && !tune.open && S.px < C.tune.x ? C.tune.fireKeepsOff : Infinity;
 export const near = () => !!(ui && ui.classList.contains("on"));
 
 let clock = 0;
@@ -120,5 +124,5 @@ export function updateGates(dt){
   // --- the fork
   const F = C.fork; if(!S.path && S.px > F.chosenAt && S.px < F.exit){ const off = S.pz - pathPlan(S.px).centre; if(Math.abs(off) > 2){ S.path = off < 0 ? "left" : "right"; for(const t of thickets) if(t.way && t.way !== S.path) t.shut = true; } }
 
-  for(const t of thickets){ const want = t.shut ? 0 : 1; if(t.o !== want){ const v = dt / (t.shut ? C.closeSeconds : C.openSeconds); t.o = t.o < want ? Math.min(want, t.o + v) : Math.max(want, t.o - v); } if(Math.abs(t.x - S.px) < 60) pose(t, clock); else t.strands.forEach(s => { s.visible = false; }); }
+  for(const t of thickets){ const want = t.shut ? 0 : 1; if(t.o !== want){ const v = dt / (t.shut ? C.closeSeconds : C.openSeconds); t.o = t.o < want ? Math.min(want, t.o + v) : Math.max(want, t.o - v); } if(Math.abs(t.x - S.px) < 60 && !(t.x < S.front)) pose(t, clock); else t.strands.forEach(s => { s.visible = false; }); }
 }

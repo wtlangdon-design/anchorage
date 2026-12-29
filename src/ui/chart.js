@@ -16,8 +16,8 @@
 //  3. IT KNOWS WHAT HE KNOWS. Things are drawn because they are in his logbook, never because
 //     they are in the world. There is one exception, and he did not draw it: see theOther().
 
-import { LETHAL, K } from "../world/climate.js?v=32";
-import { hash2 } from "../world/textures.js?v=32";
+import { LETHAL, K } from "../world/climate.js?v=33";
+import { hash2 } from "../world/textures.js?v=33";
 
 let config, story, S, manifest, storyMod, heightAt, dawnX, lane, plan, puddles;
 let CELL, LX, LZ, GWX, GWZ;
@@ -121,6 +121,8 @@ const MARKS = {
   prints(g, k){ for(const [x, y] of [[-k * .25, -k * .1], [k * .22, -k * .62]]){ g.beginPath(); g.arc(x, y, k * .15, 0, 6.29); g.stroke(); g.beginPath(); g.arc(x - k * .30, y, k * .10, 0, 6.29); g.stroke(); } },
   stalks(g, k){ [.72, .34, .52, 1.05].forEach((q, i) => { const x = (i - 1.5) * k * .36; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, -k * q); g.stroke(); g.beginPath(); g.arc(x, -k * q - k * .1, k * .10, 0, 6.29); g.fill(); g.stroke(); }); },
   sheet(g, k){ g.beginPath(); g.moveTo(-k * .55, -k * .3); g.lineTo(k * .55, -k * .38); g.lineTo(k * .55, -k * 1.1); g.lineTo(-k * .55, -k * 1.05); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -k * .33); g.lineTo(0, k * .1); g.moveTo(k * .04, -k * .52); g.lineTo(k * .04, -k * .85); g.stroke(); },
+  suit(g, k){ g.beginPath(); g.arc(0, -k * .95, k * .28, 0, 6.29); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-k * .34, -k * .62); g.lineTo(k * .34, -k * .62); g.lineTo(k * .30, -k * .1); g.lineTo(k * .75, 0); g.moveTo(-k * .34, -k * .62); g.lineTo(-k * .30, -k * .1); g.lineTo(k * .3, -k * .1); g.stroke(); },
+  ship(g, k){ g.beginPath(); g.moveTo(-k * .6, -k * .3); g.lineTo(-k * .3, -k * 1.4); g.quadraticCurveTo(0, -k * 1.75, k * .3, -k * 1.4); g.lineTo(k * .6, -k * .3); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-k * .5, -k * .3); g.lineTo(-k * .9, k * .1); g.moveTo(k * .5, -k * .3); g.lineTo(k * .9, k * .1); g.stroke(); },
   find(g, k){ g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -k * 1.1); g.stroke(); g.beginPath(); g.moveTo(0, -k * 1.1); g.lineTo(k * .62, -k * .9); g.lineTo(0, -k * .66); g.closePath(); g.fill(); g.stroke(); },
   dot(g, k){ g.beginPath(); g.moveTo(-k * .28, -k * .28); g.lineTo(k * .28, k * .28); g.moveTo(k * .28, -k * .28); g.lineTo(-k * .28, k * .28); g.stroke(); }
 };
@@ -157,7 +159,7 @@ export function drawChart(g, w, h){
     g.save(); g.beginPath(); g.rect(X0, Y0 - F, X1 - X0, Y1 - Y0 + F * 2); g.clip();
 
     // where the burn has been there is only soot and what is left standing
-    const lethal = dawnX(S.t) - (LETHAL + config.climate.lethalMargin) / K, gone = (x, z) => x < lethal + wob(Math.round(x / 7), Math.round(z / 7), 53) * 14;
+    const lethal = Number.isFinite(S.front) ? S.front : dawnX(S.t) - (LETHAL + config.climate.lethalMargin) / K, gone = (x, z) => x < lethal + wob(Math.round(x / 7), Math.round(z / 7), 53) * 14;
     // a wash of colour, laid on wet, thinning to nothing at the edge of what he saw
     near.forEach((p, i) => { if(i % 3) return; for(let k = 0; k < 3; k++){ const q = (R.B * (.34 + hash2(i, k, 51) * .36)) * s, x = px(p[0]) + wob(i, k, 52) * q * .4, y = py(p[1]) + (k - 1) * q * .55; const c = g.createRadialGradient(x, y, 0, x, y, q); const ash = gone(p[0], p[1] + (k - 1) * 20); c.addColorStop(0, ash ? P.char : k === 1 ? P.washWarm : P.wash); c.addColorStop(1, ash ? "rgba(50,38,28,0)" : "rgba(110,120,70,0)"); g.fillStyle = c; g.beginPath(); g.arc(x, y, q, 0, 6.29); g.fill(); } });
 

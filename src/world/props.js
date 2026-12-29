@@ -34,11 +34,11 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=32";
+import * as tex from "./textures.js?v=33";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=32";
+import * as terrainPath from "./terrain.js?v=33";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -591,16 +591,7 @@ export function buildPlaces(){
     p.scale.setScalar(1.25);p.position.set(g.x+Math.sin(turn)*.07,y+1.55,g.z+Math.cos(turn)*.07);p.rotation.y=turn;p.rotation.z=PL.tiltMax*lean;put(p);
     const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.1,6),metal);
     post.position.set(g.x,y+1.05,g.z);post.rotation.z=PL.tiltMax*lean*.6;put(post)});
-  {const y=heightAt(LAST.x,LAST.z);
-   const h=new THREE.Mesh(new THREE.BoxGeometry(6,3.4,5),shelterM);
-   h.position.set(LAST.x,y+1.5,LAST.z);put(h);
-   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.14,.26,15,7),shelterM);
-   mast.position.set(LAST.x+4,y+7.5,LAST.z-5);put(mast);
-   const lamp=new THREE.PointLight(0x8FC6D4,1.5,60);
-   lamp.position.set(LAST.x,y+3.4,LAST.z);scene.add(lamp);
-   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),
-     new THREE.MeshBasicMaterial({color:0x8FC6D4}));
-   bulb.position.set(LAST.x,y+3.4,LAST.z);scene.add(bulb)}
+  // the shelter is built by game/homeward.js
   for(let i=0;i<config.terrain.scatterRocks.count;i++){const sf=config.terrain.scatterRocks.spreadFraction,x=(rand()-.5)*LX*sf,z=(rand()-.5)*LZ*sf,s=config.terrain.scatterRocks.minScale+rand()*config.terrain.scatterRocks.scaleRange;
     const b=new THREE.Mesh(roughRock(s),rockM);
     b.position.set(x,heightAt(x,z)+s*.4,z);b.rotation.set(rand()*3,rand()*3,rand()*3);put(b)}

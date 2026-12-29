@@ -46,10 +46,10 @@ export function initOpening(config, storyData, deps){
 export const active = () => !!(film || held);
 export const filming = () => !!film;
 
-export function play(shots, done){
+export function play(shots, done, quiet){
   shots = (shots || []).filter(s => s && MAKE[s.shot]);
   if(!shots.length){ done(); return; }
-  film = { shots, i: -1, t: 0, done };
+  film = { shots, i: -1, t: 0, done, quiet };
   document.body.classList.add("film");
   startSound(); next();
 }
@@ -91,6 +91,9 @@ function finish(skipped){
   stopSound(skipped); done();
 }
 
+// Somebody opening their eyes: once, not quite, and then properly.
+const lids = t => t < 1.6 ? 1 : t < 2.4 ? 1 - (t - 1.6) * .8 : t < 2.75 ? .36 + (t - 2.4) * 1.83 : t < 3.2 ? 1 : Math.max(0, 1 - (t - 3.2) / 1.5);
+
 // Returns true if the frame has been drawn. `world` is { scene, cam, look } so that a
 // "world" shot can put the game's own camera somewhere and let the game draw itself.
 export function frame(dt, world){
@@ -104,7 +107,7 @@ export function frame(dt, world){
     {
       const left = s.seconds - film.t, f = O.fadeSeconds;
       captions(s);
-      dim = s.open ? Math.max(1 - film.t / f, 0) : Math.max(1 - film.t / f, 1 - left / f, 0);
+      dim = s.wake ? lids(film.t) : s.open ? Math.max(1 - film.t / f, 0) : Math.max(1 - film.t / f, 1 - left / f, 0);
     }
   } else {
     // while the player is reading or typing, build the sets the film is about to need, one
@@ -113,13 +116,13 @@ export function frame(dt, world){
     warmT += dt; if(warmT > O.warmEverySeconds && warm.length){ warmT = 0; const n = warm.shift(); if(!built[n]){ built[n] = MAKE[n](); renderer.compile(built[n].scene, cam); } }
     s = held; k = (Math.sin(clock * .05) + 1) / 2; }
   el.black.style.opacity = dim * dim * (3 - 2 * dim);
-  if(s.shot === "world"){ renderer.toneMappingExposure = baseExposure; world.look(s.at || [0, 0, 0, 0], k); return false; }
+  if(s.shot === "world"){ renderer.toneMappingExposure = baseExposure; world.look(s.at || [0, 0, 0, 0], k, s); return false; }
   const b = built[s.shot] || (built[s.shot] = MAKE[s.shot]());
   cam.aspect = innerWidth / innerHeight;
   // a tall or narrow window sees the same width of the picture, not a slice of it
   cam.fov = O.fov * Math.max(1, Math.min(1.7, 1.5 / cam.aspect)); cam.updateProjectionMatrix();
   renderer.toneMappingExposure = baseExposure * (b.exposure || 1);
-  freshen(); b.update(film ? film.t : clock, k, dt);
+  freshen(); if(s.back) k = 1 - k; b.update(film ? (s.back ? s.seconds - film.t : film.t) : clock, k, dt);      // back: the same shot, leaving
   draw(b.scene, cam);
   return true;
 }
@@ -128,7 +131,7 @@ export function frame(dt, world){
    One piece of music, written to these shots in this order (tools/audio/render.py, film).
    Change how long a shot lasts and the music will no longer land with it. */
 let sound = null;
-const startSound = () => { if(sound && film.shots.length > 1) sound.playFilm(); };
+const startSound = () => { if(sound && film.shots.length > 1 && !film.quiet) sound.playFilm(); };
 const stopSound = skipped => { if(sound) sound.stopFilm(skipped); };
 
 /* ------------------------------------------------------------------ props ---
@@ -294,6 +297,8 @@ export function figure(o = {}){
     cloth: cloth(0xd3d0c6, .32), glove: cloth(0xa3a6a8, .22), boot: cloth(0xb9b6ac, .30), strap: cloth(0x7d6238, .5),
     hard: std(0xdcdad2, { ...c, roughness: .42, metalness: .02 }), dark: std(0x15171a, { ...c, roughness: .55, metalness: 0 }), metal: std(0xb4b8bc, { ...c, roughness: .24, metalness: 1 }), blue: std(0x2a3f66, { ...c, roughness: .6, metalness: 0 }), red: std(0x9a2418, { ...c, roughness: .5, metalness: 0 }),
     lamp: std(0xdfe6ea, { roughness: .1, metalness: .2 }), read: glow(o.live ? 0xff5a30 : 0x3a0f08), visor: new THREE.MeshStandardMaterial({ color: lin(0xc79a52), roughness: .04, metalness: 1, envMapIntensity: 1.6 }) };
+  // empty, and been through the fire: scorched cloth, dead glass
+  if(o.ruin){ for(const [k, c] of [["cloth", 0x8c8373], ["glove", 0x5e574b], ["boot", 0x5d5546], ["strap", 0x2c241a], ["hard", 0x8d8676], ["metal", 0x55534e], ["blue", 0x232a38]]) M[k].color.copy(lin(c)); M.visor = std(0x07090a, { roughness: .35, metalness: .1 }); M.read = std(0x120806, { roughness: .6 }); }
   g.visor = { material: M.visor };
   suitFile(o.pose || "stand").then(f => { head.position.set(...f.neck);
     f.parts.forEach(p => { const m = new THREE.Mesh(p.geo.clone(), M[p.m]); m.castShadow = m.receiveShadow = p.m !== "read"; if(p.g === "head"){ m.position.set(-f.neck[0], -f.neck[1], -f.neck[2]); head.add(m); } else g.add(m); });

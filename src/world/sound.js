@@ -240,6 +240,7 @@ export function phrase(gain, pan) { if (!muted) try { once("calling", { gain, pa
 // One note of the five. His own are plainer and closer than theirs.
 export function note(i, gain, pan, his) { if (!muted) try { once("note" + i, { gain, pan, hz: his ? 2600 : 0 }); } catch (e) {} }
 // Somebody counting, under the ground.
+export function fire(gain = 1, hz = 0) { if (!muted && ctx && !dead) load("fire").then(() => once("fire", { gain: A.fire * gain, hz })).catch(() => {}); }
 export function count(gain, pan) { if (!muted) try { once("count", { gain, pan, rate: 0.96 + Math.random() * 0.08 }); } catch (e) {} }
 // One footfall that is not his, some way behind him.
 export function stepBehind(delay, gain) { if (!muted) try { lastSample = pick(A.foot.samples, lastSample); once(A.foot.samples[lastSample], { gain, delay, rate: 0.86, hz: 900, pan: 0 }); } catch (e) {} }

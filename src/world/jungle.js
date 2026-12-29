@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=32";
-import * as earth from "./floor.js?v=32";
-import { laneAt, baseAt as footing } from "./floor.js?v=32";
+import * as tex from "./textures.js?v=33";
+import * as earth from "./floor.js?v=33";
+import { laneAt, baseAt as footing } from "./floor.js?v=33";
 
 // world/jungle.js — what fills the trail.
 //
@@ -118,6 +118,7 @@ function collectClear(){
   const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
   const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
   const B = config.traces && config.traces.places.board; if(B) for(const t of [0, .33, .66, 1]) out.push([B.x - t * 3, laneAt(B.x, plan(B.x)).z + B.off * (1 - t * .55), 1.15]);
+  const H = config.homeward; if(H){ for(const p of H.suits) for(const t of [0, .5, 1]) out.push([p.x - t * 2, laneAt(p.x, plan(p.x)).z + p.off * (1 - t * .5), 1.25]); out.push([H.ship.x, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off, H.ship.clear]); out.push([H.ship.x - 6, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off * .6, H.ship.clear * .7]); }
   for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each
   all(config.camps, c.camp); all(config.graves, c.grave); all(config.sites, c.site);
   out.push([config.shelter.x, config.shelter.z, c.shelter]);
@@ -292,6 +293,13 @@ function edit(m, wind, leafy){
       // the vein and the blade do not shine alike
       fs = fs.replace("#include <specularmap_fragment>", "float specularStrength = smoothstep(.35, 1.0, leaf.r / max(leaf.a, .02)) * 1.6;");
     }
+    // the burn: a leaf goes brown, then black, then goes; wood blackens and holds a line of ember
+    fs = fs.replace("#include <color_fragment>", `#include <color_fragment>
+      float ch = charred(vW), sp = speck(vW);
+      ${leafy ? "if(sp < (ch - .5) * 2.1) discard; diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(.4)) * vec3(1.5, .95, .45), smoothstep(.0, .3, ch));" : ""}
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), smoothstep(.25, .6, ch));`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      totalEmissiveRadiance += vec3(1.0, .28, .04) * smoothstep(.22, .42, ch) * (1.0 - smoothstep(.55, ${leafy ? ".8" : "1.0"}, ch)) * step(.62, sp) * 1.1;`);
     // the same broken light that falls on the ground falls on the leaves; and a leaf
     // between you and the sun is a lamp
     fs = fs.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
@@ -303,7 +311,7 @@ function edit(m, wind, leafy){
     sh.fragmentShader = fs;
     shaders.push(sh);
   };
-  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind;
+  m.customProgramCacheKey = () => "jungle" + (leafy ? 1 : 0) + "/" + wind + "f";
   return m;
 }
 
@@ -432,7 +440,7 @@ function splitleafGeometry(a, b){
 // A young tree, all stem, waiting for a gap.
 function saplingGeometry(a, b, bark){
   const m = mesh(), at = t => [Math.sin(t * 2.2) * .07, Math.sin(t * 3.1 + 1) * .05 - .042], pts = []; for(let k = 0; k <= 6; k++){ const t = k / 6, q = at(t); pts.push([q[0], t, q[1], .012 * (1 - t * .7)]); } tube(m, bark, pts, 5, .5);
-  for(let i = 0; i < 17; i++){ const t = .34 + i / 17 * .66, q = at(t), l = .30 * (1.25 - t * .6);
+  for(let i = 0; i < 17; i++){ const t = .34 + i / 17 * .66, q = at(t), l = .22 * (1.25 - t * .6);
     leaf(m, a, b, { x: q[0], y: t, z: q[1], az: i * 2.4 + h(i), pitch: .5 - h(i + 4) * .5, droop: .7 + h(i + 5) * .6, len: l * (.8 + h(i + 6) * .5), wid: l * .75, segs: 3, dark: .5, sick: ill(i + 31), v: .5 + h(i + 7) * .7 }); }
   return finish(m);
 }
@@ -714,7 +722,7 @@ export function buildJungle(){
   {
     const split = splitTexture(), P = J.splitleaf, Y = J.sapling, Q = J.blades, K = J.climber, H = J.hanging, C = J.canopy, stem = rgb(J.treefern.stem);
     n.splitleaf = build("splitleaf", splitleafGeometry(rgb(P.colour), rgb(P.tipColour)), foliageMaterial(split, W.tall), stand(wall(P, .4, fixed(1e3)), .4));
-    n.sapling = build("sapling", saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall), wall(Y, .12, fixed(2e4)));
+    n.sapling = build("sapling", saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall), wall(Y, .24, fixed(2e4)));
     n.blades = build("blades", grassGeometry(rgb(Q.colour), rgb(Q.tipColour)), foliageMaterial(broad, W.low), place(Q.count, (x, p, r1, r2, r3, r4) => {
       const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), out = l.half - .25 + Math.pow(r2, 1.8) * Q.reach, z = l.z + side * out, s = Q.minScale + r3 * Q.scaleRange;
       if(Math.abs(z) > LZ || blocked(x, z, p, -.25)) return null;

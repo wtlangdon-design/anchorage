@@ -1,33 +1,41 @@
-// game/clock.js — there is no countdown.
+// game/clock.js — the burn comes after him, slowly, and it never says how long he has.
 //
-// There used to be: the dawn line swept forward in real seconds and took places away from a
-// player who was slow. This is a mystery, and a stopwatch makes people run past the things
-// they are meant to notice. So now THE BURN FOLLOWS HIM. Mission time is not seconds any
-// more, it is how far along the trail he has been: the dawn line stays the same distance
-// ahead of the furthest he has walked, and the ground a few hundred metres behind that has
-// caught fire. Stand still for an hour and nothing changes. Go on, and there is no going
-// back. What closes a path to him is having chosen the other one.
+// THE BURN FOLLOWS HIM. Mission time is not seconds, it is where the dawn line stands: a fixed
+// way ahead of the furthest he has walked, plus however far it has crept while he stood about.
+// Going on puts it behind him again, never further than the full distance. Standing still lets
+// it come up: config.climate.creepSeconds from its full distance to his heels, about three minutes.
+// It takes nothing from him but his life, and he gets that back (homeward.fall): no place is
+// lost to it, and there is no number for it on the screen. What he gets is ash in the air, a
+// colour, and a sound (S.near, 0 to 1), and then the thing itself: S.front is the x the flames
+// stand at, and everything behind it is black. It holds its breath while he is reading, and it
+// will not come past a place he still has to be able to walk back to (hold).
 //
 //   S.t      where the day has got to. Everything that asks what the planet is DOING asks
-//            this: dawnX(t), tempAt(x, t). It never runs backwards.
+//            this: dawnX(t), tempAt(x, t). It never runs backwards, except in turn().
 //   S.animT  wall-clock seconds, always advancing. Everything that makes the world look and
 //            sound alive rides this.
 //
 // Nothing else in the codebase may move S.t; clock.test.js scans for it.
 
-let S, lead = 0, dawn0 = 0, speed = 1, onStart = null, furthest = -Infinity;
+let S, creep = 0, gap = 1, pace = 0, past = 0, lead = 0, dawn0 = 0, speed = 1, held = () => Infinity, onStart = null, furthest = -Infinity;
 
 export function initClock(config, story, deps){
   S = deps.S; lead = config.climate.dawnLead; dawn0 = config.climate.dawn0; speed = config.climate.dawnVelocity; furthest = -Infinity;
+  const C = config.climate; gap = (config.suit.heatDamageThreshold - C.baseTemp) / C.k - lead; pace = gap / C.creepSeconds; past = C.creepPast; creep = 0; S.near = 0; S.front = -Infinity;
   S.t = 0; S.animT = 0; S.clockStarted = false; S.clockStartReason = null;
 }
 
 export function tick(dt, running){
   S.animT += dt;
   if(!running || !Number.isFinite(S.px)) return;
-  furthest = Math.max(furthest, S.px);
-  S.t = Math.max(S.t, (furthest + lead - dawn0) / speed);
+  const on = Math.max(0, S.px - furthest); furthest = Math.max(furthest, S.px); if(!Number.isFinite(on)) creep = 0;
+  creep = Math.min(gap + past, Math.max(0, creep - (Number.isFinite(on) ? on : 0)) + pace * dt); creep = Math.max(0, Math.min(creep, held() - furthest + gap)); S.front = furthest + creep - gap; S.near = Math.min(1, creep / gap);
+  S.t = Math.max(S.t, (furthest + lead + creep - dawn0) / speed);
 }
+
+// A whole turn of the planet has gone by without him: he burned, and it is eighty-eight days
+// later, and what woke up where he fell is standing in new growth. The day starts again there.
+export function turn(){ furthest = S.px; creep = 0; S.near = 0; S.front = furthest - gap; S.t = Math.max(0, (furthest + lead - dawn0) / speed); }
 
 // The survey being handed over: Vantaa's last entry is where the six findings come from.
 // Idempotent — returns false if it had already happened.
@@ -38,5 +46,6 @@ export function start(reason){
   if(onStart) onStart(S.clockStartReason);
   return true;
 }
+export function hold(f){ held = f; }
 export function started(){ return !!S.clockStarted; }
 export function onClockStart(cb){ onStart = cb; }

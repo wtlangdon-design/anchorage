@@ -1,0 +1,17 @@
+// The way off the first world: the letter, the report, and that nothing gives it away.
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+import { wrong } from "../src/game/homeward.js";
+const here = dirname(fileURLToPath(import.meta.url)), read = f => readFileSync(join(here, "..", f), "utf8");
+const config = JSON.parse(read("content/config.json")), story = JSON.parse(read("content/story.json")), T = story.homeward, C = config.homeward;
+let bad = 0; const ok = (n, v, x = "") => { console.log(`  ${v ? "ok" : "FAIL"}: ${n} ${x}`); if(!v) bad++; };
+for(const n of ["Kittiwake", "Erebus", "HMS Beagle", "Ox", "Q", "Star 7", "Ñandú", "zzz"]){ const w = wrong(n), a = [...n], b = [...w]; ok(`${n} becomes ${w}`, w !== n && w[0] === n[0] && (a.length === b.length ? a.filter((c, i) => c !== b[i]).length === 1 : b.length === a.length + 1) && wrong(n) === w); }
+{ const w = [1, 2, 3, 4].map(n => wrong("Kittiwake", n)), off = q => [...q].filter((c, i) => c !== "Kittiwake"[i]).length; ok("every time he burns, one more letter is wrong", w.every((q, i) => off(q) === i + 1), w.join(" ")); }
+ok("each thing he can write has a button, an entry and a line for leaving", ["clean", "caveat", "withdraw"].every(k => T.report[k].option && T.report[k].entry && T.report[k].leaving.length));
+ok("the suits, the shelter and the ship come in that order", C.suits[0].x > config.camps.c5.x && C.suits[1].x > C.suits[0].x && config.shelter.x > C.suits[1].x && C.ship.x > config.shelter.x);
+ok("the other report is three turns of the planet old", /\{days\}/.test(T.file.subtitle) && /88 \* \(3 \+ fell\.length\)/.test(read("src/game/homeward.js")));
+const all = JSON.stringify([T, story.traces]).replace(/"_note":"[^"]*"/g, ""); ok("nobody says copy, clone or twin", !/\b(cop(y|ies)|clone|twin|duplicate)\b/i.test(all));
+ok("and no map or compass knows where any of it is", ["src/ui/compass.js", "src/ui/chart.js", "src/ui/minimap.js"].every(f => !/config\.homeward/.test(read(f))));
+ok("nothing that is sent is sent yet", !/transmi/i.test(JSON.stringify(T)));
+process.exit(bad ? 1 : 0);

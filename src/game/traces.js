@@ -11,8 +11,8 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=32";
-import { stalk } from "./gates.js?v=32";
+import { laneCentre, surface } from "../world/floor.js?v=33";
+import { stalk } from "./gates.js?v=33";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
@@ -127,11 +127,13 @@ export function targetTrace(){
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
   if(t.prompt){ looking = C.look.seconds; queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
   if(t.entry && S.path) S.log.push({ name: fill(t.entry.title), kind: fill(t.entry.kind), desc: fill(t.entry[S.path]), h: S.t / 60, x: p.x, z: p.z });
-  say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
+  say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet));
-export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(fill)); }     // if he has outrun the words, let them go
+const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named()));
+// the last place he put a name to himself
+const named = () => { const l = S.log.filter(e => S.named && S.named.includes(e.name)); return l.length ? l[l.length - 1].name : ""; };
+export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
 
 let tick = 0, wait = 0, notes = 0, stillFor = 0, moved = 0;
 export function updateTraces(dt, cam){
@@ -157,6 +159,7 @@ export function updateTraces(dt, cam){
   // THE FIGURE WAITS TO BE SEEN. The camera is never taken from him. The jungle goes quiet first,
   // which makes people look up; it stays where it is until he has looked straight at it; and
   // when he does his eyes narrow on it, a little, as eyes do. Then it is not there.
+  if(S.focusOn){ looking = S.focusOn; S.focusOn = 0; }
   let hush = 0, focus = looking > 0 ? 1 : 0; looking -= dt;
   for(const man of men){ if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;

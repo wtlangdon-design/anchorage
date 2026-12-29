@@ -277,7 +277,7 @@
       "body": "I was the physician and I ran the relay, because there were six of us and everyone did two jobs.<br><br>I had the medical series before anyone. Okonkwo first, then all of us: sleep architecture coming apart, circadian phase running free, and after the first decade something worse and slower underneath it. Ninety-day light. Our biology has no answer to it and neither did I. It does not kill you. It takes you apart over thirty years and you are the last to notice, and by the time you would notice you are not the one doing the noticing.<br><br>I was holding the survey recommendation for transmission on day 2,900. Six lives on one side. Forty thousand on the other, asleep, with no fuel to go anywhere else once they were pointed here.<br><br>I changed one word. The recommendation went out as <em>withdrawn</em>.<br><br>Then I wrote the reply myself, because it would take nineteen years to arrive and I could not have Ilse reading the real one. <em>Deferred pending review.</em> She believed in that committee for the rest of her life. She died angry at an office that had never received anything to be angry about.<br><br>I buried them all. I have been alone eleven years now and I am, as far as I can tell, still myself, which I no longer trust as evidence of anything.<br><br>If you are reading this you are a surveyor and you have your own recommendation to send, and you have just found out that the world is good and that it will take your people apart slowly and they will not notice.<br><br>I am not going to tell you what to do. I have already found out what it costs to decide that for other people.<br><br>— M. Lindqvist",
       "reveal": "Altered the Meridian recommendation to <em>withdrawn</em>, and forged the reply. Buried the other five. Reason: the ninety-day light takes human beings apart over thirty years, and nobody notices it happening."
     },
-    "afterReadToast": "Your six findings say yes. Their forty years say yes, and in thirty years you will not be yourselves. Press <b>T</b> when you know what to send."
+    "afterReadToast": "Your six findings say yes. Their forty years say yes, and in thirty years you will not be yourselves. There is another file on the terminal."
   },
   "crew": [
     {
@@ -323,61 +323,6 @@
     ],
     "button": "Close the channel"
   },
-  "endings": {
-    "prompt": {
-      "title": "What do you send?",
-      "subtitle": "One transmission · six years in flight · no revision",
-      "body": [
-        "Your findings say the world is good, and they are not wrong. Lindqvist's medical series says it will take your people apart over thirty years and they will not notice it happening.",
-        "The fleet has no fuel to go anywhere else. Whatever you send, they are coming here or they are coming to nothing."
-      ],
-      "optionClean": "Send the recommendation",
-      "optionCaveat": "Send it with the caveat",
-      "optionWithdraw": "Withdraw it",
-      "hint": "The last surveyor who stood here chose the third one."
-    },
-    "clean": {
-      "heading": "Recommendation transmitted",
-      "body": [
-        "The recommendation goes out clean. They come, and the landing is good, and the first decade is the best decade any of them have had.",
-        "In year thirty-one a physician in the settlement notices that the sleep records have been drifting for a long time, and pulls the old survey, and finds that the answer was on this planet the whole time, filed in an unlogged shelter north of everything, by someone who had worked it out two centuries early and had no way to make anyone believe her.",
-        "<em>They live. It costs them something they never agreed to.</em>"
-      ]
-    },
-    "caveat": {
-      "heading": "Recommendation transmitted",
-      "body": [
-        "The recommendation goes out with the medical series attached and a sentence you write yourself, which is that the world is good and it will cost them something slow.",
-        "They come. They have six years in flight to plan for it, and they use them. They build below ground and they rotate crews into shielded sleep on a schedule that a physician two hundred years dead worked out and never got to send. The first generation is hard. The second one is born to it, and the drift is smaller in them, and smaller again after that.",
-        "<em>The name you gave that clearing is the name on the charts, and the settlement carries hers.</em>"
-      ]
-    },
-    "withdraw": {
-      "heading": "Withdrawal transmitted",
-      "body": [
-        "The withdrawal reaches the relay in six years. The <em>Anchorage</em> holds its heading because it has no other heading to hold, and passes {planet} at four hundred million kilometres without slowing.",
-        "Nobody aboard wakes up. That is the mercy in it, and it is the only one.",
-        "<em>Mara Lindqvist made this decision alone, on worse information, and spent eleven years afterwards deciding whether she had been right. You had her notes and you made it in a minute.</em>"
-      ]
-    },
-    "summary": {
-      "findingsTemplate": "{count} of 6 findings. {mine} taken by you{recovered}.",
-      "recoveredTemplate": ", {hers} recovered from the Meridian archive",
-      "unansweredTemplate": "Unanswered: {list}.",
-      "crewTemplate": "Meridian crew identified: {known} of 6.",
-      "neverFoundSixth": "You never found out what happened to the sixth.",
-      "sliceNote": "Slice ends here. In the full game this is world one of four, and she is aboard.",
-      "restartButton": "Run it again"
-    }
-  },
-  "failure": {
-    "title": "Survey terminated",
-    "water": "Water gone. The band moved on without you, the way it moves on without everything.",
-    "oxygen": "Oxygen gone.",
-    "integrity": "Suit breached.",
-    "coda": "The fleet is still coming. It does not know yet.",
-    "restartButton": "Begin again"
-  },
   "ui": {
     "manifestHeader": "Survey manifest",
     "manifestColumns": {
@@ -386,7 +331,7 @@
       "lost": ""
     },
     "meridianChainHeader": "Meridian chain",
-    "manifestNoteTemplate": "{done} of 6 answered{lost} · press T to transmit",
+    "manifestNoteTemplate": "{done} of 6 answered{lost} · T to write your report",
     "manifestLostTemplate": " · {n} lost",
     "gaugeIntegrity": "Suit integrity",
     "gaugeWater": "Water",
@@ -396,7 +341,7 @@
     "readoutElevation": "Elevation",
     "dawnBehindTemplate": "{km} km behind",
     "dawnAheadTemplate": "{km} km ahead",
-    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — LOOK CLOSER<br>M — CHART &nbsp; L — LOGBOOK<br>T — TRANSMIT<br>F — FPS &nbsp; V — MUTE",
+    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — LOOK CLOSER<br>M — CHART &nbsp; L — LOGBOOK<br>T — REPORT<br>F — FPS &nbsp; V — MUTE",
     "promptSurveying": "Surveying — hold still",
     "promptSurveyTemplate": "survey · {name}",
     "promptScan": "scan the disc",
@@ -578,6 +523,39 @@
         "Four stalks, cut into the wood with a knife. No two the same height.",
         "Somebody was afraid of forgetting it."
       ]
+    },
+    "again": {
+      "lines": [
+        "The prints start again here. One set."
+      ]
+    },
+    "shorter": {
+      "lines": [
+        "The steps are getting shorter."
+      ]
+    },
+    "suit": {
+      "prompt": "look closer",
+      "log": "An empty suit",
+      "lines": [
+        "A suit, sitting by the trail. There is nobody in it.",
+        "Roots have gone in at the collar and come out at the glove.",
+        "The ship's name is still on the chest.<br><em>{ship}</em>"
+      ]
+    },
+    "suit2": {
+      "prompt": "look closer",
+      "log": "Another one",
+      "lines": [
+        "Another one. This one got further.",
+        "There is a logbook under its hand. The last page is a list of names for places.",
+        "One of them is <em>{named}</em>."
+      ]
+    },
+    "none": {
+      "lines": [
+        "There are no prints after this."
+      ]
     }
   },
   "gates": {
@@ -604,5 +582,172 @@
     "tell": [
       "Somebody cut the right one into a board, back along the trail."
     ]
+  },
+  "homeward": {
+    "_note": "The end of the first world (game/homeward.js). {planet}, {surveyor} and {ship} are what the player typed; {wrong} is the ship's name with one letter out. file is the report already on the terminal in the shelter. report is his own: he writes it and carries it, nothing is sent until the fourth world. departure is a film, like the opening; back plays a shot in reverse; {report} becomes the line for what he wrote. {days} is three turns of the planet, and one more for every time he has burned. fall is what happens when he does. burn sets fire to the trail; wake is somebody opening their eyes.",
+    "logKind": "Yours",
+    "notYet": "You have not seen enough to put your name to it.",
+    "written": "Written. Nothing is sent yet.",
+    "promptFile": "read the other file",
+    "promptName": "read the name on the hull",
+    "promptBoard": "go aboard",
+    "nameLog": "The name on the hull",
+    "nameLines": [
+      "<em>{wrong}</em>",
+      "That is not how you spelled it."
+    ],
+    "file": {
+      "kicker": "Survey report · unsent",
+      "title": "{planet}",
+      "subtitle": "Filed {days} days ago",
+      "log": "A report on {planet}",
+      "body": [
+        "The world is good. I have walked it end to end and I would put my name to that. I did, and then I read what the physician left on this machine, and I took it off again.",
+        "It will hold forty thousand people. It will be kind to them for about thirty years.",
+        "There are three more worlds on the list. I am not sending anything until I have stood on all of them.",
+        "{surveyor}, <em>{ship}</em>"
+      ],
+      "after": "You named this world today.",
+      "button": "Write your own"
+    },
+    "report": {
+      "title": "What do you write?",
+      "subtitle": "{planet} · your report",
+      "body": "Your findings say the world is good, and they are not wrong. Lindqvist's medical series says it will take your people apart over thirty years and they will not notice it happening.",
+      "bodyUnknowing": "Your findings say the world is good. Nothing you have read says otherwise.",
+      "carry": "The ship can send once. There are three more worlds to see first, so this goes with you, not ahead of you.",
+      "hint": "The last surveyor who stood here chose the third one.",
+      "logKind": "Your report",
+      "logName": "{planet}",
+      "clean": {
+        "option": "The world is good",
+        "entry": "The world is good.",
+        "leaving": [
+          "Your report says the world is good. It does not say anything else."
+        ]
+      },
+      "caveat": {
+        "option": "Good, and what it costs",
+        "entry": "The world is good, and it will cost them something slow. The physician's series is attached.",
+        "leaving": [
+          "Your report says the world is good, and what it costs."
+        ]
+      },
+      "withdraw": {
+        "option": "Do not come here",
+        "entry": "Do not come here.",
+        "leaving": [
+          "Your report says not to come. You are the second person to write that here."
+        ]
+      }
+    },
+    "departure": {
+      "shots": [
+        {
+          "shot": "cockpit",
+          "seconds": 13,
+          "caption": [
+            "Everything is where you left it.",
+            "The ship's log says it has made this climb before."
+          ]
+        },
+        {
+          "shot": "world",
+          "at": [
+            -57.4,
+            75.4,
+            -2.62,
+            0.06,
+            0
+          ],
+          "seconds": 19,
+          "burn": true
+        },
+        {
+          "shot": "planet",
+          "seconds": 13,
+          "back": true,
+          "caption": "{report}"
+        },
+        {
+          "shot": "cockpit",
+          "seconds": 15,
+          "caption": [
+            "There is a signal from the next world.",
+            "It is your voice. It is answering a question you have not asked."
+          ]
+        },
+        {
+          "shot": "black",
+          "seconds": 3
+        },
+        {
+          "shot": "world",
+          "at": [
+            -1258,
+            0,
+            0,
+            0,
+            0
+          ],
+          "seconds": 13,
+          "wake": true,
+          "caption": [
+            "",
+            "Yesterday this was ash. Everything here came up overnight."
+          ]
+        }
+      ]
+    },
+    "end": {
+      "kicker": "The first world",
+      "subtitle": "{surveyor} · {ship}",
+      "findings": "{count} of 6 findings, {mine} taken by you.",
+      "crew": "Meridian crew accounted for: {known} of 6.",
+      "missed": "You never found out what happened to the sixth.",
+      "last": "Three more.",
+      "button": "Walk it again"
+    },
+    "promptSuit": "look closer",
+    "suitLog": "Another suit",
+    "suitLines": [
+      "A suit. The glass is still warm.",
+      "The ship's name is on the chest.<br><em>{ship}</em>"
+    ],
+    "fall": {
+      "burnSeconds": 8,
+      "darkSeconds": 2.2,
+      "wakeSeconds": 6.5,
+      "lines": [
+        "Yesterday this was ash. Everything here came up overnight."
+      ]
+    }
+  },
+  "_laterEndings": {
+    "_note": "Not used yet. Written for when the first world was the whole game; what became of the fleet belongs at the end of the fourth.",
+    "clean": {
+      "heading": "Recommendation transmitted",
+      "body": [
+        "The recommendation goes out clean. They come, and the landing is good, and the first decade is the best decade any of them have had.",
+        "In year thirty-one a physician in the settlement notices that the sleep records have been drifting for a long time, and pulls the old survey, and finds that the answer was on this planet the whole time, filed in an unlogged shelter north of everything, by someone who had worked it out two centuries early and had no way to make anyone believe her.",
+        "<em>They live. It costs them something they never agreed to.</em>"
+      ]
+    },
+    "caveat": {
+      "heading": "Recommendation transmitted",
+      "body": [
+        "The recommendation goes out with the medical series attached and a sentence you write yourself, which is that the world is good and it will cost them something slow.",
+        "They come. They have six years in flight to plan for it, and they use them. They build below ground and they rotate crews into shielded sleep on a schedule that a physician two hundred years dead worked out and never got to send. The first generation is hard. The second one is born to it, and the drift is smaller in them, and smaller again after that.",
+        "<em>The name you gave that clearing is the name on the charts, and the settlement carries hers.</em>"
+      ]
+    },
+    "withdraw": {
+      "heading": "Withdrawal transmitted",
+      "body": [
+        "The withdrawal reaches the relay in six years. The <em>Anchorage</em> holds its heading because it has no other heading to hold, and passes {planet} at four hundred million kilometres without slowing.",
+        "Nobody aboard wakes up. That is the mercy in it, and it is the only one.",
+        "<em>Mara Lindqvist made this decision alone, on worse information, and spent eleven years afterwards deciding whether she had been right. You had her notes and you made it in a minute.</em>"
+      ]
+    }
   }
 }
