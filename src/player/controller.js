@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=41";
+import * as slide from "./slide.js?v=42";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -90,7 +90,7 @@ export function updateMovement(dt){
   const mag=Math.hypot(fx,fz),spd=running?p.sprintSpeed:p.walkSpeed;
   if(slide.sliding()){                         // off his feet: the slope has him, and he can only steer
     const m=Math.max(1,mag),cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
-    slide.tickSlide(dt,(cy*fz+sy*fx)/m,(-sy*fz+cy*fx)/m); S.speed+=(0-S.speed)*p.deceleration; return;
+    slide.tickSlide(dt,(cy*fz+sy*fx)/m,(-sy*fz+cy*fx)/m); S.speed*=Math.exp(-dt*p.deceleration); return;
   }
   if(mag>0){
     if(S.surveying){actions.cancelSurvey()}
@@ -98,7 +98,8 @@ export function updateMovement(dt){
     const cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
     const wx=cy*fz+sy*fx,wz=-sy*fz+cy*fx;
     if(slide.tryStart(wx,wz,spd))return;
-    const dx=wx*spd*dt, dz=wz*spd*dt;
+    S.speed+=(spd-S.speed)*(1-Math.exp(-dt*p.acceleration));      // a man in a suit does not start at full speed
+    const v=Math.min(spd,S.speed),dx=wx*v*dt, dz=wz*v*dt;
     const y0=heightAt(S.px,S.pz);
     const walkable=(nx,nz)=>{
       const run=Math.hypot(nx-S.px,nz-S.pz);
@@ -109,12 +110,12 @@ export function updateMovement(dt){
     if(walkable(S.px+dx,S.pz+dz)){S.px+=dx;S.pz+=dz}
     else if(walkable(S.px+dx,S.pz)){S.px+=dx}          // slide along the wall
     else if(walkable(S.px,S.pz+dz)){S.pz+=dz}
-    S.heading=Math.atan2(wx,wz);S.speed+=(spd-S.speed)*p.acceleration;
-    S.bob+=dt*(running?p.bobRateRun:p.bobRateWalk);
+    S.heading=Math.atan2(wx,wz);
+    {const u=Math.max(0,Math.min(1,(S.speed-p.walkSpeed)/(p.sprintSpeed-p.walkSpeed)));S.bob+=dt*(p.bobRateWalk+(p.bobRateRun-p.bobRateWalk)*u)*Math.min(1,.45+.55*S.speed/p.walkSpeed)}
     if(!S.mouse){const want=Math.atan2(-wz,wx);
       let dd=((want-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
       S.camYaw+=dd*Math.min(1,dt*config.player.camera.autoTurnRate)}
-  }else S.speed+=(0-S.speed)*p.deceleration;
+  }else S.speed*=Math.exp(-dt*p.deceleration);
 }
 
 // The camera. There is only one now: you are inside the helmet, and the visor

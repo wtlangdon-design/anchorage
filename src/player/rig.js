@@ -15,9 +15,9 @@
 // order and one extra draw here moves every rock in the world. All the variation
 // on the suit comes from the texture library's own integer hash instead.
 
-import * as tex from "../world/textures.js?v=41";
-import { buildGlove } from "./gloves.js?v=41";
-import { grime, handled } from "./grime.js?v=41";
+import * as tex from "../world/textures.js?v=42";
+import { buildGlove } from "./gloves.js?v=42";
+import { grime, handled } from "./grime.js?v=42";
 
 let THREE, scene, cam, heightAt, S;
 let CFG = null;
@@ -572,6 +572,7 @@ export function buildHands(){
  *   k      0..1  — how fast the player is moving
  *   yaw          — current camera yaw, for the arms to lag behind a turn
  */
+let go = 0, then = 0, clock = 0;
 export function setHandPose(raise, phase, k, yaw){
   if(!armR_fp) return;
   const H = (CFG.player && CFG.player.hands) || {};
@@ -589,30 +590,35 @@ export function setHandPose(raise, phase, k, yaw){
   sway *= (H.swayDecay || .90);
   hands.rotation.y = Math.max(-.5, Math.min(.5, sway));
 
+  const now = performance.now(), dt = Math.min(.05, (now - (then || now)) / 1000), W = H.loose; then = now; clock += dt;
+  go += (k - go) * (1 - Math.exp(-dt * (k > go ? W.start : W.stop)));      // he gets going, and he settles
   const lerp = (a, b, t) => a + (b - a) * t;
   [armR_fp, armL_fp].forEach(arm => {
     const isR = arm.userData.side > 0;
     const bias = isR ? 0 : (H.leftBias || 0);   // never symmetrical
     const rr = isR ? r : r * (H.leftRaiseShare || 0);
 
-    // opposed gait swing, and the arms still swing a little when idle
-    const sw = Math.sin(phase + (isR ? 0 : Math.PI)) * (H.gaitSwing || .16) * k * (1 - rr * .7);
+    // An arm is a weight on the end of something loose. The step says where it would like to be, and it
+    // gets there late, goes a little past, and never twice the same; and the two are not mirror images.
+    const A = arm.userData.loose || (arm.userData.loose = { x: 0, v: 0, e: 0, ev: 0 }), sd = arm.userData.side, ph = phase + (isR ? 0 : Math.PI + W.uneven), s = Math.sin(ph);
+    const vary = 1 + W.vary * (Math.sin(phase * .23 + sd * 1.3) * .6 + Math.sin(phase * .61 + sd * 2.1) * .4), free = go * vary * (1 - rr * .7);
+    const want = (s > 0 ? s : s * W.back) * H.gaitSwing * free + Math.sin(clock * 1.1 + sd) * W.idle, bend = Math.max(0, Math.sin(ph - W.late)) * W.elbow * free;
+    for(let n = 0, st = dt / 3; n < 3; n++){ A.v += (W.pull * W.pull * (want - A.x) - 2 * W.damp * W.pull * A.v) * st; A.x += A.v * st; A.ev += (W.pull * W.pull * (bend - A.e) - 2 * W.damp * W.pull * A.ev) * st; A.e += A.ev * st; }
 
-    arm.rotation.x = lerp(H.restShoulder, H.raiseShoulder, rr) + bias + sw;
-    arm.rotation.z = arm.userData.side * lerp(H.restShoulderOut, H.raiseShoulderOut, rr);
-    // an elbow bends as its arm comes forward and opens as it goes back
-    arm.userData.elbow.rotation.x = lerp(H.restElbow, H.raiseElbow, rr) + sw * .45;
-    // the wrist gives a little with each step, and turns the instrument to be read
-    const w = arm.userData.glove; w.userData.hand.rotation.x = -.10 + Math.sin(phase * 2 + (isR ? 0 : 1.7)) * .05 * k - rr * .12; w.userData.hand.rotation.z = arm.userData.side * (.05 + rr * .04);
-    w.rotation.y = -arm.userData.side * lerp(H.roll, isR ? H.raiseRoll : H.roll, rr);
-    arm.userData.elbow.rotation.y = arm.userData.side * lerp(H.restElbowTwist, H.raiseElbowTwist, rr);
+    arm.rotation.x = lerp(H.restShoulder, H.raiseShoulder, rr) + bias + A.x;
+    arm.rotation.z = sd * (lerp(H.restShoulderOut, H.raiseShoulderOut, rr) - Math.max(0, A.x) * W.inward);
+    arm.userData.elbow.rotation.x = lerp(H.restElbow, H.raiseElbow, rr) + A.e;
+    // the hand trails the arm, and turns the instrument to be read
+    const w = arm.userData.glove; w.userData.hand.rotation.x = -.10 - Math.max(-.16, Math.min(.16, A.v * W.trail)) - rr * .12; w.userData.hand.rotation.z = sd * (.05 + rr * .04 + A.x * .10);
+    w.rotation.y = -sd * lerp(H.roll, isR ? H.raiseRoll : H.roll, rr);
+    arm.userData.elbow.rotation.y = sd * lerp(H.restElbowTwist, H.raiseElbowTwist, rr);
   });
 
-  if(reachT < 9){ const Q = H.reach; reachT += 1 / 60; const u = Math.min(1, reachT / Q.seconds), e = u < .38 ? 1 - Math.pow(1 - u / .38, 3) : u < .62 ? 1 : 1 - Math.pow((u - .62) / .38, 2) * (3 - 2 * (u - .62) / .38), a = armR_fp, w = a.userData.glove;
+  if(reachT < 9){ const Q = H.reach; reachT += dt; const u = Math.min(1, reachT / Q.seconds), e = u < .38 ? 1 - Math.pow(1 - u / .38, 3) : u < .62 ? 1 : 1 - Math.pow((u - .62) / .38, 2) * (3 - 2 * (u - .62) / .38), a = armR_fp, w = a.userData.glove;
     a.rotation.x = lerp(a.rotation.x, Q.shoulder, e); a.rotation.z = lerp(a.rotation.z, Q.out, e); a.userData.elbow.rotation.x = lerp(a.userData.elbow.rotation.x, Q.elbow, e); a.userData.elbow.rotation.y = lerp(a.userData.elbow.rotation.y, Q.twist, e); w.rotation.y = lerp(w.rotation.y, -Q.roll, e); w.userData.hand.rotation.x = lerp(w.userData.hand.rotation.x, Q.wrist, e); if(u >= 1) reachT = 9; }
 
-  hands.position.y = -Math.abs(Math.sin(phase)) * (H.bobY || .012) * k;
-  hands.rotation.x = Math.sin(phase * .5) * (H.bobPitch || .03) * k;
+  hands.position.y = -(.5 - .5 * Math.cos(phase * 2)) * (H.bobY || .012) * go;
+  hands.rotation.x = Math.sin(phase * .5) * (H.bobPitch || .03) * go; hands.rotation.z = Math.sin(phase - .4) * W.roll * go;
 }
 
 // A hand put out to something: up, there, and back. Called when he looks closer at anything.

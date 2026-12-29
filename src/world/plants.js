@@ -14,7 +14,7 @@ export async function loadPlants(three, config, v){
   const pic = name => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(pics[name] = i); i.onerror = no; i.src = `assets/plants/${name}.webp${v}`; });
   try{
     const bin = fetch("assets/plants/plants.bin" + v).then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-    const [j, b] = await Promise.all([fetch("assets/plants/plants.json?v=41" + v).then(r => r.json()), bin, ...PICTURES.map(pic), ...(P.relief ? PICTURES.slice(0, 11).map(n => pic(n + "_nor")) : [])]);
+    const [j, b] = await Promise.all([fetch("assets/plants/plants.json?v=42" + v).then(r => r.json()), bin, ...PICTURES.map(pic), ...(P.relief ? PICTURES.slice(0, 11).map(n => pic(n + "_nor")) : [])]);
     index = j; bytes = b; return true;
   }catch(e){ console.warn("the scanned plants did not load; drawing the simple ones", e); index = null; return false; }
 }
