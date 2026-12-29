@@ -176,6 +176,11 @@ export function read(id){
   return { title: o.t, body: o.b, gift: o.gift };
 }
 
+// A marker that nobody could see until he found it.
+export function unearth(id, x, z, r){
+  if(GRAVES.some(g => g.id === id)) return; const sg = graveRecords[id]; if(!sg) return;
+  GRAVES.push({ id, x, z, r, who: sg.crew, t: sg.title, l: sg.label, b: sg.body, rev: [sg.crew, sg.reveal], read: KEPT.includes(id) });
+}
 export function crew(){ return CREW; }
 export function knowsTruth(){ return S.knowTruth; }
 
@@ -283,4 +288,5 @@ export function readLast(){
 // for game/save.js
 const readable = () => [...CAMPS, ...GRAVES, LAST];
 export const memo = () => ({ read: readable().filter(o => o.read).map(o => o.id), said: CONCLUSIONS, locked: LOCKED });
-export function recall(o){ readable().forEach(q => { q.read = o.read.includes(q.id); }); CONCLUSIONS = o.said; LOCKED = o.locked; }
+let KEPT = [];
+export function recall(o){ KEPT = o.read; readable().forEach(q => { q.read = o.read.includes(q.id); }); CONCLUSIONS = o.said; LOCKED = o.locked; }

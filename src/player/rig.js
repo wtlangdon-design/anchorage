@@ -15,8 +15,9 @@
 // order and one extra draw here moves every rock in the world. All the variation
 // on the suit comes from the texture library's own integer hash instead.
 
-import * as tex from "../world/textures.js?v=40";
-import { buildGlove } from "./gloves.js?v=40";
+import * as tex from "../world/textures.js?v=41";
+import { buildGlove } from "./gloves.js?v=41";
+import { grime, handled } from "./grime.js?v=41";
 
 let THREE, scene, cam, heightAt, S;
 let CFG = null;
@@ -549,6 +550,7 @@ export function buildHands(){
     red: mk({ color: new THREE.Color(0x9c2a18).convertSRGBToLinear(), roughness: .5, metalness: .2 }), strap: mk({ color: new THREE.Color(0x3b3d3c).convertSRGBToLinear(), roughness: .9, metalness: 0, normalMap: weave }), accent: mk({ color: new THREE.Color(0xa8481c).convertSRGBToLinear(), roughness: .85, metalness: 0, normalMap: weave }),
     card: mk({ color: new THREE.Color(0xb9b39c).convertSRGBToLinear(), roughness: .9, metalness: 0 }), page: mk({ map: page, roughness: .85, metalness: 0 }), display: M.display
   };
+  { const linen = new THREE.TextureLoader().load("assets/textures/linen_nor.jpg"); linen.wrapS = linen.wrapT = THREE.RepeatWrapping; linen.repeat.set(1.2, .5); mats.glove.normalMap = linen; mats.glove.normalScale = new THREE.Vector2(.9, .9); handled(mats.glove, H.grime, CFG.player.grime.colour); handled(mats.pad, H.grime, CFG.player.grime.colour); }
   const mkArm = side => {
     const shoulder = new THREE.Group(); shoulder.position.set(side * H.shoulderX, H.shoulderY, H.shoulderZ);
     const elbow = new THREE.Group(); elbow.position.y = -H.upperLen; shoulder.add(elbow);
@@ -606,8 +608,40 @@ export function setHandPose(raise, phase, k, yaw){
     arm.userData.elbow.rotation.y = arm.userData.side * lerp(H.restElbowTwist, H.raiseElbowTwist, rr);
   });
 
+  if(reachT < 9){ const Q = H.reach; reachT += 1 / 60; const u = Math.min(1, reachT / Q.seconds), e = u < .38 ? 1 - Math.pow(1 - u / .38, 3) : u < .62 ? 1 : 1 - Math.pow((u - .62) / .38, 2) * (3 - 2 * (u - .62) / .38), a = armR_fp, w = a.userData.glove;
+    a.rotation.x = lerp(a.rotation.x, Q.shoulder, e); a.rotation.z = lerp(a.rotation.z, Q.out, e); a.userData.elbow.rotation.x = lerp(a.userData.elbow.rotation.x, Q.elbow, e); a.userData.elbow.rotation.y = lerp(a.userData.elbow.rotation.y, Q.twist, e); w.rotation.y = lerp(w.rotation.y, -Q.roll, e); w.userData.hand.rotation.x = lerp(w.userData.hand.rotation.x, Q.wrist, e); if(u >= 1) reachT = 9; }
+
   hands.position.y = -Math.abs(Math.sin(phase)) * (H.bobY || .012) * k;
   hands.rotation.x = Math.sin(phase * .5) * (H.bobPitch || .03) * k;
+}
+
+// A hand put out to something: up, there, and back. Called when he looks closer at anything.
+let reachT = 9;
+export function reachOut(){ if(reachT > (CFG.player.hands.reach || {}).seconds * .6) reachT = 0; }
+// The legs of the suit everyone else wears, cut off at the belt, bending at the hip and the knee.
+export function wearSuit(file){
+  if(suited || !player || !file) return; const G = CFG.player.grime; gaitNow.value = new THREE.Vector4(0, 0, 0, 0); suited = new THREE.Group();
+  const linen = new THREE.TextureLoader().load("assets/textures/linen_nor.jpg"); linen.wrapS = linen.wrapT = THREE.RepeatWrapping; linen.repeat.set(5, 5);
+  const look = { cloth: [0x8d887b, .95, 0], boot: [0x7d786c, .9, 0], strap: [0x2e2a22, .95, 0], hard: [0xb9b6ac, .5, 0], dark: [0x15171a, .55, 0], metal: [0x8a8e92, .35, .9], blue: [0x2a3f66, .6, 0], red: [0x9a2418, .5, 0] }, mats = {};
+  const bend = `{ float sd = step(0.0, position.x), th = mix(uLeg.z, uLeg.x, sd), kn = mix(uLeg.w, uLeg.y, sd), wk = kn * (1.0 - smoothstep(.42, .58, position.y)), wh = th * (1.0 - smoothstep(.78, .97, position.y)), c = cos(wk), s = sin(wk);
+      vec2 q = V.yz - K; q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + K; c = cos(wh); s = sin(wh); q -= H; V.yz = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + H; }`;
+  const mat = k => mats[k] || (mats[k] = (() => { const [c, r, m] = look[k] || look.dark, M = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: r, metalness: m, vertexColors: true, side: THREE.DoubleSide, normalMap: linen, normalScale: new THREE.Vector2(1, 1) });
+    M.onBeforeCompile = sh => { sh.uniforms.uLeg = gaitNow; sh.vertexShader = "uniform vec4 uLeg;\n" + sh.vertexShader.replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n" + bend.replace(/V\.yz/g, "objectNormal.yz").replace(/\bK\b/g, "vec2(0.0)").replace(/\bH\b/g, "vec2(0.0)")).replace("#include <begin_vertex>", "#include <begin_vertex>\n" + bend.replace(/V\.yz/g, "transformed.yz").replace(/\bK\b/g, "vec2(.50, .02)").replace(/\bH\b/g, "vec2(.90, .02)")); };
+    return grime(M, G, foot); })());
+  const top = CFG.player.body.waist; for(const p of file.parts){ if(p.g === "head" || p.m === "glove") continue; const P = p.geo.attributes.position, I = p.geo.index.array, keep = [], ok = i => { const y = P.getY(i), x = Math.abs(P.getX(i)); return y < top && !(y > .70 && x > .215); };
+    for(let i = 0; i < I.length; i += 3) if(ok(I[i]) && ok(I[i + 1]) && ok(I[i + 2])) keep.push(I[i], I[i + 1], I[i + 2]); if(!keep.length) continue;
+    const g = new THREE.BufferGeometry(); for(const a of ["position", "normal", "uv", "color"]) g.setAttribute(a, p.geo.attributes[a]); g.setIndex(keep); const m = new THREE.Mesh(g, mat(p.m)); m.userData.leg = true; m.receiveShadow = true; m.frustumCulled = false; suited.add(m); }
+  { const B = CFG.player.body, geo = new THREE.SphereGeometry(1, 28, 14), n = geo.attributes.position.count, V = new Float32Array(n * 3).fill(.8); geo.scale(B.cap[0], B.cap[1], B.cap[2]); geo.translate(0, B.waist - .015, B.cap[3]); geo.computeVertexNormals(); geo.setAttribute("color", new THREE.BufferAttribute(V, 3)); const m = new THREE.Mesh(geo, mat("strap")); m.userData.leg = true; m.receiveShadow = true; m.frustumCulled = false; suited.add(m); }
+  player.add(suited);
+}
+/* HIS OWN BODY. From inside the helmet he has legs, and a shadow. What is above the belt is not
+   drawn, because the camera is standing in it, but it still blocks the sun. */
+let bodied = null, ghost = null, suited = null; const gaitNow = { value: null }; const foot = { value: 0 };
+export function embody(on, x, y, z, yaw){
+  if(bodied === null){ ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); player.traverse(o => { if(o.isLight) o.visible = false; if(o.isMesh && !o.userData.leg){ o.userData.worn = o.material; o.userData.above = o.castShadow = true; } }); bodied = false; }
+  if(on !== bodied){ bodied = on; player.traverse(o => { if(o.isMesh && o.userData.above) o.material = on ? ghost : o.userData.worn; }); }
+  player.visible = on; if(!on) return; const B = CFG.player.body; if(gaitNow.value) gaitNow.value.set(legL.rotation.x * B.swing - B.lean, legL.userData.lower.rotation.x * B.swing, legR.rotation.x * B.swing - B.lean, legR.userData.lower.rotation.x * B.swing); foot.value = y;
+  player.position.set(x - Math.cos(yaw) * B.back, y, z + Math.sin(yaw) * B.back); player.rotation.y = Math.atan2(Math.cos(yaw), -Math.sin(yaw));
 }
 
 // Assign the joint angles gait.js already computed. No gait math lives here.

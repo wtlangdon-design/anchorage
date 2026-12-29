@@ -141,6 +141,16 @@ console.log("\nTHE FULL SIX, AND WHAT THE ENDING REPORTS");
       !story.commitConclusions().ok && story.lockedCount() === 1));
 }
 
+console.log("\nDEMIR IS FOUND, NOT GIVEN");
+{
+  const S = fresh(), g = config.surveys.rad.grave;
+  ok("nobody has his year until the plate is uncovered", !story.fateOptions().some(o => o.year === DEAD.demir) && !story.GRAVES.some(q => q.who === "demir"));
+  story.unearth(g.id, 10, 10, g.reach); story.unearth(g.id, 10, 10, g.reach); S.px = 9; S.pz = 10; S.camYaw = 0;
+  const near = story.targetReadable(); ok("then there is one marker there to read", near && near.o.who === "demir" && story.GRAVES.filter(q => q.who === "demir").length === 1);
+  story.readGrave(near.o); ok("and it gives his year", story.fateOptions().some(o => o.year === DEAD.demir));
+  const kept = story.memo(); fresh(); story.recall(kept); story.unearth(g.id, 10, 10, g.reach); ok("it is still read when he comes back", story.GRAVES.find(q => q.who === "demir").read); story.recall({ read: [], said: {}, locked: {} });
+}
+
 console.log("\nTHE SHELTER STILL READS AS WRITTEN");
 {
   const S = fresh();

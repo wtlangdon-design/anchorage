@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=40";
+import * as tex from "./textures.js?v=41";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -335,7 +335,7 @@ function rowsAcross(){
   while(v < D.stripHalfWidth){ v += v < D.fineHalfWidth ? D.cell : D.bankCell; half.push(Math.min(v, D.stripHalfWidth)); }
   return across = [...half.slice(1).reverse().map(q => -q), ...half];
 }
-let waterMat = null, mirror = null, pondGeo = null;
+let waterMat = null, mirror = null;
 
 function buildChunk(k){
   const D = G.detail, len = D.chunkLength, st = D.cell, x0 = k * len, nx = Math.round(len / st), O = across || rowsAcross(), nz = O.length - 1, W = D.stripHalfWidth;
@@ -361,9 +361,9 @@ export function buildFloor(){
   mirror.rt.texture.encoding = THREE.sRGBEncoding;
   waterMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: Object.assign({ uMir: { value: mirror.rt.texture }, uPM: { value: mirror.m }, uT: { value: 0 }, uOn: { value: 0 },
       uFog: { value: new THREE.Color(Number(config.render.fogColour)) }, uFd: { value: config.render.fogDensity }, nMud: { value: groundMaterial() && sets.mud.nrm } }, lightUniforms()),
-    vertexShader: "uniform mat4 uPM; varying vec4 vM; varying vec3 vW; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = uPM * w; vec4 e = viewMatrix * w; vD = -e.z; gl_Position = projectionMatrix * e; }",
+    vertexShader: "uniform mat4 uPM; attribute float dep; varying float vE; varying vec4 vM; varying vec3 vW; varying float vD; void main(){ vE = dep; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = uPM * w; vec4 e = viewMatrix * w; vD = -e.z; gl_Position = projectionMatrix * e; }",
     fragmentShader: DAPPLE_GLSL + `
-      uniform sampler2D uMir, nMud; uniform float uT, uOn, uFd; uniform vec3 uFog; varying vec4 vM; varying vec3 vW; varying float vD;
+      uniform sampler2D uMir, nMud; uniform float uT, uOn, uFd; uniform vec3 uFog; varying float vE; varying vec4 vM; varying vec3 vW; varying float vD;
       void main(){
         vec2 r = texture2D(nMud, vW.xz * .35 + vec2(uT * .012, uT * .009)).xy + texture2D(nMud, vW.zx * .22 - vec2(uT * .010, 0.0)).xy - 1.0;
         vec3 v = normalize(cameraPosition - vW), n = normalize(vec3(r.x * .05, 1.0, r.y * .05));
@@ -372,10 +372,15 @@ export function buildFloor(){
         vec3 bed = vec3(.055, .042, .028) * (.6 + dapple(vW) * .5);
         vec3 c = mix(bed, m, clamp(fr * 1.25, 0.0, 1.0));
         float f = 1.0 - exp(-uFd * uFd * vD * vD);
-        gl_FragColor = vec4(mix(c, uFog, f), mix(.80, 1.0, fr));
+        // it thins to nothing where it meets the ground, and the last of it is only wet mud
+        float deep = smoothstep(-.004, ${Number(P.edge).toFixed(4)}, vE + r.x * .006); gl_FragColor = vec4(mix(c, uFog, f), mix(.80, 1.0, fr) * deep);
       }` });
-  pondGeo = new THREE.CircleGeometry(1, 28); pondGeo.rotateX(-Math.PI / 2);
-  for(const p of allPuddles()){ const w = new THREE.Mesh(pondGeo, waterMat); w.scale.set(p.r * 1.45, 1, p.r * 1.45); w.position.set(p.x, p.level, p.z); w.visible = false; w.renderOrder = 2; scene.add(w); p.mesh = w; }
+  // each one knows how deep it is all the way across
+  const pond = p => { const S = 32, R = 9, k = p.r * 1.45, pos = [0, 0, 0], dep = [0], idx = [], at = (x, z) => p.level - baseAt(p.x + x * k, p.z + z * k) - detailAt(p.x + x * k, p.z + z * k).y; dep[0] = at(0, 0);
+    for(let r = 1; r <= R; r++) for(let s = 0; s < S; s++){ const a = s / S * Math.PI * 2, x = Math.cos(a) * r / R, z = Math.sin(a) * r / R; pos.push(x, 0, z); dep.push(r === R ? Math.min(0, at(x, z)) : at(x, z)); }
+    for(let s = 0; s < S; s++) idx.push(0, 1 + (s + 1) % S, 1 + s); for(let r = 1; r < R; r++) for(let s = 0; s < S; s++){ const a = 1 + (r - 1) * S + s, b = 1 + (r - 1) * S + (s + 1) % S; idx.push(a, b, a + S, b, b + S, a + S); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("dep", new THREE.Float32BufferAttribute(dep, 1)); g.setIndex(idx); return g; };
+  for(const p of allPuddles()){ const w = new THREE.Mesh(pond(p), waterMat); w.scale.set(p.r * 1.45, 1, p.r * 1.45); w.position.set(p.x, p.level, p.z); w.visible = false; w.renderOrder = 2; scene.add(w); p.mesh = w; }
 }
 
 // Once a frame, before the picture is drawn. `hide` is what must not appear in the water.

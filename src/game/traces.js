@@ -11,11 +11,11 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=40";
-import { laneCentre, surface } from "../world/floor.js?v=40";
-import { stalk } from "./gates.js?v=40";
+import { cutout } from "../world/plants.js?v=41";
+import { laneCentre, surface } from "../world/floor.js?v=41";
+import { stalk } from "./gates.js?v=41";
 
-import { before } from "./mirror.js?v=40";
+import { before } from "./mirror.js?v=41";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -166,7 +166,7 @@ export function crumble(g, held = false, fine = 1){
   scene.remove(g); if(!pts.length) return null; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));
   const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, foot: { value: foot }, col: { value: new THREE.Color(Number(C.ash.colour)) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 * fine } }, transparent: true,
     vertexShader: "attribute vec3 wild; uniform float t, foot, den, px; varying float f, a; void main(){ vec3 p = position; float h = p.y - foot, at = (1.95 - h) * 1.25 + wild.x * .45, u = max(0.0, t - at); p.y = max(foot + .02 + wild.x * .05, p.y - u * u * (1.6 + wild.x * 1.8)); float g = min(1.0, u * 1.2); p.x += wild.y * g * (.5 + u * .35); p.z += wild.z * g * (.5 + u * .35); vec4 e = viewMatrix * vec4(p, 1.0); f = 1.0 - exp(-den * den * e.z * e.z); a = .55 + .45 * wild.x; gl_Position = projectionMatrix * e; gl_PointSize = max(1.5, px * .055 / -e.z); }",
-    fragmentShader: "uniform vec3 col, fog; varying float f, a; void main(){ if(length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(mix(col * a, fog, f), 1.0); }" });
+    fragmentShader: "uniform vec3 col, fog; varying float f, a; void main(){ vec2 q = gl_PointCoord - .5; float s = a * 97.0, g = atan(q.y, q.x) + s, r = .30 + .11 * sin(g * 3.0 + s) + .07 * sin(g * 5.0 + s * 1.7); if(length(q) > r) discard; float edge = .55 + .75 * smoothstep(-.3, .3, q.y * cos(s) - q.x * sin(s)); gl_FragColor = vec4(mix(col * a * a * edge, fog, f), 1.0); }" });
   const o = new THREE.Points(geo, m); o.frustumCulled = false; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; if(!held){ falling.push(c); if(sound) sound.ash(); } return { o, c };
 }
 // The same thing the other way: out of the ash on the ground, feet first, and standing.

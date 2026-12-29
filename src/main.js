@@ -14,53 +14,53 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=40";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=40";
-import * as terrain from "./world/terrain.js?v=40";
-import * as sky from "./world/sky.js?v=40";
-import * as grass from "./world/grass.js?v=40";
-import * as plants from "./world/plants.js?v=40";
-import * as jungle from "./world/jungle.js?v=40";
-import * as minimap from "./ui/minimap.js?v=40";
-import * as floor from "./world/floor.js?v=40";
-import * as lens from "./world/lens.js?v=40";
-import * as opening from "./ui/opening.js?v=40";
-import * as debug from "./ui/debug.js?v=40";
-import * as fauna from "./world/fauna.js?v=40";
-import * as props from "./world/props.js?v=40";
-import * as sound from "./world/sound.js?v=40";
-import * as traces from "./game/traces.js?v=40";
-import * as gates from "./game/gates.js?v=40";
-import * as disc from "./ui/disc.js?v=40";
-import * as air from "./world/air.js?v=40";
-import * as fire from "./world/fire.js?v=40";
-import * as discs from "./game/discs.js?v=40";
-import * as homeward from "./game/homeward.js?v=40";
-import * as save from "./game/save.js?v=40";
-import * as camp from "./game/camp.js?v=40";
-import * as soft from "./world/soft.js?v=40";
-import * as slide from "./player/slide.js?v=40";
-import * as mirror from "./game/mirror.js?v=40";
-import * as crossing from "./game/crossing.js?v=40";
-import * as lamps from "./game/lamps.js?v=40";
-import * as surveys from "./game/surveys.js?v=40";
-import * as camps from "./game/camps.js?v=40";
-import * as parting from "./game/parting.js?v=40";
-import * as lamp from "./world/lamp.js?v=40";
-import * as textures from "./world/textures.js?v=40";
-import { applyWorldScale } from "./world/scale.js?v=40";
-import { initGait, poseFor } from "./player/gait.js?v=40";
-import * as rig from "./player/rig.js?v=40";
-import * as controller from "./player/controller.js?v=40";
-import * as suit from "./player/suit.js?v=40";
-import * as clock from "./game/clock.js?v=40";
-import * as manifest from "./game/manifest.js?v=40";
-import * as story from "./game/story.js?v=40";
-import * as hud from "./ui/hud.js?v=40";
-import * as compass from "./ui/compass.js?v=40";
-import * as chart from "./ui/chart.js?v=40";
-import * as panels from "./ui/panels.js?v=40";
-import * as touch from "./ui/touch.js?v=40";
+import { initNoise, rand, fbm } from "./world/noise.js?v=41";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=41";
+import * as terrain from "./world/terrain.js?v=41";
+import * as sky from "./world/sky.js?v=41";
+import * as grass from "./world/grass.js?v=41";
+import * as plants from "./world/plants.js?v=41";
+import * as jungle from "./world/jungle.js?v=41";
+import * as minimap from "./ui/minimap.js?v=41";
+import * as floor from "./world/floor.js?v=41";
+import * as lens from "./world/lens.js?v=41";
+import * as opening from "./ui/opening.js?v=41";
+import * as debug from "./ui/debug.js?v=41";
+import * as fauna from "./world/fauna.js?v=41";
+import * as props from "./world/props.js?v=41";
+import * as sound from "./world/sound.js?v=41";
+import * as traces from "./game/traces.js?v=41";
+import * as gates from "./game/gates.js?v=41";
+import * as disc from "./ui/disc.js?v=41";
+import * as air from "./world/air.js?v=41";
+import * as fire from "./world/fire.js?v=41";
+import * as discs from "./game/discs.js?v=41";
+import * as homeward from "./game/homeward.js?v=41";
+import * as save from "./game/save.js?v=41";
+import * as camp from "./game/camp.js?v=41";
+import * as soft from "./world/soft.js?v=41";
+import * as slide from "./player/slide.js?v=41";
+import * as mirror from "./game/mirror.js?v=41";
+import * as crossing from "./game/crossing.js?v=41";
+import * as lamps from "./game/lamps.js?v=41";
+import * as surveys from "./game/surveys.js?v=41";
+import * as camps from "./game/camps.js?v=41";
+import * as parting from "./game/parting.js?v=41";
+import * as lamp from "./world/lamp.js?v=41";
+import * as textures from "./world/textures.js?v=41";
+import { applyWorldScale } from "./world/scale.js?v=41";
+import { initGait, poseFor } from "./player/gait.js?v=41";
+import * as rig from "./player/rig.js?v=41";
+import * as controller from "./player/controller.js?v=41";
+import * as suit from "./player/suit.js?v=41";
+import * as clock from "./game/clock.js?v=41";
+import * as manifest from "./game/manifest.js?v=41";
+import * as story from "./game/story.js?v=41";
+import * as hud from "./ui/hud.js?v=41";
+import * as compass from "./ui/compass.js?v=41";
+import * as chart from "./ui/chart.js?v=41";
+import * as panels from "./ui/panels.js?v=41";
+import * as touch from "./ui/touch.js?v=41";
 
 const THREE = window.THREE;
 
@@ -75,8 +75,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=40").then(r => r.json()),
-    fetch("content/story.json?v=40").then(r => r.json())
+    fetch("content/config.json?v=41").then(r => r.json()),
+    fetch("content/story.json?v=41").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -318,6 +318,7 @@ function init() {
 
   // there is no other view: the visor is always on and the gloves are always up
   document.getElementById("visor").style.display = "block";
+  opening.suitFile("stand").then(rig.wearSuit).catch(() => {});      // his own legs are the same suit
   rig.getHands().visible = true;
   rig.getPlayer().visible = false;
 
@@ -335,7 +336,7 @@ function init() {
   camp.initCamp(config, story_data, { THREE, scene, S, sound, figure: opening.figure, file: story.file }); camp.buildCamp();     // no draws
   lamps.initLamps(config, { THREE, scene, S, sound }); lamps.buildLamps();     // no draws
   crossing.initCrossing(config, story_data, { S, fire, sound, scene, figure: opening.figure, crumble: traces.crumble, gather: traces.gather, say: traces.sayNow, file: story.file, ashen: gone => { jungle.ashen(gone); grass.away(true); }, refresh: () => { grass.away(false); clock.fresh(); jungle.ashen(false, true); fire.clearAir(); } }); crossing.buildCrossing();     // no draws
-  surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.sayNow, finish: panels.finishSurvey }); surveys.buildSurveys();                    // no draws
+  surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.sayNow, finish: panels.finishSurvey, unearth: story.unearth }); surveys.buildSurveys();                    // no draws
   camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, showMsg: panels.showMsg, unlock: discs.unlock }); camps.buildCamps();                       // no draws
   parting.initParting(config, story_data, { THREE, scene, S, sound, say: traces.say, figure: opening.figure, file: story.file }); parting.buildParting();                      // no draws
   air.initAir(config, { THREE, scene }); air.buildAir();       // no draws
@@ -355,6 +356,7 @@ function currentTarget() {
 function interact() {
   const t = currentTarget();
   if (!t) { hud.toast(story_data.toasts.nothingHere, 1500); return; }
+  rig.reachOut();
   if (t.k === "survey") return surveys.doSurvey(t.o);
   if (t.k === "work") return camps.doCamp(t.o);
   if (t.k === "part") return parting.doParting(t.o);
@@ -462,7 +464,7 @@ function animate() {
   if (borrowed && borrowed[2].burn) { if (!burning) { burning = true; sound.fire(); } homeward.scorch(fire.burn(borrowed[1], borrowed[0][0], S.animT)); }
   else if (borrowed) { burning = false; fire.quench(); homeward.scorch(-1e5); }
   else burning = false;
-  rig.getHands().visible = !borrowed;
+  rig.getHands().visible = !borrowed; rig.embody(!borrowed, S.px, floor.surface(S.px, S.pz), S.pz, S.camYaw);
   // after the camera, because all three draw only what this frame's camera can see
   if (!borrowed) jungle.brush(S.px, S.pz, terrain.heightAt(S.px, S.pz), Math.min(.1, real));
   jungle.setGrowth(dawnX(S.t), S.animT, cam);
@@ -491,7 +493,7 @@ function animate() {
   compass.drawSound();                       // ref 1218
   // after drawSound, so the ears use the herd bearing and the null it just wrote
   sound.updateAudio(S, dt);
-  floor.updateFloor(renderer, cam, S.animT, jungle.canopyAt(cam.position.x, cam.position.z), () => [rig.getHands(), ...jungle.smallLayers()]);
+  floor.updateFloor(renderer, cam, S.animT, jungle.canopyAt(cam.position.x, cam.position.z), () => [rig.getHands(), rig.getPlayer(), ...jungle.smallLayers()]);
   sunAt.set(cam.position.x + SUNDIR.x * 100 * SUN_COS, cam.position.y + 100 * SUN_SIN, cam.position.z + SUNDIR.z * 100 * SUN_COS);
   lens.draw(scene, cam, sunAt);              // ref 1219
 }

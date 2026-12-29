@@ -23,6 +23,7 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
+import { grime } from "../player/grime.js?v=41";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }
@@ -30,7 +31,7 @@ let held = null;      // a single shot sitting behind the text screens
 let warm = null, warmT = 0;
 let clock = 0, calm = false, baseExposure = 1;
 
-export function initOpening(config, storyData, deps){
+export function initOpening(config, storyData, deps){ G_ = config.player.grime;
   THREE = deps.THREE; sound = deps.sound; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
   calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   loadMaps(); ["w", ...Array.from({ length: SLEEPERS }, (_, i) => i + 1)].forEach(sleeper); ["stand", "sit"].forEach(p => suitFile(p).catch(() => {})); baseExposure = renderer.toneMappingExposure;
@@ -284,8 +285,9 @@ function sleeper(id){
    tools/sleepers/suit.py and kept as two plain binary files, one standing and one seated.
    Each file is a small JSON header, then per part: position and uv (tenths of a millimetre),
    index, normal, and how much light reaches the bottom of each fold. */
+let linen = null, G_ = null;
 const suits = {};
-const suitFile = pose => suits[pose] || (suits[pose] = fetch(`assets/film/suit_${pose}.bin${new URL(import.meta.url).search}`).then(r => { if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => {
+export const suitFile = pose => suits[pose] || (suits[pose] = fetch(`assets/film/suit_${pose}.bin${new URL(import.meta.url).search}`).then(r => { if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => {
   const n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   head.parts.forEach(p => { let o = 4 + n + p.o; const take = (T, k) => { const v = new T(b, o, k); o += v.byteLength; return v; };
     const pos = take(Int16Array, p.n * 3), uv = take(Int16Array, p.n * 2), ind = take(Uint16Array, p.i), nor = take(Int8Array, p.n * 3), ao = take(Uint8Array, p.n), P = new Float32Array(p.n * 3), U = new Float32Array(p.n * 2), N = new Float32Array(p.n * 3), C = new Float32Array(p.n * 3);
@@ -300,6 +302,8 @@ export function figure(o = {}){
     lamp: std(0xdfe6ea, { roughness: .1, metalness: .2 }), read: glow(o.live ? 0xff5a30 : 0x3a0f08), visor: new THREE.MeshStandardMaterial({ color: lin(0xc79a52), roughness: .04, metalness: 1, envMapIntensity: 1.6 }) };
   // empty, and been through the fire: scorched cloth, dead glass
   if(o.ruin){ for(const [k, c] of [["cloth", 0x8c8373], ["glove", 0x5e574b], ["boot", 0x5d5546], ["strap", 0x2c241a], ["hard", 0x8d8676], ["metal", 0x55534e], ["blue", 0x232a38]]) M[k].color.copy(lin(c)); M.visor = std(0x07090a, { roughness: .35, metalness: .1 }); M.read = std(0x120806, { roughness: .6 }); }
+  if(o.ruin && G_){ if(!linen){ linen = new THREE.TextureLoader().load("assets/textures/linen_nor.jpg"); linen.wrapS = linen.wrapT = THREE.RepeatWrapping; linen.repeat.set(5, 5); }
+    for(const k of ["cloth", "glove", "boot", "strap", "hard", "blue"]){ if(k !== "hard"){ M[k].normalMap = linen; M[k].normalScale.set(1, 1); } grime(M[k], G_, null, o.pose === "stand" ? 0 : .85); } }
   g.visor = { material: M.visor };
   suitFile(o.pose || "stand").then(f => { head.position.set(...f.neck);
     f.parts.forEach(p => { const m = new THREE.Mesh(p.geo.clone(), M[p.m]); m.castShadow = m.receiveShadow = p.m !== "read"; if(p.g === "head"){ m.position.set(-f.neck[0], -f.neck[1], -f.neck[2]); head.add(m); } else g.add(m); });

@@ -48,7 +48,7 @@ leaves this one, the other him may have come along.
 
 Two hundred years ago the survey ship *Meridian* did this same job here. Their
 camps run west along the trail, ahead of you, and following them is how you
-recover findings the clock took from you. Their story is the spine: five graves for six crew, logs that show a
+recover findings the clock took from you. Their story is the spine: five graves for six crew (four he can find: Demir's is under the radiation survey, and Okonkwo's is nowhere), logs that show a
 decline nobody in them noticed, and a reveal that recontextualises the ending.
 
 ## Design invariants — do not change these without being asked
@@ -125,7 +125,7 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures
-  player/ rig gloves gait controller slide suit
+  player/ rig gloves grime gait controller slide suit
   game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing mirror save clock
   ui/     hud compass minimap chart panels opening disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)

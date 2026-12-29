@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=40";
+import * as slide from "./slide.js?v=41";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -130,7 +130,7 @@ export function updateCamera(dt){
   // close in against a bank the ground that is drawn stands higher than the ground he is on,
   // and his eyes must never go under it
   if(drawn) cam.position.y=Math.max(cam.position.y,drawn(S.px,S.pz)+camCfg.clear);
-  const dir=new THREE.Vector3(Math.cos(S.camYaw),Math.sin(-S.camPitch)*1.25,-Math.sin(S.camYaw)); // TODO(lead): 1.25 pitch-look multiplier not in config
+  const tilt=Math.cos(S.camPitch),dir=new THREE.Vector3(Math.cos(S.camYaw)*tilt,-Math.sin(S.camPitch),-Math.sin(S.camYaw)*tilt);
   cam.lookAt(cam.position.clone().add(dir));
   slide.dress(dt);
   // Arms rest low and out of frame; the scanner comes up while surveying.

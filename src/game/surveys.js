@@ -14,20 +14,21 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { did } from "./mirror.js?v=40";
-import { surface } from "../world/floor.js?v=40";
-import { mats, add, V, creeper } from "./homeward.js?v=40";
+import { did } from "./mirror.js?v=41";
+import { surface } from "../world/floor.js?v=41";
+import { cutout } from "../world/plants.js?v=41";
+import { mats, add, V, creeper } from "./homeward.js?v=41";
 
-let THREE, scene, S, C, T, manifest, say, sound, finish, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
+let THREE, scene, S, C, T, manifest, say, sound, finish, unearth, lid = null, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };
-export function initSurveys(config, story, deps){ ({ THREE, scene, S, manifest, say, sound, finish } = deps); C = config.surveys; T = story.surveys; things = []; tries = {}; level = C.water.start.slice(); water = []; young = []; hush = 0; }
+export function initSurveys(config, story, deps){ ({ THREE, scene, S, manifest, say, sound, finish, unearth } = deps); lid = null; C = config.surveys; T = story.surveys; things = []; tries = {}; level = C.water.start.slice(); water = []; young = []; hush = 0; }
 
 const put = (x, z, turn = 0, lift = 0) => { const g = new THREE.Group(); g.position.set(x, surface(x, z) + lift, z); g.rotation.y = turn; scene.add(g); return g; };
 const paint = (w, hh, f) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; f(c.getContext("2d"), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
 const phong = (o) => new THREE.MeshPhongMaterial(Object.assign({ shininess: 8, specular: 0x111111 }, o));
 const thing = (id, x, z, r, label, act, o = {}) => { const q = Object.assign({ id, x, z, r, label, act }, o); things.push(q); return q; };
 const open = id => { const c = manifest.crit(id); return manifest.isGranted() && c && !c.done; };
-function solved(id){ if(!open(id)) return; if(sound) sound.cue("find"); if(T[id].right) say(T[id].right); setTimeout(() => { if(open(id)) finish(manifest.crit(id)); }, C.settle * 1000); busy = id; }
+function solved(id){ if(!open(id)) return; if(sound) sound.cue("find"); if(T[id].right) say(T[id].right); setTimeout(() => { if(open(id)) finish(manifest.crit(id)); }, (C[id] && C[id].settle || C.settle) * 1000); busy = id; }
 let busy = null;
 function missed(id, lines){ tries[id] = (tries[id] || 0) + 1; did("miss_" + id); if(sound) sound.cue("unease"); say(tries[id] === C.hintAfter && T[id].hint ? T[id].hint : lines || T[id].wrong); }
 
@@ -61,9 +62,25 @@ function buildRad(c){
   R.posts.forEach(([a, b, off], i) => { const x = c.x + a, z = c.z + b, g = put(x, z); add(g, new THREE.CylinderGeometry(.05, .07, 1.2, 10), K.metal, 0, .6, 0); add(g, new THREE.CylinderGeometry(.30, .26, .08, 30), K.plate, 0, 1.22, 0); add(g, new THREE.CylinderGeometry(.27, .27, .012, 30), phong({ color: 0xcfc6ad }), 0, 1.268, 0);
     const n = new THREE.Group(); n.position.y = 1.31; n.scale.setScalar(R.needle); n.rotation.y = -Math.atan2(sz - z, sx - x) + off; g.add(n); const red = phong({ color: 0xb32a12, emissive: 0x3a0a02 }); add(n, new THREE.BoxGeometry(.40, .018, .035), red, .10, 0, 0); add(n, new THREE.ConeGeometry(.055, .16, 4), red, .36, 0, 0, 0, 0, -Math.PI / 2); add(n, new THREE.BoxGeometry(.16, .018, .05), K.dark, -.17, 0, 0); add(n, new THREE.CylinderGeometry(.028, .028, .05, 12), K.metal, 0, 0, 0); g.needle = n;
     thing("rad", x, z, 1.5, T.rad.promptPost, () => say(T.rad.post)); });
-  thing("rad", c.x, c.z + R.middle, R.reach, T.rad.prompt, () => Math.hypot(S.px - sx, S.pz - sz) <= R.near ? solved("rad") : missed("rad"), { anywhere: true });
-  const m = put(sx, sz); const heap = add(m, new THREE.SphereGeometry(.5, 14, 8), phong({ color: 0x2a2119 }), 0, -.42, 0); heap.scale.y = .9;
+  thing("rad", c.x, c.z + R.middle, R.reach, T.rad.prompt, () => Math.hypot(S.px - sx, S.pz - sz) <= R.near ? (uncover(), solved("rad")) : missed("rad"), { anywhere: true });
+  bury(sx, sz);
 }
+/* What the needles are pointing at. It is Demir: he kept the reactor running four years past what it
+   was built for, and they buried him deep, and a long way from where anybody slept. The leaves come
+   off the plate when he has found the place, and then there is a marker to read (story.graves). */
+function bury(x, z){
+  const R = C.rad.grave, K = mats(), g = put(x, z, R.turn), t = T.rad.plate; g.visible = false;
+  const cv = paint(768, 512, (q, w, hh) => { q.fillStyle = "#6d6e69"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 900; i++){ q.fillStyle = h(i) > .55 ? `rgba(98,52,24,${h(i + 5) * .20})` : `rgba(20,22,20,${h(i + 5) * .16})`; q.beginPath(); q.arc(h(i + 1) * w, h(i + 2) * hh, 1 + h(i + 3) * h(i + 4) * 26, 0, 7); q.fill(); }
+    // cut by hand, a letter at a time
+    const cut = (s, y, size, gap) => { q.font = `700 ${size}px Georgia,serif`; q.textAlign = "center"; q.textBaseline = "middle"; [...s].forEach((c, k) => { const X = w / 2 + (k - (s.length - 1) / 2) * gap + (h(k + y) - .5) * 9, Y = y + (h(k * 3 + y) - .5) * 12, a = (h(k * 7 + y) - .5) * .08; for(const [o, col] of [[3.5, "rgba(208,204,190,.55)"], [0, "#141310"]]){ q.save(); q.translate(X + o * .4, Y + o); q.rotate(a); q.fillStyle = col; q.fillText(c, 0, 0); q.restore(); } }); };
+    cut(t[0], 200, 108, 78); q.strokeStyle = "#181612"; q.lineWidth = 6; q.beginPath(); q.moveTo(150, 292); q.lineTo(622, 286); q.stroke(); cut(t[1], 372, 62, 46); });
+  const face = phong({ map: cv, specular: 0x4a4a46, shininess: 36 }), P = add(g, new THREE.BoxGeometry(R.size, .035, R.size * .667), [K.metal, K.metal, face, K.metal, K.metal, K.metal], 0, R.lift, 0, R.tilt, 0, 0); for(const a of [-1, 1]) for(const b of [-1, 1]) add(P, new THREE.CylinderGeometry(.022, .026, .02, 10), K.metal, a * R.size * .45, .022, b * R.size * .28);
+  const pic = cutout("leaf"), L = []; for(let i = 0; i < R.leaves; i++){ const a = h(i) * 6.28, d = Math.sqrt(h(i + 9)) * .5, s = .10 + h(i + 4) * .09, m = add(g, new THREE.PlaneGeometry(s * .55, s), phong({ map: pic, alphaTest: pic ? .4 : 0, color: pic ? [0xc06a2c, 0xd89a3a, 0x8a4a20, 0xe0b050][i % 4] : 0x5a3a1a, side: THREE.DoubleSide }), Math.cos(a) * d * R.size, R.lift + .03 + h(i + 2) * .02, Math.sin(a) * d * R.size * .7, -Math.PI / 2 + (h(i + 6) - .5) * .5, 0, h(i + 7) * 6); m.castShadow = false; m.userData = { a, d, at: m.position.clone() }; L.push(m); }
+  lid = { g, L, k: 0, open: false, x, z };
+}
+function uncover(done){ if(!lid || lid.open) return; lid.open = true; lid.k = done ? 1 : 0; lid.g.visible = true; if(!done) lid.g.rotation.y = Math.atan2(S.px - lid.x, S.pz - lid.z) + C.rad.grave.turn;      // cut to be read from where he stands
+  if(unearth) unearth(C.rad.grave.id, lid.x, lid.z, C.rad.grave.reach); }
+function sweep(dt){ if(!lid || !lid.open || lid.k > 1.01) return; lid.k = lid.k >= 1 ? 1.02 : Math.min(1, lid.k + dt / C.rad.grave.seconds); const u = Math.min(1, lid.k), e = 1 - Math.pow(1 - u, 3); lid.L.forEach((m, i) => { const q = m.userData, d = e * (.55 + h(i + 30) * .5); m.position.set(q.at.x + Math.cos(q.a) * d, q.at.y + Math.sin(u * Math.PI) * (.06 + h(i + 31) * .12) - e * (q.at.y - .015), q.at.z + Math.sin(q.a) * d); m.rotation.z = h(i + 7) * 6 + e * 2.5; }); }
 /* -------------------------------------------------------------------- bio --- */
 function buildBio(c){
   const B = C.bio, hide = phong({ color: 0x5b4c3c, map: mats().hull.map ? null : null, shininess: 5 }), belly = phong({ color: 0x54422f }); const L = new THREE.TextureLoader(), t = L.load("assets/textures/rock_diff.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.repeat.set(2, 2); hide.map = t; hide.color.set(0xa88a68); hide.emissive.set(0x0c0805); const skin = new THREE.SphereGeometry(1, 40, 28); { const p = skin.attributes.position; for(let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .035 * Math.sin(x * 7 + z * 4) + .03 * Math.sin(y * 9 - x * 5) + .05 * Math.max(0, y) * Math.sin(x * 16); p.setXYZ(i, x * k * (1 - .10 * z * z), y * k * (1 + .12 * x), z * k * (1 - .16 * Math.max(0, -x))); } skin.computeVertexNormals(); };
@@ -109,9 +126,9 @@ export function doSurvey(q){ q.act(); }
 export function near(){ if(!T) return null; for(const id of ["soil", "water", "rad", "bio", "site", "season"]){ if(!open(id)) continue; const c = manifest.crit(id); if(Math.abs(c.x - S.px) < C.hold.within) return c.x - C.hold.back; } return null; }
 let t = 0;
 export function updateSurveys(dt){
-  t += dt; if(busy && !open(busy)) busy = null; hush = Math.max(0, hush - dt);
+  t += dt; sweep(dt); if(busy && !open(busy)) busy = null; hush = Math.max(0, hush - dt);
   const W = C.water; water.forEach((w, i) => { const y = .12 + (W.floor - .26 + level[i] * W.step - .12); w.y += (y - w.y) * Math.min(1, dt * 1.6); w.m.scale.y = Math.max(.02, w.y); w.m.position.y = .26 + w.y / 2; });
   const B = C.bio; for(const y of young){ const p = t * B.rate - (y.i === B.odd ? B.late : 0), k = hush > 0 ? 0 : Math.pow(.5 + .5 * Math.sin(p), 1.4); y.k = (y.k || 0) + (k - (y.k || 0)) * Math.min(1, dt * 5); y.body.scale.set(1.35 + y.k * .03, .62 + y.k * .13, .78 + y.k * .11); }
 }
-export const memo = () => ({ level, tries });
-export function recall(o){ level = o.level; tries = o.tries; }
+export const memo = () => ({ level, tries, found: !!(lid && lid.open) });
+export function recall(o){ level = o.level; tries = o.tries; if(o.found) uncover(true); }

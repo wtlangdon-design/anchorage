@@ -129,7 +129,7 @@
     "rad": {
       "name": "Radiation",
       "place": "Canopy break",
-      "finding": "Magnetosphere weak but sufficient. Surface dose survivable unshielded; a roof solves the rest.",
+      "finding": "Magnetosphere weak but sufficient. Surface dose survivable unshielded; a roof solves the rest. There is one hot place, and the planet did not make it.",
       "suggestions": [
         "The Break",
         "Skylight",
@@ -250,7 +250,7 @@
       "crew": "demir",
       "title": "Y. DEMIR",
       "label": "year 17",
-      "body": "Hull plate again, same hand, less even now.<br><br><em>He kept the reactor running four years past its rating.</em>",
+      "body": "Hull plate, set flat in the ground, and nothing built over it. The lettering is careful. It is a long way from where anybody slept.<br><br><em>He kept the reactor running four years past its rating.</em>",
       "reveal": "Died in year seventeen."
     },
     "g3": {
@@ -364,7 +364,7 @@
     "logbookEmpty": "Nothing recorded yet.",
     "crewUnknownName": "— — —",
     "crewUnknownNote": "Nothing known.",
-    "crewFooter": "Manifest lists six. Three are buried here.",
+    "crewFooter": "The Meridian's manifest lists six.",
     "_note_worksheet": "The crew worksheet. The player sets a fate for each of the six and commits; the game never says which one is wrong, only that the set does not hold. {n} and {label} are filled in by the game — keep them.",
     "crewWorksheetIntro": "The manifest gives you six names. What became of them is not on it. Set down only what the evidence will carry.",
     "crewFateUnknown": "— not established —",
@@ -851,7 +851,12 @@
         "Three of them agree. Walk to where they cross."
       ],
       "right": [
-        "It goes over, and stays over. Whatever this is, somebody buried it deep."
+        "It goes over, and stays over.",
+        "There is a plate, under the leaves."
+      ],
+      "plate": [
+        "Y. DEMIR",
+        "YEAR 17"
       ]
     },
     "bio": {
