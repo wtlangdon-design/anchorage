@@ -8,18 +8,19 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=42";
-import { growth } from "./gates.js?v=42";
-import { ask } from "../world/lamp.js?v=42";
-import * as mirror from "./mirror.js?v=42";
-import { trail } from "./traces.js?v=42";
+import { laneCentre, surface } from "../world/floor.js?v=43";
+import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=43";
+import { growth } from "./gates.js?v=43";
+import { ask } from "../world/lamp.js?v=43";
+import * as mirror from "./mirror.js?v=43";
+import { trail } from "./traces.js?v=43";
 
 let fell = [], turn = null, finished = null, speak = null;
-let THREE, scene, S, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
+let THREE, scene, S, renderer, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
 const h = n => { const v = Math.sin(n * 127.1 + 9.2) * 43758.5453; return v - Math.floor(v); };
 
 export function initHomeward(config, story, deps){
-  ({ THREE, scene, S, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, finished, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
+  ({ THREE, scene, S, renderer, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, finished, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
   fell = []; S.report = null; filed = seenName = false; ship = { x: C.ship.x, z: laneCentre(C.ship.x) + C.ship.off };
 }
 
@@ -91,29 +92,13 @@ let eye = null;
 
 // The ship. It is his: he would know it anywhere.
 function buildShip(){
-  const K = mats(), g = new THREE.Group(), y = surface(ship.x, ship.z); g.position.set(ship.x, y, ship.z); g.rotation.y = C.ship.turn; scene.add(g); ship.g = g;
-  const lathe = (pts, m, n = 48) => add(g, new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n), m, 0, 0, 0);
-  lathe([[.01, 1.15], [1.6, 1.18], [2.35, 1.45], [2.45, 1.75]], K.tile); lathe([[2.45, 1.75], [2.5, 1.8], [2.5, 2.5], [2.42, 2.56]], K.foil); lathe([[2.42, 2.56], [2.36, 3.4], [2.12, 4.5], [1.72, 5.5], [1.30, 6.1], [1.24, 6.2]], K.hull); lathe([[1.26, 6.2], [1.26, 6.5], [.95, 6.75], [.55, 6.86], [.01, 6.9]], K.plate);
-  for(const [r, yy] of [[2.43, 2.6], [2.14, 4.5], [1.33, 6.12]]) add(g, new THREE.TorusGeometry(r, .035, 8, 64), K.metal, 0, yy, 0, Math.PI / 2);
-  add(g, new THREE.CylinderGeometry(.42, .85, .9, 28, 1, true), K.dark, 0, .82, 0).material.side = THREE.DoubleSide;
-  for(let i = 0; i < 4; i++){ const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a), strut = (x0, y0, x1, y1, r, side = 0) => { const p = V(c * x0 - s * side, y0, s * x0 + c * side), q = V(c * x1, y1, s * x1), o = add(g, new THREE.CylinderGeometry(r, r, p.distanceTo(q), 10), K.metal, 0, 0, 0); o.position.copy(p).add(q).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), q.sub(p).normalize()); };
-    strut(2.3, 2.3, 3.7, .12, .085); strut(1.9, 1.4, 3.45, .5, .045, .8); strut(1.9, 1.4, 3.45, .5, .045, -.8); add(g, new THREE.CylinderGeometry(.48, .56, .12, 24), K.plate, c * 3.72, .06, s * 3.72); add(g, new THREE.BoxGeometry(.42, .42, .42), K.plate, c * 2.12, 4.9, s * 2.12, 0, -a, .25); for(const u of [-.24, .24]) add(g, new THREE.CylinderGeometry(.05, .10, .2, 12), K.dark, c * 2.2 - s * u, 4.9, s * 2.2 + c * u, Math.PI / 2 * (u > 0 ? 1 : -1), -a, 0); }
-  // hatch, ladder and ports on the side that faces the trail (+z)
-  const face = (yy) => yy < 3.4 ? 2.42 - (yy - 2.56) * .07 : 2.36 - (yy - 3.4) * .22, tip = .12;
-  add(g, new THREE.BoxGeometry(1.05, 1.5, .12), K.plate, .95, 3.42, face(3.4) - .20, -tip, .42, 0); add(g, new THREE.BoxGeometry(.86, 1.3, .10), K.hull, .99, 3.42, face(3.4) - .13, -tip, .42, 0); add(g, new THREE.TorusGeometry(.13, .02, 8, 20), K.metal, 1.12, 3.4, face(3.4) - .10, -tip, .42, 0);
-  for(const s of [-.25, .25]) add(g, new THREE.CylinderGeometry(.022, .022, 2.75, 8), K.metal, 1.12 + s * .9, 1.4, 2.62 - s * .4, .10, 0, 0); for(let i = 0; i < 8; i++) add(g, new THREE.CylinderGeometry(.018, .018, .5, 6), K.metal, 1.12, .25 + i * .33, 2.75 - i * .033, 0, .42, Math.PI / 2);
-  for(const [a, yy] of [[-.62, 4.75], [-.12, 4.95], [.38, 4.75]]){ const r = face(yy) + .02; const w = new THREE.Group(); w.position.set(Math.sin(a) * r, yy, Math.cos(a) * r); w.rotation.set(-.26, a, 0, "YXZ"); g.add(w); add(w, new THREE.CylinderGeometry(.27, .30, .10, 28), K.metal, 0, 0, 0, Math.PI / 2); add(w, new THREE.CircleGeometry(.215, 28), K.glass, 0, 0, .056); }
-  add(g, new THREE.CylinderGeometry(.02, .02, 1.5, 6), K.metal, .5, 7.5, .2); add(g, new THREE.SphereGeometry(.55, 20, 8, 0, 6.3, 0, 1.0), K.hull, -.35, 7.15, 0, .5, 0, .6);
-  ship.beacon = halo(g, "255,240,215", .5, 8.3, .2, 2.0, 0);
-  // the name, painted round the hull
-  const c = ship.paint = document.createElement("canvas"); c.width = 1024; c.height = 192; const t = ship.tex = new THREE.CanvasTexture(c); t.anisotropy = 8; const arc = 1.5, mid = -.38;
-  const lg = new THREE.CylinderGeometry(face(3.75) + .025, face(3.05) + .035, .66, 40, 1, true, mid - arc / 2, arc); add(g, lg, new THREE.MeshPhongMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, shininess: 10 }), 0, 3.42, 0).castShadow = false;
+  // the same ship that left the fleet in the opening film (ui/craft.js), with a season of growth on it
+  const y = surface(ship.x, ship.z), made = ship.made = buildCraft(THREE, { env: surroundings(THREE, renderer, "jungle"), envPower: C.ship.shine }), g = made.group; g.position.set(ship.x, y, ship.z); g.rotation.y = C.ship.turn; scene.add(g); ship.g = g;
+  ship.beacon = halo(g, "255,240,215", .58, 8.3, .22, 2.0, 0); ship.paint = made.canvas;
   creeper(g, [[3.6, .05, 1.4], [3.1, .9, 1.3], [2.5, 1.7, 1.0], [2.45, 2.7, .7], [2.2, 3.7, .7], [1.75, 4.7, 1.1], [1.3, 5.6, .9], [.6, 6.5, .9]], .30, 46, 5); creeper(g, [[-3.6, .05, -.6], [-2.7, 1.3, .3], [-2.42, 2.6, .5], [-2.2, 3.4, -.2], [-1.9, 4.6, .4], [-1.2, 5.8, .8], [-.2, 6.6, .9]], .28, 44, 41); creeper(g, [[2.2, .05, -3], [1.8, 1.6, -1.8], [1.6, 3.4, -1.7], [.6, 5.4, -1.6], [-.5, 6.4, -.9]], .28, 36, 91);
 }
-function paintName(){
-  const n = hull().toUpperCase(); if(!ship.paint || ship.painted === n) return; ship.painted = n; const c = ship.paint, g = c.getContext("2d"); g.clearRect(0, 0, 1024, 192);
-  let k = 128; g.font = `700 ${k}px "Arial Narrow",Arial,Helvetica,sans-serif`; const w = g.measureText(n).width; if(w > 960) g.font = `700 ${k = Math.floor(k * 960 / w)}px "Arial Narrow",Arial,Helvetica,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "rgba(24,34,52,.92)"; g.fillText(n, 512, 100);
-  g.globalCompositeOperation = "destination-out"; for(let i = 0; i < 700; i++){ g.fillStyle = `rgba(0,0,0,${.2 + h(i) * .6})`; g.beginPath(); g.arc(h(i + 1000) * 1024, h(i + 2000) * 192, .6 + Math.pow(h(i + 3000), 5) * 9, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over"; ship.tex.needsUpdate = true;
+function paintHull(){
+  const n = hull(); if(!ship.paint || ship.painted === n) return; ship.painted = n; paintName(ship.made, n, .75);
 }
 export function buildHomeward(){ if(typeof document === "undefined" || !C) return; buildSuits(); buildShelter(); buildShip(); }
 
@@ -166,7 +151,7 @@ function card(){
 export function scorch(front){ for(const [g, G] of creepers) g.children.forEach(o => { if(o.material === G.leaf || o.material === G.stem) o.visible = g.position.x > front - 2; }); }
 let t = 0;
 export function updateHomeward(dt){
-  t += dt; if(!ship || !ship.g) return; if(Math.abs(S.px - ship.x) < 70) paintName();
+  t += dt; if(!ship || !ship.g) return; if(Math.abs(S.px - ship.x) < 70) paintHull();
   if(ship.beacon) ship.beacon.material.opacity = t % 3.1 < .10 || (t % 3.1 > .22 && t % 3.1 < .32) ? .9 : 0; if(eye) eye.material.opacity = t % 4.6 < .5 ? .8 : .04;
 }
 

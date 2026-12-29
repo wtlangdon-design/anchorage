@@ -23,7 +23,8 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
-import { grime } from "../player/grime.js?v=42";
+import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=43";
+import { grime } from "../player/grime.js?v=43";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }
@@ -32,7 +33,7 @@ let warm = null, warmT = 0;
 let clock = 0, calm = false, baseExposure = 1;
 
 export function initOpening(config, storyData, deps){ G_ = config.player.grime;
-  THREE = deps.THREE; sound = deps.sound; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = config.opening; story = storyData;
+  THREE = deps.THREE; sound = deps.sound; draw = deps.draw; renderer = deps.renderer; tex = deps.tex; O = Object.assign({ shipName: () => (deps.S && deps.S.ship) || ((((storyData.briefing || {}).beats || []).find(b => b.kind === "commission") || {}).defaultShipName) || "" }, config.opening); story = storyData;
   calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   loadMaps(); ["w", ...Array.from({ length: SLEEPERS }, (_, i) => i + 1)].forEach(sleeper); ["stand", "sit"].forEach(p => suitFile(p).catch(() => {})); baseExposure = renderer.toneMappingExposure;
   cam = new THREE.PerspectiveCamera(O.fov, innerWidth / innerHeight, .05, 400);
@@ -243,15 +244,18 @@ function planet(r, sunDir){
 let shipParts = null;
 function shipModel(){
   if(shipParts) return shipParts.clone(true);
-  const g = new THREE.Group(), white = worn(0xc9c8c2, 2, { metalness: .15 }), grey = worn(0x6d7075, 3, { metalness: .5 }), dark = sheet(0x2b2d30, 2), foil = std(0xb98a3c, { roughness: .34, metalness: 1, normalMap: foilNormal(), normalScale: new THREE.Vector2(1.6, 1.6) }), black = std(0x0a0b0c, { roughness: .8 });
+  const g = new THREE.Group(), S = hullSkin(THREE), skinned = (x, y) => { const q = std(0xd8d5cb, { map: rep(S.map, x, y), normalMap: rep(S.nor, x, y), normalScale: new THREE.Vector2(.8, .8), roughness: .62, metalness: .15 }); q.map.wrapT = q.normalMap.wrapT = THREE.RepeatWrapping; return q; }, white = skinned(1, 1), ringSkin = skinned(9, 1), small = worn(0xb4b2aa, 2, { metalness: .15 }), grey = worn(0x6d7075, 3, { metalness: .5 }), dark = sheet(0x2b2d30, 2), foil = std(0xb98a3c, { roughness: .34, metalness: 1, normalMap: foilNormal(), normalScale: new THREE.Vector2(1.6, 1.6) }), black = std(0x0a0b0c, { roughness: .8 });
   const X = [0, 0, Math.PI / 2];
   for(let i = 0; i < 5; i++){ cyl(g, i === 2 ? grey : white, 1.02, 1.02, 1.9, -3.4 + i * 2.15, 0, 0, ...X, 40); for(const d of [-1, 1]){ cyl(g, dark, 1.07, 1.07, .10, -3.4 + i * 2.15 + d * .92, 0, 0, ...X, 40); } cyl(g, grey, .74, .74, .30, -2.32 + i * 2.15, 0, 0, ...X, 28);
     for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283; box(g, grey, 1.7, .05, .05, -3.4 + i * 2.15, Math.cos(a) * 1.04, Math.sin(a) * 1.04, a); } }
   // the wheel where the sleepers are: it turns
   const wheel = new THREE.Group(); wheel.position.x = .9; g.add(wheel); g.wheel = wheel; wheel.name = "wheel";
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(3.7, .46, 18, 90), white); rim.rotation.y = Math.PI / 2; wheel.add(rim); const rim2 = new THREE.Mesh(new THREE.TorusGeometry(3.7, .50, 8, 24), dark); rim2.rotation.y = Math.PI / 2; rim2.scale.z = .35; wheel.add(rim2);
+  // the picture runs round the wheel and not across it
+  const tor = (R_, r, m, a = 26, b = 220) => { const q = new THREE.TorusGeometry(R_, r, a, b), uv = q.attributes.uv; q.rotateY(Math.PI / 2); const o = new THREE.Mesh(q, m); wheel.add(o); return o; };
+  tor(3.7, .46, ringSkin); tor(3.24, .10, dark, 10); tor(3.30, .05, grey, 8).position.x = .30; tor(3.30, .05, grey, 8).position.x = -.30; tor(4.13, .035, grey, 8).position.x = .16; tor(4.13, .035, grey, 8).position.x = -.16;
+  for(let i = 0; i < 24; i++){ const a = i / 24 * 6.283, c = new THREE.Mesh(new THREE.TorusGeometry(.468, .022, 8, 40), i % 4 ? grey : dark); c.position.set(0, Math.cos(a) * 3.7, Math.sin(a) * 3.7); c.rotation.x = -a; c.rotateX(0); wheel.add(c); }
   for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283, s = cyl(wheel, grey, .17, .22, 3, 0, Math.cos(a) * 2.1, Math.sin(a) * 2.1, a, 0, 0, 12); box(wheel, foil, .5, .7, .5, 0, Math.cos(a) * 1.35, Math.sin(a) * 1.35, a); }
-  for(let i = 0; i < 48; i++){ const a = i / 48 * 6.283; box(wheel, grey, .98, .10, .10, 0, Math.cos(a) * 3.7, Math.sin(a) * 3.7, a); if(h(i) < .5) box(wheel, glow(0xffd8a0), .05, .035, .07, .43, Math.cos(a + .06) * 3.72, Math.sin(a + .06) * 3.72, a); }
+  for(let i = 0; i < 144; i++){ const a = (i + .5) / 144 * 6.283, lit = h(i) < .62; for(const d of [-1, 1]) box(wheel, lit ? glow(h(i + 5) < .8 ? 0xffd8a0 : 0xffb870) : dark, .012, .045, .085, d * .452, Math.cos(a) * 3.76, Math.sin(a) * 3.76, a); }
   // the open spine and its tanks
   for(let i = 0; i < 9; i++) for(const [y, z] of [[.5, .5], [.5, -.5], [-.5, .5], [-.5, -.5]]){ box(g, grey, 1, .06, .06, -5.2 - i, y, z); if(y > 0) box(g, grey, .05, 1, .05, -5.2 - i, 0, z); if(z > 0) box(g, grey, .05, .05, 1, -5.2 - i, y, 0); box(g, grey, .045, .045, 1.4, -5.2 - i, y, 0, 0, .78 * (i % 2 ? 1 : -1)); }
   for(let i = 0; i < 3; i++) for(let k = 0; k < 4; k++){ const a = k / 4 * 6.283 + .4, t = new THREE.Mesh(new THREE.SphereGeometry(1.02, 28, 20), (i + k) % 3 ? foil : white); t.position.set(-6 - i * 2.4, Math.cos(a) * 1.55, Math.sin(a) * 1.55); g.add(t); }
@@ -261,7 +265,7 @@ function shipModel(){
   // the nose: docking ring, dishes, whips
   cyl(g, dark, .55, .95, .8, 6.6, 0, 0, 0, 0, -Math.PI / 2, 30); cyl(g, grey, .62, .62, .18, 7.05, 0, 0, ...X, 30); const dish = new THREE.Mesh(new THREE.SphereGeometry(.85, 26, 12, 0, 6.283, 0, .95), white); dish.material.side = THREE.DoubleSide; dish.position.set(5, 1.75, .3); dish.rotation.set(.5, 0, 2.2); g.add(dish); cyl(g, grey, .03, .03, 1.0, 5, 1.4, .2); for(let i = 0; i < 6; i++) cyl(g, grey, .012, .012, 2.2, 5.9 + h(i) * .8, .7 + h(i + 3), (h(i + 6) - .5) * 1.6, h(i) - .5, 0, h(i + 9) - .8, 5);
   // small things
-  for(let i = 0; i < 260; i++){ const a = h(i) * 6.283, x = -4.3 + h(i + 300) * 10.8, r = 1.03 + h(i + 600) * .05, m = [white, grey, dark, foil][(h(i + 900) * 4) | 0], s = .05 + Math.pow(h(i + 1200), 3) * .42; box(g, m, s * (1 + h(i + 1) * 2), s * .5 + .03, s, x, Math.cos(a) * r, Math.sin(a) * r, a); }
+  for(let i = 0; i < 420; i++){ const a = h(i) * 6.283, x = -4.3 + h(i + 300) * 10.8, r = 1.03 + h(i + 600) * .05, m = [small, grey, dark, small, foil][(h(i + 900) * 5) | 0], s = .035 + Math.pow(h(i + 1200), 3) * .22; box(g, m, s * (1 + h(i + 1) * 2), s * .5 + .02, s, x, Math.cos(a) * r, Math.sin(a) * r, a); }
   for(let i = 0; i < 34; i++){ const a = h(i + 40) * 6.283; box(g, glow(h(i) < .8 ? 0xffd6a0 : 0xcfe8ff), .09, .02, .055, -4 + h(i + 60) * 9.5, Math.cos(a) * 1.045, Math.sin(a) * 1.045, a); }
   g.traverse(o => { if(o.isMesh && !o.material.isMeshBasicMaterial){ o.castShadow = o.receiveShadow = true; } });
   shipParts = g; return g.clone(true);
@@ -285,7 +289,7 @@ function sleeper(id){
    tools/sleepers/suit.py and kept as two plain binary files, one standing and one seated.
    Each file is a small JSON header, then per part: position and uv (tenths of a millimetre),
    index, normal, and how much light reaches the bottom of each fold. */
-let linen = null, G_ = null;
+let linen = null, G_ = null; const aim2 = { v: null, set(x, y, z){ this.v = this.v || new THREE.Vector3(); return this.v.set(x, y, z); } };
 const suits = {};
 export const suitFile = pose => suits[pose] || (suits[pose] = fetch(`assets/film/suit_${pose}.bin${new URL(import.meta.url).search}`).then(r => { if(!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => {
   const n = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
@@ -363,21 +367,29 @@ const MAKE = {
       cam.position.set(13.5 - k * 7, 2.0 - k * .8, 12.5 - k * 1.2); cam.lookAt(-22 + k * 5, -.5 + k * .5, -17); cam.rotation.z += .07 - k * .02; } };
   },
 
-  // the survey ship leaving: one lit window with one man in it, against a hull that carries thousands
+  // the survey ship leaving. It starts on him, through the port, and draws back until he is one lit
+  // window against nine ships that carry everybody else. Then his engine lights. The ship is
+  // ui/craft.js, and it is the one that is standing at the end of the trail.
   away(){
-    const s = stage(0x000000); stars(s, 1500, 380, .7); const key = shadowed(new THREE.DirectionalLight(lin(0xfff0dc), 4.6), 15, 2048, 1, 120); key.position.set(20, 16, 30); s.add(key); s.add(key.target); s.add(new THREE.HemisphereLight(lin(0x3a5068), 0x000000, .22));
-    const big = shipModel(); big.position.set(-3, 3.4, -9); big.rotation.set(.5, .10, 0); s.add(big); const far = [[-46, -5, -60], [-20, 16, -84], [30, 13, -120]].map(p => { const g = shipModel(); g.position.set(...p); g.rotation.set(p[0], .08, 0); g.traverse(o => { o.castShadow = false; }); s.add(g); return g; });
-    const c = new THREE.Group(), white = worn(0xd6d4cc, 1, { metalness: .15 }), dark = sheet(0x2b2d30, 1), grey = worn(0x777a7e, 1, { metalness: .5 }), foil = std(0xb98a3c, { roughness: .34, metalness: 1, normalMap: foilNormal() }); s.add(c);
-    cyl(c, white, .235, .36, .40, 0, .30, 0, 0, 0, 0, 36); cyl(c, dark, .365, .365, .035, 0, .09, 0, 0, 0, 0, 36); cyl(c, white, .10, .235, .13, 0, .565, 0, 0, 0, 0, 30); cyl(c, foil, .35, .29, .22, 0, -.04, 0, 0, 0, 0, 28); cyl(c, dark, .08, .17, .16, 0, -.21, 0, 0, 0, 0, 24); cyl(c, grey, .008, .008, .34, .05, .78, 0, 0, 0, 0, 6);
-    for(let i = 0; i < 4; i++){ const q = i * Math.PI / 2 + .78, x = Math.cos(q), z = Math.sin(q); cable(c, grey, [[x * .33, .12, z * .33], [x * .46, -.04, z * .46], [x * .50, -.24, z * .50]], .014); cyl(c, grey, .06, .07, .018, x * .50, -.25, z * .50, 0, 0, 0, 16); }
-    // the window, and him in it
-    const at = .30, r = .36 - (at - .10) * .3125 + .006, w = new THREE.Group(); w.position.set(0, at, r); w.rotation.x = -.30; c.add(w); const rim = new THREE.Mesh(new THREE.TorusGeometry(.105, .016, 10, 36), grey); w.add(rim);
-    const pane = canvasTexture(256, 256, (g, W) => { const l = g.createRadialGradient(128, 90, 8, 128, 128, 150); l.addColorStop(0, "#ffe2ae"); l.addColorStop(1, "#8a4f1c"); g.fillStyle = l; g.fillRect(0, 0, W, W); g.fillStyle = "#120b07"; g.beginPath(); g.ellipse(128, 112, 32, 40, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(112, 140); g.lineTo(144, 140); g.bezierCurveTo(150, 172, 210, 168, 220, 256); g.lineTo(36, 256); g.bezierCurveTo(46, 168, 106, 172, 112, 140); g.fill(); });
-    w.add(new THREE.Mesh(new THREE.CircleGeometry(.10, 36), glow(0xffffff, { map: pane }))); const warmth = lamp(w, 0xffb866, .55, 0, 0, .03, .22), fire = lamp(c, 0xbfe0ff, 1.2, 0, -.34, 0, 0), core = lamp(c, 0xffffff, .42, 0, -.32, 0, 0), red = lamp(c, 0xff3a22, .3, .05, .95, 0, 0);
-    lightFromWithin(s, [3, 0, 6]);
-    return { scene: s, update(t, k){ for(const g of [big, ...far]){ const q = g.getObjectByName("wheel"); if(q) q.rotation.x = clock * .10; } const go = Math.max(0, (k - .55) / .45), run = go * go;
-      c.position.set(1.0 + k * 1.5 + run * 7, -1.15 - k * .35 + run * 1.7, 4.2 - k * .3 - run * 26); c.rotation.set(-run * .9, .25 - k * .35, -.10 - go * .75); const on = go > 0 ? Math.min(1, go * 9) * (.85 + .15 * Math.sin(t * 60)) : 0; fire.material.opacity = on * .8; core.material.opacity = on; fire.scale.setScalar(1.2 + run * 2.6); core.scale.setScalar(.42 + run * 1.1); red.material.opacity = (clock * .8) % 1 < .08 ? .9 : 0; warmth.material.opacity = .22;
-      cam.position.set(1.9 + k * .9, -1.05, 7.1 + k * .5); cam.lookAt(1.25 + k * 1.6 + run * 1.2, -.75 + run * .5, 0); drift(t, .7); } };
+    const s = stage(0x000000); stars(s, 1500, 380, .7); const at = new THREE.Vector3(0, -1.2, 5.2), key = shadowed(new THREE.DirectionalLight(lin(0xfff0dc), 2.7), 1.5, 2048, 1, 120), sun = new THREE.Vector3(24, 17, 21); s.add(key); s.add(key.target); s.add(new THREE.HemisphereLight(lin(0x4a6078), 0x05060a, .10)); const rimLight = new THREE.DirectionalLight(lin(0x8fb4e0), .35); rimLight.position.set(-20, -6, -14); s.add(rimLight);
+    const far = [[-9, 4.2, -17], [-46, -5, -60], [-20, 17, -84], [34, 12, -120], [58, -14, -150]].map((p, i) => { const g = shipModel(); g.position.set(...p); g.rotation.set(p[0], .10 + i * .03, .02 * i); g.traverse(o => { o.castShadow = false; }); s.add(g); return g; });
+    s.environment = surroundings(THREE, renderer, "space");
+    const ship = buildCraft(THREE, { env: s.environment, envPower: .55, lit: true }), c = new THREE.Group(), k0 = .125; ship.group.scale.setScalar(k0); ship.group.position.y = -4 * k0; c.add(ship.group); s.add(c); let named = null;
+    // him: standing at the middle port, one hand's breadth back from the glass
+    const [pa, py] = PORTS[1], man = figure({ live: true, pose: "stand" }); man.position.set(Math.sin(pa) * 1.25, py - 1.66, 1.16); man.rotation.y = pa; ship.group.add(man);
+    const cabin = new THREE.PointLight(lin(0xffc27a), 1.7, .62, 1.6); cabin.position.set(.055, (5.45 - 4) * k0, .155); c.add(cabin); const panel = new THREE.PointLight(lin(0xff9a55), .8, .5, 1.8); panel.position.set(-.09, (4.35 - 4) * k0, .19); c.add(panel);
+    const warmth = PORTS.map(([a, y, r]) => { const q = lamp(ship.group, 0xffb060, r * 4.2, Math.sin(a) * (radiusAt(y) + .12), y, Math.cos(a) * (radiusAt(y) + .12), .10); return q; });
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(.075, .9, 28, 1, true), new THREE.MeshBasicMaterial({ map: canvasTexture(8, 128, (g, w, hh) => { const l = g.createLinearGradient(0, 0, 0, hh); l.addColorStop(0, "rgba(120,170,255,0)"); l.addColorStop(.55, "rgba(140,190,255,.16)"); l.addColorStop(1, "rgba(225,240,255,.95)"); g.fillStyle = l; g.fillRect(0, 0, w, hh); }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0 })); flame.rotation.x = Math.PI; flame.position.y = (.3 - 4) * k0 - .45; c.add(flame);
+    const core = lamp(c, 0xeaf3ff, .3, 0, (.4 - 4) * k0, 0, 0), glare = lamp(c, 0x9cc4ff, 1.1, 0, (.2 - 4) * k0, 0, 0), push = new THREE.PointLight(lin(0xbcd6ff), 0, 3, 1.6); push.position.y = -.62; c.add(push); const red = lamp(c, 0xff3a22, .16, .0725, (8.28 - 4) * k0, .0275, 0);
+    const ease = v => v * v * (3 - 2 * v), eye = new THREE.Vector3(), aim = new THREE.Vector3(), port = new THREE.Vector3();
+    return { scene: s, update(t, k){ if(named !== O.shipName()){ named = O.shipName(); paintName(ship, named, .35); }
+      for(const g of far){ const q = g.getObjectByName("wheel"); if(q) q.rotation.x = clock * .10; }
+      const go = Math.max(0, (k - .70) / .30), run = go * go * go, back = ease(Math.min(1, Math.max(0, (k - .22) / .42)));
+      c.position.set(at.x + run * 3.4, at.y + run * 5.0, at.z - run * 7.5); c.rotation.set(-.05 - ease(go) * .75, .20 - k * .22, .05 - ease(go) * .42); c.updateMatrixWorld(); key.position.copy(c.position).add(sun); key.target.position.copy(c.position);
+      const on = go > 0 ? Math.min(1, go * 7) * (.88 + .12 * Math.sin(t * 71)) : 0; flame.material.opacity = on; flame.scale.set(1, .5 + on * .7 + Math.sin(t * 53) * .04, 1); core.material.opacity = on * .9; glare.material.opacity = on * .5; push.intensity = on * 2.2; red.material.opacity = (clock * .8) % 1 < .08 ? .9 : 0;
+      // the lens: at the glass, and then a long way back from it
+      port.set(Math.sin(pa) * 2.0, py - 4 - .02, 2.0).multiplyScalar(k0).applyMatrix4(c.matrixWorld); eye.set(at.x + .16 + back * 1.02, at.y + .16 - back * .05, at.z + .72 - Math.min(k, .22) * .5 + back * 1.62); aim.copy(port).lerp(aim2.set(c.position.x - .55 + go * .45, c.position.y + .12 - run * .6, c.position.z), back);
+      cam.position.copy(eye); cam.lookAt(aim); cam.rotateZ(.03 - back * .05); drift(t, .35); } };
   },
 
   sleepers(){

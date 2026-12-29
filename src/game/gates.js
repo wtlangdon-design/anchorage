@@ -12,18 +12,18 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=42";
-import { did } from "./mirror.js?v=42";
-import { laneCentre, surface } from "../world/floor.js?v=42";
-import { pathPlan } from "../world/terrain.js?v=42";
+import { cutout } from "../world/plants.js?v=43";
+import { did } from "./mirror.js?v=43";
+import { laneCentre, surface } from "../world/floor.js?v=43";
+import { pathPlan } from "../world/terrain.js?v=43";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
-let THREE, scene, S, C, T, sound, say, file, ui = null, dots = [], thickets = [], pods = [], tune = null;
+let THREE, scene, S, C, T, sound, say, file, cam = null, ui = null, dots = [], thickets = [], pods = [], tune = null;
 const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export function initGates(config, story, deps){
-  ({ THREE, scene, S, sound, say, file } = deps); C = config.gates; T = story.gates || {};
+  ({ THREE, scene, S, sound, say, file } = deps); cam = deps.cam; C = config.gates; T = story.gates || {};
   S.path = S.path2 = null; thickets = []; pods = [];
 }
 
@@ -39,7 +39,7 @@ const bark = k => { const t = new THREE.TextureLoader().load(`assets/textures/ba
 let mats = null;
 export const growth = () => materials();
 const materials = () => mats || (mats = { stem: new THREE.MeshPhongMaterial({ color: 0x8a7a62, map: bark("diff"), normalMap: bark("nor"), specular: 0x14120c, shininess: 8 }),
-  leaf: new THREE.MeshPhongMaterial({ map: cutout("leaf") || leafTexture(), alphaTest: .4, side: THREE.DoubleSide, color: cutout("leaf") ? 0xe6f0d2 : 0x9fb87a, specular: 0x20281a, shininess: 20 }) });
+  leaf: new THREE.MeshPhongMaterial({ map: cutout("leaf") || leafTexture(), alphaTest: .4, side: THREE.DoubleSide, color: cutout("leaf") ? 0xa9b58c : 0x9fb87a, specular: 0x10140c, shininess: 12 }) });
 
 // Two halves of a tangle, rooted in either bank and reaching past each other in the middle.
 // Open, each strand has swung aside about its own root.
@@ -71,9 +71,10 @@ function singers(){
   for(let i = 0; i < n; i++){ const z = laneCentre(G.x) + (i - (n - 1) / 2) * G.spacing, x = G.x - G.before - Math.cos((i - (n - 1) / 2) * .5) * .8, y = surface(x, z), tall = stalk(i), g = new THREE.Group(); g.position.set(x, y, z);
     const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -.1, 0), new THREE.Vector3(.10, tall * .4, .06), new THREE.Vector3(-.06, tall * .8, -.05), new THREE.Vector3(-.16, tall, 0)]);
     const stem = new THREE.Mesh(new THREE.TubeGeometry(c, 14, .028, 7), M.stem); stem.castShadow = true; g.add(stem);
-    const skin = new THREE.MeshPhongMaterial({ color: 0x8f9a7a, emissive: 0xffc98a, emissiveIntensity: .03, specular: 0x9aa088, shininess: 40, transparent: true, opacity: .94 }), r = .20 - i * .014;
+    const skin = new THREE.MeshPhongMaterial({ vertexColors: true, color: 0xffffff, emissive: 0xffc98a, emissiveIntensity: .03, specular: 0x4a5040, shininess: 30, transparent: true, opacity: .94 }), r = .20 - i * .014;
     const pts = []; for(let k = 0; k <= 14; k++){ const a = k / 14; pts.push(new THREE.Vector2(Math.max(.001, r * Math.sin(Math.pow(a, .8) * Math.PI) * (1 + .12 * Math.sin(a * 9))), (a - .45) * r * 3.1)); }
-    const bulb = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), skin); bulb.position.set(-.16, tall - r * 1.1, 0); bulb.rotation.z = .25; bulb.castShadow = true; g.add(bulb);
+    const LG = new THREE.LatheGeometry(pts, 36), lp = LG.attributes.position, lc = [], hi = 1.55 * r * 1.1; for(let k = 0; k < lp.count; k++){ const v = Math.max(0, Math.min(1, lp.getY(k) / hi * .5 + .45)), rib = .72 + .28 * Math.pow(Math.abs(Math.cos(Math.atan2(lp.getZ(k), lp.getX(k)) * 3)), .5); lc.push((.055 + .20 * v * v) * rib, (.085 + .055 * v) * rib, (.035 + .045 * v) * rib); } LG.setAttribute("color", new THREE.Float32BufferAttribute(lc, 3));      // green at the foot, bruised pink at the lips, ribbed
+    const bulb = new THREE.Mesh(LG, skin); bulb.position.set(-.16, tall - r * 1.1, 0); bulb.rotation.z = .25; bulb.castShadow = true; g.add(bulb);
     const c2 = document.createElement("canvas"); c2.width = c2.height = 64; const q = c2.getContext("2d"), rg = q.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, "rgba(255,214,150,.9)"); rg.addColorStop(.3, "rgba(255,190,110,.35)"); rg.addColorStop(1, "rgba(255,180,90,0)"); q.fillStyle = rg; q.fillRect(0, 0, 64, 64);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); halo.position.copy(bulb.position); halo.scale.setScalar(1.7); g.add(halo); scene.add(g);
     pods.push({ g, skin, halo, bulb, lit: 0, side: i - (n - 1) / 2 }); }
@@ -86,6 +87,9 @@ export function buildGates(){
   ui = document.getElementById("tune");
   if(ui){ ui.innerHTML = ""; dots = G.scale.map((_, i) => { const b = document.createElement("button"); b.style.setProperty("--h", `${Math.round(stalk(i) * 30)}px`); b.innerHTML = `<i></i><span>${i + 1}</span>`; b.setAttribute("aria-label", String(i + 1)); const go = e => { e.preventDefault(); e.stopPropagation(); press(i); }; b.addEventListener("pointerdown", go); ui.appendChild(b); return b; });
     // by the key and not the character: with Shift held to run, a 3 arrives as a #
+    // or put a hand on the thing itself
+    addEventListener("pointerdown", e => { const i = under(e); if(i < 0) return; e.preventDefault(); e.stopPropagation(); press(i); }, true); addEventListener("mousedown", e => { if(under(e) >= 0) e.stopPropagation(); }, true);
+    addEventListener("pointermove", e => { if(e.pointerType !== "mouse" || !ui.classList.contains("on")) return; document.body.style.cursor = under(e) >= 0 ? "pointer" : ""; });
     addEventListener("keydown", e => { const k = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""); if(k && !e.repeat && +k[1] <= dots.length && ui.classList.contains("on") && !document.querySelector(".overlay.on")) press(+k[1] - 1); }); }
 }
 
@@ -100,6 +104,11 @@ export function blocked(x, z){
   return false;
 }
 function light(i, by){ const p = pods[i]; if(p) p.lit = 1; if(dots[i] && by === "him"){ dots[i].classList.add("lit"); setTimeout(() => dots[i].classList.remove("lit"), 420); } if(sound) sound.note(i, by === "him" ? C.tune.hisGain : C.tune.theirGain, p ? p.side * .22 : 0, by === "him"); }
+// Which of the buds is under his finger, or -1.
+function under(e){
+  if(!cam || !ui || !ui.classList.contains("on") || document.querySelector(".overlay.on")) return -1; const el = e.target; if(!el || !(el.tagName === "CANVAS" || el.id === "touch-surface")) return -1;
+  let best = -1, bd = 1; const v = new THREE.Vector3(); pods.forEach((p, i) => { p.bulb.getWorldPosition(v); const d = v.distanceTo(cam.position); v.project(cam); if(v.z > 1) return; const r = Math.max(C.tune.touch, innerHeight * C.tune.bud / d), k = Math.hypot((v.x * .5 + .5) * innerWidth - e.clientX, (.5 - v.y * .5) * innerHeight - e.clientY) / r; if(k < bd){ bd = k; best = i; } }); return best;
+}
 function press(i){
   if(!tune || tune.open) return;
   tune.step = -1; tune.wait = C.tune.patience; light(i, "him"); tune.said.push(i);

@@ -11,11 +11,11 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=42";
-import { laneCentre, surface } from "../world/floor.js?v=42";
-import { stalk } from "./gates.js?v=42";
+import { cutout } from "../world/plants.js?v=43";
+import { laneCentre, surface } from "../world/floor.js?v=43";
+import { stalk } from "./gates.js?v=43";
 
-import { before } from "./mirror.js?v=42";
+import { before } from "./mirror.js?v=43";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -102,7 +102,8 @@ function cutBoard(config){
   const p = C.places.board, G = config.gates && config.gates.tune; if(!p || !G) return;
   const c = document.createElement("canvas"); c.width = 512; c.height = 320; const g = c.getContext("2d"); g.fillStyle = "#6b5a45"; g.fillRect(0, 0, 512, 320);
   for(let i = 0; i < 150; i++){ const y = hash(i, 1) * 320; g.strokeStyle = `rgba(${hash(i, 2) > .5 ? "30,22,14" : "150,130,104"},${.08 + hash(i, 3) * .16})`; g.lineWidth = 1 + hash(i, 4) * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(170, y + (hash(i, 5) - .5) * 14, 340, y + (hash(i, 6) - .5) * 14, 512, y + (hash(i, 7) - .5) * 10); g.stroke(); }
-  g.fillStyle = "#17110a"; for(const y of [0, 158]) g.fillRect(0, y, 512, 3);
+  // five lines, one for each of the things that sing, so that a height can be read off and not guessed
+  for(const [d, col, w] of [[2, "rgba(208,180,134,.6)", 2], [0, "rgba(24,16,9,.85)", 3]]){ g.strokeStyle = col; g.lineWidth = w; G.scale.forEach((_, n) => { const y = 286 - stalk(n) * 92 + 20 + d; g.beginPath(); g.moveTo(22, y + (hash(n, 9) - .5) * 5); g.lineTo(260, y + (hash(n, 10) - .5) * 4); g.lineTo(492, y + (hash(n, 11) - .5) * 5); g.stroke(); }); }
   g.lineCap = "round"; const cut = (dx, dy, col) => { g.strokeStyle = g.fillStyle = col; G.phrase.forEach((n, i) => { const x = 86 + i * 113 + dx, h = stalk(n) * 92, top = 286 - h + dy; g.lineWidth = 9; g.beginPath(); g.moveTo(x, 286 + dy); g.quadraticCurveTo(x + 9, 286 - h * .5 + dy, x - 3, top + 34); g.stroke(); g.beginPath(); g.ellipse(x - 5, top + 20, 15, 25, .15, 0, 7); g.fill(); }); };
   cut(3, 3, "#c9ad80"); cut(0, 0, "#120c07");
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;

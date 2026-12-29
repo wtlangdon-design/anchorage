@@ -1323,7 +1323,9 @@
       ],
       "tellAfter": 6,
       "_note": "phrase is the true tune, which he hears in the trees and sees on the board. sings is what the wall sings: one note wrong. hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that somebody wrote it down. fireKeepsOff: the burn will not come past this x until the wall is open, so the board can always be walked back to.",
-      "fireKeepsOff": -1142
+      "fireKeepsOff": -1142,
+      "touch": 34,
+      "bud": 0.42
     },
     "fork": {
       "mouth": -911,
@@ -2217,7 +2219,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-29 #42 · steadier",
+  "buildStamp": "BUILD 12-29 #43 · one ship",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2288,7 +2290,8 @@
       "turn": -0.32,
       "reach": 9.5,
       "clear": 5.2,
-      "look": 4
+      "look": 4,
+      "shine": 0.9
     },
     "fallen": {
       "_note": "Where the empty suit lies when he wakes after burning, from where he stands: metres ahead and to his right.",
