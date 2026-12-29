@@ -14,40 +14,40 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=30";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=30";
-import * as terrain from "./world/terrain.js?v=30";
-import * as sky from "./world/sky.js?v=30";
-import * as grass from "./world/grass.js?v=30";
-import * as jungle from "./world/jungle.js?v=30";
-import * as minimap from "./ui/minimap.js?v=30";
-import * as floor from "./world/floor.js?v=30";
-import * as lens from "./world/lens.js?v=30";
-import * as opening from "./ui/opening.js?v=30";
-import * as debug from "./ui/debug.js?v=30";
-import * as fauna from "./world/fauna.js?v=30";
-import * as props from "./world/props.js?v=30";
-import * as sound from "./world/sound.js?v=30";
-import * as traces from "./game/traces.js?v=30";
-import * as gates from "./game/gates.js?v=30";
-import * as disc from "./ui/disc.js?v=30";
-import * as air from "./world/air.js?v=30";
-import * as discs from "./game/discs.js?v=30";
-import * as textures from "./world/textures.js?v=30";
-import { applyWorldScale } from "./world/scale.js?v=30";
-import { initGait, poseFor } from "./player/gait.js?v=30";
-import * as rig from "./player/rig.js?v=30";
-import * as controller from "./player/controller.js?v=30";
-import * as suit from "./player/suit.js?v=30";
-import * as clock from "./game/clock.js?v=30";
-import * as manifest from "./game/manifest.js?v=30";
-import * as story from "./game/story.js?v=30";
-import * as endings from "./game/endings.js?v=30";
-import * as hud from "./ui/hud.js?v=30";
-import * as compass from "./ui/compass.js?v=30";
-import * as chart from "./ui/chart.js?v=30";
-import * as panels from "./ui/panels.js?v=30";
-import * as touch from "./ui/touch.js?v=30";
+import { initNoise, rand, fbm } from "./world/noise.js?v=31";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=31";
+import * as terrain from "./world/terrain.js?v=31";
+import * as sky from "./world/sky.js?v=31";
+import * as grass from "./world/grass.js?v=31";
+import * as jungle from "./world/jungle.js?v=31";
+import * as minimap from "./ui/minimap.js?v=31";
+import * as floor from "./world/floor.js?v=31";
+import * as lens from "./world/lens.js?v=31";
+import * as opening from "./ui/opening.js?v=31";
+import * as debug from "./ui/debug.js?v=31";
+import * as fauna from "./world/fauna.js?v=31";
+import * as props from "./world/props.js?v=31";
+import * as sound from "./world/sound.js?v=31";
+import * as traces from "./game/traces.js?v=31";
+import * as gates from "./game/gates.js?v=31";
+import * as disc from "./ui/disc.js?v=31";
+import * as air from "./world/air.js?v=31";
+import * as discs from "./game/discs.js?v=31";
+import * as textures from "./world/textures.js?v=31";
+import { applyWorldScale } from "./world/scale.js?v=31";
+import { initGait, poseFor } from "./player/gait.js?v=31";
+import * as rig from "./player/rig.js?v=31";
+import * as controller from "./player/controller.js?v=31";
+import * as suit from "./player/suit.js?v=31";
+import * as clock from "./game/clock.js?v=31";
+import * as manifest from "./game/manifest.js?v=31";
+import * as story from "./game/story.js?v=31";
+import * as endings from "./game/endings.js?v=31";
+import * as hud from "./ui/hud.js?v=31";
+import * as compass from "./ui/compass.js?v=31";
+import * as chart from "./ui/chart.js?v=31";
+import * as panels from "./ui/panels.js?v=31";
+import * as touch from "./ui/touch.js?v=31";
 
 const THREE = window.THREE;
 
@@ -62,8 +62,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=30").then(r => r.json()),
-    fetch("content/story.json?v=30").then(r => r.json())
+    fetch("content/config.json?v=31").then(r => r.json()),
+    fetch("content/story.json?v=31").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -377,7 +377,6 @@ function animate() {
   const running = S.started && !paused && !S.dead && !S.ended;
   clock.tick(dt, running);
 
-  if (!running && S.started) sound.murmur(null);     // nothing mutters on behind a page he is reading
   if (running) {
     controller.updateMovement(dt);          // ref 1105-1123
     // how much of the sun the rock is taking off this patch of ground. Everything

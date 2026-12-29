@@ -1196,8 +1196,7 @@
       "off": 2.3,
       "r": 3.6,
       "turn": -0.2
-    },
-    "murmurRange": 15
+    }
   },
   "deduction": {
     "_note": "The Meridian worksheet. minPerCommit is how many fates must be entered before the record will accept them — the point of it being more than one is that a player cannot test a single guess at a time and walk the answer out of the game. Three is the Obra Dinn number.",
@@ -1344,9 +1343,7 @@
       "_note": "Recorded voices, on the discs. hush is how much of the music is left while somebody is speaking.",
       "gain": 1.05,
       "hush": 0.25,
-      "fade": 1.2,
-      "murmur": 0.5,
-      "murmurHz": 900
+      "fade": 1.2
     },
     "null": {
       "_note": "The ashwaiter silence. At full null everything is multiplied by zero — actual silence, not a quiet mix. 'curve' above 1 makes the drop bite earlier as you approach the den.",
@@ -1817,7 +1814,7 @@
       "dark": 0.72
     }
   },
-  "buildStamp": "BUILD 12-28 #30 · field chart",
+  "buildStamp": "BUILD 12-28 #31 · field chart",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, and insects. Nothing here touches play. A slow machine drops the mist first.",

@@ -11,8 +11,8 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=30";
-import { stalk } from "./gates.js?v=30";
+import { laneCentre, surface } from "../world/floor.js?v=31";
+import { stalk } from "./gates.js?v=31";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
