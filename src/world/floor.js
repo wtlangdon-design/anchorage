@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=27";
+import * as tex from "./textures.js?v=28";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -256,10 +256,14 @@ export function groundMaterial(){
         bool side = an.y < .62; vec2 q = side ? (an.x > an.z ? vW.zy : vW.xy) : vW.xz;
         vec2 uL = q / ${g(M.litterTile)}, uM = q / ${g(M.mudTile)}, uR = q / ${g(M.rockTile)};
         vec4 cL = texture2D(tL, uL), cM = texture2D(tM, uM), cR = texture2D(tR, uR);
+        // stood next to, a bank is not a photograph of a cliff: closer grain, damp streaks, soil and dead leaves on every ledge
+        vec4 cF = texture2D(tR, mat2(.77, .64, -.64, .77) * uR * 4.3 + .4), cS = texture2D(tR, uR * .23 + .6); float grain = dot(cF.rgb, vec3(.33)), slab = dot(cS.rgb, vec3(.33));
+        cR.rgb *= (.35 + grain * 1.9) * (.55 + slab * 1.2); cR.a = clamp(cR.a * .5 + cF.a * .7, 0.0, 1.0);
+        cR.rgb = mix(cR.rgb, dot(cR.rgb, vec3(.33)) * vec3(1.02, 1.0, .84), .45);
         // the same tile again, turned and larger, so the eye cannot find the repeat
         vec4 cL2 = texture2D(tL, mat2(.8, .6, -.6, .8) * uL * .37 + .21), cM2 = texture2D(tM, mat2(.6, .8, -.8, .6) * uM * .41 + .13);
         cL.rgb = mix(cL.rgb, cL2.rgb, .35); cM.rgb = mix(cM.rgb, cM2.rgb, .4);
-        float steep = smoothstep(.80, .56, wn.y);
+        float steep = smoothstep(.80, .56, wn.y) * (.62 + .75 * smoothstep(.18, .5, slab + (grain - .4) * .35));
         // height decides the join: whatever stands higher shows through
         float kL = 1.0 - vWet * 1.25 - steep, kM = vWet * 1.25 - .15, kR = steep * 1.3 - .1;
         kL = max(kL, 0.0) + cL.a * .5; kM = max(kM, 0.0) + cM.a * .5; kR = max(kR, 0.0) + cR.a * .5;
@@ -268,7 +272,7 @@ export function groundMaterial(){
         gWet = clamp(vWet * 1.2, 0.0, 1.0) * k.y;
         alb *= mix(1.0, .62, gWet);
         diffuseColor.rgb = alb * ${g(M.brightness)} * (.55 + vColor * ${g(M.macro)});
-        vec3 tn = (texture2D(nL, uL).xyz * k.x + texture2D(nM, uM).xyz * k.y + texture2D(nR, uR).xyz * k.z) * 2.0 - 1.0;
+        vec3 tn = (texture2D(nL, uL).xyz * k.x + texture2D(nM, uM).xyz * k.y + (texture2D(nR, uR).xyz * .5 + texture2D(nR, mat2(.77, .64, -.64, .77) * uR * 4.3 + .4).xyz * .5) * k.z) * 2.0 - 1.0; tn.xy *= 1.0 + k.z * .8;
         tn.xy *= ${g(M.normal)};
         gN = side ? normalize(wn + (an.x > an.z ? vec3(0.0, tn.y, tn.x) : vec3(tn.x, tn.y, 0.0))) : normalize(wn + vec3(tn.x, 0.0, tn.y));
         float hole = dot(vec3(cL.a, cM.a, cR.a), k);`)

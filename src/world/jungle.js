@@ -1,6 +1,6 @@
-import * as tex from "./textures.js?v=27";
-import * as earth from "./floor.js?v=27";
-import { laneAt, baseAt as footing } from "./floor.js?v=27";
+import * as tex from "./textures.js?v=28";
+import * as earth from "./floor.js?v=28";
+import { laneAt, baseAt as footing } from "./floor.js?v=28";
 
 // world/jungle.js — what fills the trail.
 //
@@ -117,6 +117,7 @@ function collectClear(){
   const c = J.clear, out = [];
   const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
   const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
+  const B = config.traces && config.traces.places.board; if(B) for(const t of [0, .33, .66, 1]) out.push([B.x - t * 3, laneAt(B.x, plan(B.x)).z + B.off * (1 - t * .55), 1.15]);
   for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each
   all(config.camps, c.camp); all(config.graves, c.grave); all(config.sites, c.site);
   out.push([config.shelter.x, config.shelter.z, c.shelter]);
@@ -224,6 +225,21 @@ const sprayTexture = () => leafTexture("spray", 256, (ctx, s) => {
   twig(m, s * .98, up, s * .80, 7);
 });
 
+// A heart with slots torn between the ribs, and holes.
+const splitTexture = () => leafTexture("splitleaf", 256, (ctx, s) => {
+  const m = s / 2; ctx.fillStyle = grey(205); ctx.beginPath(); ctx.moveTo(m, s * .92);
+  ctx.bezierCurveTo(s * .30, s * 1.06, s * -.06, s * .86, s * .03, s * .55); ctx.bezierCurveTo(s * .08, s * .28, s * .36, s * .16, m, s * .01);
+  ctx.bezierCurveTo(s * .64, s * .16, s * .92, s * .28, s * .97, s * .55); ctx.bezierCurveTo(s * 1.06, s * .86, s * .70, s * 1.06, m, s * .92); ctx.fill();
+  ctx.globalCompositeOperation = "source-atop"; ctx.lineCap = "round";
+  for(let i = 0; i < 9; i++) for(const d of [-1, 1]){ const y = s * (.90 - i * .092); ctx.strokeStyle = grey(245); ctx.lineWidth = s * .010; ctx.beginPath(); ctx.moveTo(m, y); ctx.quadraticCurveTo(m + d * s * .24, y - s * .05, m + d * s * .5, y - s * .02 - i * s * .012); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = s * .03; ctx.beginPath(); ctx.moveTo(m, y + s * .035); ctx.quadraticCurveTo(m + d * s * .24, y - s * .012, m + d * s * .5, y + s * .02 - i * s * .012); ctx.stroke(); }
+  ctx.fillStyle = "rgba(0,0,0,.14)"; ctx.fillRect(m, 0, m, s); ctx.strokeStyle = grey(255); ctx.lineWidth = s * .022; ctx.beginPath(); ctx.moveTo(m, s); ctx.lineTo(m, s * .03); ctx.stroke();
+  ctx.globalCompositeOperation = "destination-out";
+  for(let i = 0; i < 6; i++) for(const d of [-1, 1]){ const y = s * (.80 - i * .105 + (d > 0 ? .02 : 0)), x0 = m + d * s * (.20 + h(i + d) * .07); ctx.beginPath(); ctx.moveTo(x0, y - s * .012); ctx.quadraticCurveTo(m + d * s * .36, y - s * .05, m + d * s * .60, y - s * .055); ctx.lineTo(m + d * s * .60, y + s * .018); ctx.quadraticCurveTo(m + d * s * .36, y + s * .002, x0, y - s * .012); ctx.fill();
+    if(i < 5 && h(i * 3 + d) > .4){ ctx.beginPath(); ctx.ellipse(m + d * s * .11, y - s * .045, s * .026, s * .012, -d * .3, 0, 7); ctx.fill(); } }
+  ctx.globalCompositeOperation = "source-over";
+});
+
 /* -------------------------------------------------------------- material ---
    Stock Phong, with a few edits: wind, light through the leaf, the broken sunlight, and
    thinning out the leaf right in front of the visor. Every edit is a string replace
@@ -282,7 +298,7 @@ function edit(m, wind, leafy){
       float dp = dapple(vW); reflectedLight.directDiffuse *= dp; reflectedLight.directSpecular *= dp;
       ${leafy ? `#if NUM_DIR_LIGHTS > 0
         vec3 sunV = directionalLights[0].direction; float through = max(dot(-normal, sunV), 0.0) * .6 + pow(max(dot(-normalize(vViewPosition), sunV), 0.0), 3.0) * .8;
-        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.15, 1.1, .55) * through * dp * ${g(J.translucency)};
+        reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(${J.throughLeaf.map(g).join(",")}) * through * dp * ${g(J.translucency)};
       #endif` : ""}`);
     sh.fragmentShader = fs;
     shaders.push(sh);
@@ -312,7 +328,7 @@ const rgb = v => new THREE.Color(Number(v)).convertSRGBToLinear();
 // o: x,y,z root · az heading · pitch angle off the horizon at the root · droop how far
 // it bends by the tip · len · wid · segs · fold how far the edges lift · dark 0..1 shade at the root
 function leaf(m, base, tip, o){
-  const { x = 0, y = 0, z = 0, az, pitch, droop, len, wid, segs = 4, fold = .25, dark = .45, v = 1 } = o;
+  const { x = 0, y = 0, z = 0, az, pitch, droop, len, wid, segs = 4, fold = .25, dark = .45, v = 1, sick = 0 } = o;     // sick: how far a leaf has gone brown, tip first
   const ca = Math.cos(az), sa = Math.sin(az), start = m.p.length / 3;
   let r = 0, up = 0;
   for(let k = 0; k <= segs; k++){
@@ -326,8 +342,8 @@ function leaf(m, base, tip, o){
       m.p.push(x + ca * rr - sa * w, y + yy, z + sa * rr + ca * w);
       let nx = ca * nr + sa * e * fold, nyy = ny + .55, nz = sa * nr - ca * e * fold;
       const l = Math.hypot(nx, nyy, nz) || 1; m.n.push(nx / l, nyy / l, nz / l);
-      const q = Math.pow(t, .8);
-      m.c.push((base.r + (tip.r - base.r) * q) * shade, (base.g + (tip.g - base.g) * q) * shade, (base.b + (tip.b - base.b) * q) * shade);
+      const q = Math.pow(t, .8), d = Math.min(1, sick * (.35 + t * 1.3)), mixed = k => { const c = base[k] + (tip[k] - base[k]) * q; return (c + (DEAD[k] - c) * d) * shade; };
+      m.c.push(mixed("r"), mixed("g"), mixed("b"));
       m.u.push((e + 1) / 2, STRIP + .012 + t * (.985 - STRIP));
     }
     if(k) for(const e of [0, 1]){ const b = start + k * 3 + e, d = b - 3; m.i.push(d, d + 1, b, d + 1, b + 1, b); }
@@ -346,10 +362,12 @@ function tube(m, col, pts, sides, dark = 1, uv = null){
   } });
 }
 
+let DEAD = { r: .085, g: .066, b: .030 };
+const ill = i => h(i + 77) < .13 ? .4 + h(i + 78) * .6 : 0;
 function fernGeometry(a, b){
   const m = mesh(), n = 9;
   for(let i = 0; i < n; i++) leaf(m, a, b, { az: i * 2.4 + h(i) * .5, pitch: 1.25 - (i / n) * .55, droop: 1.35 + h(i + 20) * .6,
-    len: .85 + h(i + 40) * .35, wid: .36, segs: 4, v: .8 + h(i + 60) * .35 });
+    len: .85 + h(i + 40) * .35, wid: .36, segs: 4, dark: .22, sick: ill(i), v: .6 + h(i + 60) * .6 });
   return finish(m);
 }
 function treefernGeometry(a, b, bark, dead){
@@ -357,7 +375,7 @@ function treefernGeometry(a, b, bark, dead){
   const rings = []; for(let k = 0; k <= 13; k++){ const t = k / 13; rings.push([Math.sin(t * 3.1) * .015, t * top, Math.sin(t * 3.1) * .01, (.048 - t * .016 + (k % 2 ? .0045 : 0)) * (k === 0 ? 1.25 : 1)]); }
   tube(m, bark, rings, 7, .5);
   for(let i = 0; i < n; i++) leaf(m, a, b, { y: top - .01, az: i * 2.4 + h(i) * .4, pitch: 1.15 - (i / n) * .85, droop: 1.15 + h(i + 5) * .5,
-    len: .62 + h(i + 9) * .2, wid: .22, segs: 5, v: .8 + h(i + 3) * .35 });
+    len: .62 + h(i + 9) * .2, wid: .22, segs: 5, dark: .3, sick: i > 8 ? ill(i + 3) : 0, v: .6 + h(i + 3) * .6 });
   // last season's, hanging against the stem
   for(let i = 0; i < 4; i++) leaf(m, dead, dead, { y: top - .03, az: i * 1.7 + .6, pitch: -.35 - h(i + 60) * .4, droop: .9, len: .36 + h(i + 61) * .16, wid: .15, segs: 3, fold: .5, v: .5 + h(i + 62) * .5 });
   return finish(m);
@@ -369,7 +387,7 @@ function broadleafGeometry(a, b){
     const x = Math.cos(az) * r, z = Math.sin(az) * r;
     tube(m, a, [[0, 0, 0, .012], [x, st, z, .008]], 3, .5);
     leaf(m, a, b, { x, y: st, z, az, pitch: 1.35 - (i / n) * .7, droop: 1.3 + h(i + 30) * .7,
-      len: .55 + h(i + 50) * .25, wid: .20 + h(i + 70) * .07, segs: 5, fold: .3, dark: .55, v: .75 + h(i + 90) * .4 });
+      len: .55 + h(i + 50) * .25, wid: .20 + h(i + 70) * .07, segs: 5, fold: .3, dark: .35, sick: ill(i + 5), v: .55 + h(i + 90) * .65 });
   }
   return finish(m);
 }
@@ -379,22 +397,63 @@ function shrubGeometry(a, b){
     const az = i * 2.4, lv = i / n, r = .22 * (1 - lv * .6) * h(i + 4);
     leaf(m, a, b, { x: Math.cos(az) * r, y: lv * .55, z: Math.sin(az) * r, az: az + h(i) - .5,
       pitch: .35 + lv * .9 + h(i + 6) * .3, droop: .5 + h(i + 7) * .5, len: .46 + h(i + 15) * .16, wid: .42, segs: 2,
-      dark: .35 + lv * .4, v: .65 + lv * .4 + h(i + 33) * .15 });
+      dark: .2 + lv * .4, sick: ill(i + 9) * .8, v: .45 + lv * .5 + h(i + 33) * .3 });
   }
   return finish(m);
 }
 // The low stuff that fills every gap: a few leafy stems, ankle to knee.
 function sproutGeometry(a, b){
   const m = mesh();
-  for(let i = 0; i < 7; i++) leaf(m, a, b, { x: (h(i) - .5) * .5, z: (h(i + 9) - .5) * .5, az: i * 2.4 + h(i + 2), pitch: 1.35 - h(i + 4) * .7, droop: .7 + h(i + 5) * .7, len: .7 + h(i + 6) * .45, wid: .62, segs: 2, dark: .5, v: .7 + h(i + 7) * .5 });
+  for(let i = 0; i < 7; i++) leaf(m, a, b, { x: (h(i) - .5) * .5, z: (h(i + 9) - .5) * .5, az: i * 2.4 + h(i + 2), pitch: 1.35 - h(i + 4) * .7, droop: .7 + h(i + 5) * .7, len: .7 + h(i + 6) * .45, wid: .62, segs: 2, dark: .22, sick: ill(i + 1), v: .5 + h(i + 7) * .7 });
   return finish(m);
 }
 // Unit height, foot at the origin, ending where the crown sits.
-function trunkGeometry(col){
-  const m = mesh(), pts = [[0, 0, 0, 1.9], [0, .02, 0, 1.35], [0, .07, 0, 1.02]];
-  for(let k = 1; k <= 5; k++){ const t = .07 + k * .186; pts.push([Math.sin(t * 2.6) * .9, t, Math.sin(t * 3.7 + 1) * .5 - .42, 1 - t * .5]); }
+function trunkGeometry(col, moss){
+  const m = mesh(), pts = [0, .014, .028, .042, .056, .07, .085].map(t => [0, t, 0, 1.02 + .5 * Math.pow(1 - t / .085, 2)]);
+  for(let k = 1; k <= 5; k++){ const t = .085 + k * .183; pts.push([Math.sin(t * 2.6) * .9, t, Math.sin(t * 3.7 + 1) * .5 - .42, 1 - t * .5]); }
   const last = pts[pts.length - 1]; for(const q of pts){ q[0] -= last[0] * q[1]; q[2] -= last[2] * q[1]; }
-  tube(m, col, pts, 12, .55, [2, 5]);
+  // it stands on roots, not on its end: five fins that run out into the soil, and moss as far up as the damp goes
+  const sides = 18; pts.forEach((q, k) => { const low = Math.pow(Math.max(0, 1 - q[1] / .085), 1.7); for(let s = 0; s <= sides; s++){
+    const a = s / sides * Math.PI * 2, fin = Math.pow(Math.max(0, Math.cos(a * 2.5 + .4 + Math.sin(a) * .5)), 2), rr = q[3] * (1 + .08 * Math.sin(a * 3 + 1)) * (1 - low * .42 + low * fin * .95);
+    m.p.push(q[0] + Math.cos(a) * rr, q[1], q[2] + Math.sin(a) * rr); m.n.push(Math.cos(a), .15 + low * .5, Math.sin(a));
+    const v = (.5 + .5 * h(k * 7 + s % sides)) * (.45 + .55 * Math.min(1, q[1] / .06 + fin * .4)), g = clamp01((.30 - q[1]) * 4 * (.35 + h(s % sides + k * 3 + 40)) ) * .8;
+    m.c.push((col.r + (moss.r - col.r) * g) * v, (col.g + (moss.g - col.g) * g) * v, (col.b + (moss.b - col.b) * g) * v); m.u.push(s / sides * 2, q[1] * 5);
+    if(k && s){ const b = k * (sides + 1) + s, d = b - sides - 1; m.i.push(d - 1, b - 1, d, d, b - 1, b); } } });
+  return finish(m);
+}
+// Big split leaves on long stalks, each hung facing you.
+function splitleafGeometry(a, b){
+  const m = mesh(), n = 8;
+  for(let i = 0; i < n; i++){ const az = i * 2.4 + h(i) * .7, st = .28 + h(i + 8) * .42, r = .12 + h(i + 2) * .22, x = Math.cos(az) * r, z = Math.sin(az) * r;
+    tube(m, a, [[0, 0, 0, .014], [x * .6, st * .7, z * .6, .010], [x, st, z, .007]], 4, .4);
+    leaf(m, a, b, { x, y: st, z, az, pitch: .35 - h(i + 3) * .5, droop: .9 + h(i + 30) * .5, len: .40 + h(i + 50) * .22, wid: .40 + h(i + 70) * .16, segs: 5, fold: .22, dark: .6, sick: ill(i + 21), v: .5 + h(i + 90) * .7 }); }
+  return finish(m);
+}
+// A young tree, all stem, waiting for a gap.
+function saplingGeometry(a, b, bark){
+  const m = mesh(), at = t => [Math.sin(t * 2.2) * .07, Math.sin(t * 3.1 + 1) * .05 - .042], pts = []; for(let k = 0; k <= 6; k++){ const t = k / 6, q = at(t); pts.push([q[0], t, q[1], .012 * (1 - t * .7)]); } tube(m, bark, pts, 5, .5);
+  for(let i = 0; i < 17; i++){ const t = .34 + i / 17 * .66, q = at(t), l = .30 * (1.25 - t * .6);
+    leaf(m, a, b, { x: q[0], y: t, z: q[1], az: i * 2.4 + h(i), pitch: .5 - h(i + 4) * .5, droop: .7 + h(i + 5) * .6, len: l * (.8 + h(i + 6) * .5), wid: l * .75, segs: 3, dark: .5, sick: ill(i + 31), v: .5 + h(i + 7) * .7 }); }
+  return finish(m);
+}
+// Blades. They fill the seam between the mud and everything else.
+function grassGeometry(a, b){
+  const m = mesh();
+  for(let i = 0; i < 16; i++){ const az = i * 2.4, r = h(i) * .16; leaf(m, a, b, { x: Math.cos(az) * r, z: Math.sin(az) * r, az: az + h(i + 1), pitch: 1.5 - h(i + 2) * .5, droop: .7 + h(i + 3) * 1.5, len: .55 + h(i + 4) * .5, wid: .035 + h(i + 5) * .02, segs: 3, fold: .5, dark: .25, sick: h(i + 6) < .3 ? .9 : 0, v: .55 + h(i + 7) * .7 }); }
+  return finish(m);
+}
+// Something that has gone up a trunk because the light is up there. Trunk radius 1 at this scale.
+function climberGeometry(a, b, bark){
+  const m = mesh();
+  for(let s = 0; s < 3; s++){ const pts = [], n = 9; for(let k = 0; k <= n; k++){ const t = k / n, az = s * 2.1 + t * 2.6 + Math.sin(t * 7 + s) * .3; pts.push([Math.cos(az) * 1.04, t * 12, Math.sin(az) * 1.04, .06 * (1 - t * .5)]); } tube(m, bark, pts, 4, .6);
+    for(let i = 0; i < 26; i++){ const t = Math.pow(i / 26, 1.15), az = s * 2.1 + t * 2.6 + Math.sin(t * 7 + s) * .3 + (h(i + s * 30) - .5) * .8, l = .75 + h(i + s * 9) * .75;
+      leaf(m, a, b, { x: Math.cos(az), y: t * 12 + h(i + 3) * .3, z: Math.sin(az), az: az + (h(i + 5) - .5) * 1.2, pitch: .1 - h(i + 6) * .5, droop: 1.0, len: l, wid: l * .8, segs: 2, dark: .55, sick: ill(i + s * 11), v: .45 + h(i + 7) * .75 }); } }
+  return finish(m);
+}
+// Roots let down from the roof, looking for the ground. From the origin to -1.
+function hangingGeometry(col){
+  const m = mesh();
+  for(let s = 0; s < 5; s++){ const ox = (h(s + 2) - .5) * .22, oz = (h(s + 9) - .5) * .22, len = .55 + h(s + 4) * .45, pts = []; for(let k = 5; k >= 0; k--){ const t = k / 5; pts.push([ox + Math.sin(t * 5 + s) * .018, -t * len, oz + Math.cos(t * 4 + s) * .018, .0055 * (1.1 - t * .8)]); } tube(m, col, pts, 4); }
   return finish(m);
 }
 // Radius about 1, hung from the top of a trunk.
@@ -472,12 +531,15 @@ function rope(m, col, pts, sides){
 
 let PLACED = null;   // counts, for the report and the tests
 
-function place(count, pick){
+// What was added after the world was settled is scattered by h(), a fixed function of a number,
+// and takes nothing from the shared stream: so nothing that was already standing has moved.
+const fixed = n => () => h(n += 1.37);
+function place(count, pick, rand_ = rand){
   const out = [];
   const x0 = -LX / 2 + 20, x1 = LX / 2 - 20;
   for(let i = 0; i < count; i++){
-    const x = x0 + rand() * (x1 - x0);
-    const r1 = rand(), r2 = rand(), r3 = rand(), r4 = rand(), r5 = rand();
+    const x = x0 + rand_() * (x1 - x0);
+    const r1 = rand_(), r2 = rand_(), r3 = rand_(), r4 = rand_(), r5 = rand_();
     const o = pick(x, plan(x), r1, r2, r3, r4);
     if(o){ o.tint = r5; out.push(o); }
   }
@@ -509,7 +571,7 @@ function build(name, geo, mat, list, opt = {}){
     });
     im.instanceMatrix.needsUpdate = true;
     im.frustumCulled = false;     // three would test the one plant at the origin, not the chunk
-    im.castShadow = !!opt.cast; im.receiveShadow = true;
+    im.castShadow = !!opt.cast; im.receiveShadow = !opt.plain; if(opt.order) im.renderOrder = opt.order;
     if(depth) im.customDepthMaterial = depth;
     scene.add(im);
     layers.push({ name, mesh: im, full: items.length, x: (k + .5) * size, items, tints, dawn: null });
@@ -527,7 +589,8 @@ export function buildJungle(){
 
   // 1. the wall. Three kinds of plant, all placed the same way: from the lane's edge
   // outward, crowding toward it, low beside the lane and tall behind.
-  const wall = (U, pad) => place(U.count, (x, p, r1, r2, r3, r4) => {
+  const feet = [];         // everything big enough to sit in its own shadow
+  const wall = (U, pad, from_) => place(U.count, (x, p, r1, r2, r3, r4) => {
     const side = r1 < .5 ? 1 : -1, l = laneAt(x, p);
     const floor = side > 0 ? p.edgePlus : p.edgeMinus;
     const from = l.z + side * (l.half + U.bandInner);
@@ -540,15 +603,17 @@ export function buildJungle(){
     // a clearing is thinner than a tunnel
     if(out < U.fullAt * 2 && ((r3 * 7.13 + r1 * 3.7) % 1) > U.open + (1 - U.open) * p.canopy) return null;
     return tilt({ x, z, y: footing(x, z) - .06, rotY: r4 * tau, sx: s * (.9 + r2 * .25), sy: s }, r2 * 7 % 1, r4 * 5 % 1, .22);
-  });
+  }, from_);
+  const stand = (list, k) => { for(const o of list) if(o) feet.push([o.x, o.z, o.sx * k]); return list; };
   { const U = J.treefern;
-    n.treefern = build("treefern", treefernGeometry(rgb(U.colour), rgb(U.tipColour), rgb(U.stem), rgb(J.deadFrond)), foliageMaterial(frond, W.tall), wall(U, .3)); }
+    n.treefern = build("treefern", treefernGeometry(rgb(U.colour), rgb(U.tipColour), rgb(U.stem), rgb(J.deadFrond)), foliageMaterial(frond, W.tall), stand(wall(U, .3), .34)); }
   { const U = J.understory;
-    n.understory = build("understory", broadleafGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(broad, W.tall), wall(U, .3)); }
+    n.understory = build("understory", broadleafGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(broad, W.tall), stand(wall(U, .3), .42)); }
   { const U = J.shrub;
     n.shrub = build("shrub", shrubGeometry(rgb(U.colour), rgb(U.tipColour)), foliageMaterial(spray, W.tall), wall(U, .35)); }
 
   // 2. trees: a trunk and the crown it carries, from one placement
+  let trees = [];
   {
     const T = J.trunk, C = J.crown;
     const list = place(T.count, (x, p, r1, r2, r3, r4) => {
@@ -558,7 +623,8 @@ export function buildJungle(){
       return tilt({ x, z, y: footing(x, z) - .5, rotY: r4 * tau, sx: T.minRadius + r3 * r3 * T.radiusRange,
                     sy: T.minHeight + r3 * T.heightRange }, r2 * 9 % 1, r4 * 3 % 1, T.lean);
     });
-    n.trunk = build("trunk", trunkGeometry(bark), solidMaterial("bark", 0xffffff), list, { cast: true });
+    stand(list, 5.5); trees = list;
+    n.trunk = build("trunk", trunkGeometry(bark, rgb(J.trunk.moss)), solidMaterial("bark", 0xffffff), list, { cast: true });
     const up = new THREE.Vector3(), eu = new THREE.Euler();
     n.crown = build("crown", crownGeometry(rgb(C.colour), rgb(C.tipColour), rgb(J.deadFrond)), foliageMaterial(frond, W.high), list.map(o => {
       up.set(0, o.sy, 0).applyEuler(eu.set(o.tiltX, o.rotY, o.tiltZ));
@@ -644,6 +710,29 @@ export function buildJungle(){
         return { x, z, y: onGround(x, z) - .035 * s, rotY: r3 * tau, sx: s, sy: s * (.7 + r4 * .6) };
       }));
   }
+  // 7. what came later. None of this draws from the shared stream.
+  {
+    const split = splitTexture(), P = J.splitleaf, Y = J.sapling, Q = J.blades, K = J.climber, H = J.hanging, C = J.canopy, stem = rgb(J.treefern.stem);
+    n.splitleaf = build("splitleaf", splitleafGeometry(rgb(P.colour), rgb(P.tipColour)), foliageMaterial(split, W.tall), stand(wall(P, .4, fixed(1e3)), .4));
+    n.sapling = build("sapling", saplingGeometry(rgb(Y.colour), rgb(Y.tipColour), stem), foliageMaterial(broad, W.tall), wall(Y, .12, fixed(2e4)));
+    n.blades = build("blades", grassGeometry(rgb(Q.colour), rgb(Q.tipColour)), foliageMaterial(broad, W.low), place(Q.count, (x, p, r1, r2, r3, r4) => {
+      const side = r1 < .5 ? 1 : -1, l = laneAt(x, p), out = l.half - .25 + Math.pow(r2, 1.8) * Q.reach, z = l.z + side * out, s = Q.minScale + r3 * Q.scaleRange;
+      if(Math.abs(z) > LZ || blocked(x, z, p, -.25)) return null;
+      return tilt({ x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) - .03, rotY: r4 * tau, sx: s, sy: s * (.7 + r1 * .7) }, r2 * 9 % 1, r3 * 5 % 1, .3); }, fixed(5e4)));
+    n.climber = build("climber", climberGeometry(rgb(K.colour), rgb(K.tipColour), stem), foliageMaterial(split, 0), trees.filter((o, i) => o.sx > K.thickest && h(i + 500) < K.share).map((o, i) => ({ x: o.x, y: o.y + .35, z: o.z, rotY: o.rotY + i, tiltX: o.tiltX, tiltZ: o.tiltZ, sx: o.sx * 1.12, sy: o.sx * (.8 + h(i + 9) * .9), tint: o.tint })));
+    n.hanging = build("hanging", hangingGeometry(rgb(H.colour)), foliageMaterial(null, W.hang), place(H.count, (x, p, r1, r2, r3, r4) => {
+      if(r1 > p.canopy) return null;
+      const z = p.centre + (r2 * 2 - 1) * (p.halfWidth + C.spread * .5), top = C.minHeight + r4 * C.heightRange * .5, l = laneAt(x, p), low = Math.abs(z - l.z) < l.half + 1 ? J.vine.clearance : .1, s = Math.min(top - low, H.minLength + r3 * H.lengthRange);
+      return s <= 0 ? null : { x, z, y: heightAt(x, z) + top, rotY: r4 * tau * 3, sx: 1.6 + s * .25, sy: s }; }, fixed(9e4)));
+    // dead leaves gather against whatever is standing, and under it no light gets in
+    const near = feet.filter(f => earth.offLane(f[0], f[1]) < J.contact.reach), lie = (x, z, up) => { const e = .35; return { x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) + up, tiltZ: Math.atan2(footing(x + e, z) - footing(x - e, z), e * 2), tiltX: -Math.atan2(footing(x, z + e) - footing(x, z - e), e * 2) }; };
+    n.drift = build("drift", litterGeometry(rgb(J.litter.colour), rgb(J.litter.tipColour)), foliageMaterial(broad, 0), near.filter((f, i) => h(i + 3) < J.contact.drift).map((f, i) => { const a = h(i + 1) * tau, s = .7 + h(i + 2) * .8; return Object.assign(lie(f[0] + Math.cos(a) * f[2] * .35, f[1] + Math.sin(a) * f[2] * .35, .02), { rotY: 0, sx: s, sy: s, tint: h(i + 4) }); }));
+    if(typeof document !== "undefined"){
+      const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2);
+      const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(6,8,4,1)"); r.addColorStop(.4, "rgba(6,8,4,.62)"); r.addColorStop(1, "rgba(6,8,4,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+      n.contact = build("contact", q, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: J.contact.dark, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -12 }), near.map(f => { const s = Math.min(1.7, Math.max(.5, f[2])); return Object.assign(lie(f[0], f[1], .03), { rotY: 0, sx: s, sy: 1 }); }), { plain: true, order: 1 });
+    }
+  }
   earth.buildFloor();
   PLACED = n;
 }
@@ -665,10 +754,13 @@ function ageTint(l, dawnLineX){
   l.items.forEach((o, i) => {
     // plants do not all turn on the same metre
     const age = clamp01((dawnLineX - o.x - J.growthFull + (o.tint - .5) * J.burnScatter) / Math.max(1, J.growthBurn - J.growthFull));
-    const a = clamp01(age * 2), b = clamp01(age * 2 - 1), bark = l.name === "trunk" || l.name === "litter" || l.name === "root";
+    const a = clamp01(age * 2), b = clamp01(age * 2 - 1), bark = l.name === "trunk" || l.name === "litter" || l.name === "root" || l.name === "drift" || l.name === "hanging";
     const t = 1 - spread * .5 + o.tint * spread, w = (o.tint * 7.31 % 1 - .5) * spread;
+    // no two alike: most are dark and a little blue, some are new and pale, a few are on their way out
+    const u = bark || l.name === "stone" ? .5 : o.tint * 53.17 % 1, H = u < .045 && l.name !== "canopy" && l.name !== "crown" && l.name !== "climber" ? J.health.dying : u < .15 && l.name !== "canopy" ? J.health.yellow : u < .34 ? J.health.fresh : u > .62 ? J.health.deep : null;
     const mix = k => { if(l.name === "stone") return 1; const brown = bark ? 1 : 1 + (BROWN[k] - 1) * a; return brown + ((bark ? .35 : BURN[k]) - brown) * b; };
     tintC.r = mix(0) * t * (1 + w); tintC.g = mix(1) * t; tintC.b = mix(2) * t * (1 - w * .6);
+    if(H){ tintC.r *= H[0]; tintC.g *= H[1]; tintC.b *= H[2]; }
     col.setXYZ(i, tintC.r, tintC.g, tintC.b);
   });
   col.needsUpdate = true; l.dawn = dawnLineX;
@@ -697,7 +789,7 @@ export function setGrowth(dawnLineX, animT, cam){
 
 // The small stuff a puddle need not mirror: it doubles the cost and nobody can see it.
 export function smallLayers(){
-  return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine").map(l => l.mesh);
+  return layers.filter(l => l.mesh.visible && !l.mesh.castShadow && l.name !== "treefern" && l.name !== "vine" && l.name !== "splitleaf" && l.name !== "sapling" && l.name !== "climber").map(l => l.mesh);
 }
 
 // Render-only, as with the grass: every plant was generated and still shades, we

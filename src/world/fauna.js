@@ -12,7 +12,7 @@
 // they are going the same way for the same reason, and the biosphere is surveyed by
 // catching up to them rather than by crossing their path.
 
-import * as terrainPath from "./terrain.js?v=27";
+import * as terrainPath from "./terrain.js?v=28";
 
 let THREE, scene, rand, heightAt, dawnX, tempAt, config;
 const DENS=[];
@@ -33,15 +33,18 @@ export function buildDens(){
 export function getDens(){return DENS;}
 
 export function buildStriders(){
-  const N=config.striders.count,mat=new THREE.MeshStandardMaterial({color:0x2a241c,roughness:.85});
+  const N=config.striders.count,mat=new THREE.MeshPhongMaterial({color:0x4a3f33,specular:0x0c0b09,shininess:8});
+  if(typeof document!=="undefined"){const t=new THREE.TextureLoader().load("assets/textures/rock_diff.jpg");t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);t.encoding=THREE.sRGBEncoding;mat.map=t;}
+  // a leg is a thigh, a knee and a long shin, not a post
+  const leg=new THREE.LatheGeometry([[.05,-4.3],[.42,-4.28],[.36,-4.0],[.17,-3.6],[.15,-1.6],[.20,-.4],[.31,.1],[.24,.5],[.34,1.8],[.62,3.4],[.75,4.3]].map(p=>new THREE.Vector2(p[0],p[1])),12);
   const parts=[
-    {g:new THREE.SphereGeometry(3.0,10,7),sc:[1.7,.72,.78],off:[0,8.6,0]},
-    {g:new THREE.CylinderGeometry(.40,.26,8.6,6),sc:[1,1,1],off:[3.4,4.3,1.6]},
-    {g:new THREE.CylinderGeometry(.40,.26,8.6,6),sc:[1,1,1],off:[3.4,4.3,-1.6]},
-    {g:new THREE.CylinderGeometry(.40,.26,8.6,6),sc:[1,1,1],off:[-3.4,4.3,1.6]},
-    {g:new THREE.CylinderGeometry(.40,.26,8.6,6),sc:[1,1,1],off:[-3.4,4.3,-1.6]},
-    {g:new THREE.CylinderGeometry(.55,.95,6.4,6),sc:[1,1,1],off:[5.6,12.0,0]},
-    {g:new THREE.SphereGeometry(.85,8,6),sc:[1.5,.8,.8],off:[6.6,15.0,0]}];
+    {g:new THREE.SphereGeometry(3.0,28,18),sc:[1.7,.72,.78],off:[0,8.6,0]},
+    {g:leg,sc:[1,1,1],off:[3.4,4.3,1.6]},
+    {g:leg,sc:[1,1,1],off:[3.4,4.3,-1.6]},
+    {g:leg,sc:[1,1,1],off:[-3.4,4.3,1.6]},
+    {g:leg,sc:[1,1,1],off:[-3.4,4.3,-1.6]},
+    {g:new THREE.CylinderGeometry(.42,1.05,6.4,14),sc:[1,1,1],off:[5.6,12.0,0]},
+    {g:new THREE.SphereGeometry(.85,18,12),sc:[1.5,.8,.8],off:[6.6,15.0,0]}];
   // `lat` is a fraction of the corridor's half-width, not an absolute z: the herd
   // has to fit whatever the corridor is doing where it happens to be standing.
   const data=[];

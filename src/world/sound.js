@@ -159,7 +159,7 @@ export function updateAudio(S, dt) {
     // --- the null. Read from S, where compass.drawSound() already put it, so the
     // strip on the HUD and the ears can never disagree. ---
     const nul = clamp01(S.null_ || 0);
-    sm.duck = approach(sm.duck, Math.pow(1 - nul, A.null.curve), step, A.smoothing.null);
+    sm.duck = approach(sm.duck, Math.pow(1 - nul, A.null.curve) * (1 - (S.hush || 0) * A.hush), step, A.smoothing.null);
     sm.mute = approach(sm.mute, muted ? 0 : 1, step, A.smoothing.mute);
     duck.gain.value = sm.duck;
     master.gain.value = A.masterGain * sm.mute;
@@ -255,6 +255,20 @@ export function voiceOver(name, began) {
     if (began) began(b.duration);
     return { stop, level: () => { if (over) return 0; an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); return Math.min(1, m / 60); } };
   }).catch(() => null);
+}
+
+// Somebody talking, too low to follow, from a disc nobody has scanned yet. Called every frame
+// with whichever is nearest, or nothing.
+let mur = null;
+export function murmur(name, level, pan) {
+  if (!ctx || dead) return;
+  try {
+    if (mur && mur.name !== name) { if (mur.s) stopPiece(mur, 0.6); mur = null; }
+    if (!name) return;
+    if (!mur) { const m = mur = { name }; fetch(`assets/voice/${name}.mp3${stamp}`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { if (mur !== m) return;
+      const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null; s.buffer = b; s.loop = true; g.gain.value = 0; f.type = "lowpass"; f.frequency.value = A.voice.murmurHz; s.connect(f); f.connect(g); if (p) { g.connect(p); p.connect(duck); } else g.connect(duck); s.start(0, b.duration * 0.4); Object.assign(m, { s, g, p }); }).catch(() => {}); }
+    if (mur.g) { mur.g.gain.value += (level * A.voice.murmur - mur.g.gain.value) * 0.08; if (mur.p) mur.p.pan.value = pan; }
+  } catch (e) {}
 }
 
 export function toggleMute() {

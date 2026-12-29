@@ -1,11 +1,11 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=27";
+import { laneCentre, surface } from "../world/floor.js?v=28";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [];
 
 export function initDiscs(config, st, deps){
   ({ THREE, scene, S, playDisc, file, sound } = deps); C = config.discs; story = st;
-  list = Object.keys(C || {}).filter(k => !k.startsWith("_")).map(id => Object.assign({ id, read: false }, C[id])); list.forEach(d => { d.z = laneCentre(d.x) + d.off; });
+  list = Object.keys(C || {}).filter(k => typeof C[k] === "object").map(id => Object.assign({ id, read: false }, C[id])); list.forEach(d => { d.z = laneCentre(d.x) + d.off; });
 }
 export function buildDiscs(){
   if(!C || typeof document === "undefined") return;
@@ -17,8 +17,8 @@ export function buildDiscs(){
     if(d.kind === "capsule"){ // dropped ahead of him, from a ship that is still six years away
       const b = new THREE.Group(); b.rotation.set(.10, 0, -.16); b.position.y = -.06; g.add(b); add(b, new THREE.CylinderGeometry(.27, .31, .62, 28), white, 0, .36, 0); add(b, new THREE.CylinderGeometry(.275, .275, .07, 28), orange, 0, .54, 0); add(b, new THREE.SphereGeometry(.27, 28, 10, 0, 6.283, 0, 1.2), white, 0, .60, 0).scale.y = .55; add(b, new THREE.CylinderGeometry(.33, .30, .08, 28), dark, 0, .06, 0); for(let i = 0; i < 3; i++) add(b, new THREE.BoxGeometry(.05, .5, .03), dark, Math.cos(i * 2.09 + .5) * .36, .18, Math.sin(i * 2.09 + .5) * .36, Math.sin(i * 2.09 + .5) * .5, 0, -Math.cos(i * 2.09 + .5) * .5);
       const p = new THREE.Group(); p.position.set(-.29, .40, 0); p.rotation.z = 1.45; b.add(p); plate(p); hy = .86; }
-    else { add(g, new THREE.CylinderGeometry(.018, .026, .74, 7), wood, 0, .33, 0, .04, 0, .05); const p = new THREE.Group(); p.position.set(-.04, .64, 0); p.rotation.z = .95; g.add(p); plate(p); }
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.position.set(-.10, hy, 0); s.scale.setScalar(d.kind === "capsule" ? 1.1 : .6); g.add(s); d.spark = s; scene.add(g); }
+    else { add(g, new THREE.CylinderGeometry(.018, .026, .74, 7), wood, 0, .33, 0, .04, 0, .05); const p = new THREE.Group(); p.position.set(-.04, .70, 0); p.rotation.z = 1.05; p.scale.setScalar(1.5); g.add(p); plate(p); }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.position.set(-.10, hy, 0); s.scale.setScalar(d.kind === "capsule" ? 1.1 : 1.0); g.add(s); d.spark = s; scene.add(g); }
 }
 export function targetDisc(){
   for(const d of list){ if(d.read) continue; const dx = d.x - S.px, dz = d.z - S.pz, r = Math.hypot(dx, dz); if(r <= d.r && (r < 1 || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / r > .45)) return { k: "disc", o: d, label: story.ui.promptScan }; }
@@ -28,8 +28,11 @@ const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 export function readDisc(d){
   d.read = true; if(sound) sound.cue("find");
   if(d.id === "fleet"){ const f = story.fleetTransmission;       // every word of this is the author's, and none of it is ours to touch
-    playDisc({ voice: d.recorded ? "fleet" : null, kicker: f.kicker, title: f.titleTemplate.replace("{surveyor}", () => esc(S.name)), sub: f.subtitle, paragraphs: [...(d.recorded || !f.marker ? [] : [`<span style="opacity:.5;font-style:italic;font-size:13px">${f.marker}</span>`]), ...f.body], button: f.button }); return; }
+    playDisc({ voice: d.recorded ? "fleet" : null, kicker: f.kicker, title: f.titleTemplate.replace("{surveyor}", () => esc(S.name)), sub: d.recorded ? f.subtitle : `${f.subtitle}<br><span style="opacity:.6">${story.ui.discSilent}</span>`, paragraphs: [...(!f.marker ? [] : [`<span style="opacity:.5;font-style:italic;font-size:13px">${f.marker}</span>`]), ...f.body], button: f.button }); return; }
   const c = story.camps[d.camp]; playDisc({ voice: d.camp, kicker: story.ui.kickerRecoveredRecord, title: c.title, sub: story.ui.subtitleNotYourSurvey, paragraphs: c.body.split("<br><br>"), hue: "150,205,220" }); if(file) file(c.title, story.ui.logKindRecord, c.body, d.x, d.z);
 }
 let t = 0;
-export function updateDiscs(dt){ t += dt; for(const d of list) if(d.spark){ const k = d.read ? 0 : d.kind === "capsule" ? (t % 2.2 < .22 ? 1 : .05) : Math.pow(Math.max(0, Math.sin(t * .9 + d.x)), 24) * .9; d.spark.material.opacity += (k - d.spark.material.opacity) * Math.min(1, dt * 14); } }
+export function updateDiscs(dt){ t += dt;
+  if(sound && sound.murmur){ let best = null, bd = C.murmurRange; for(const d of list) if(d.camp && !d.read){ const r = Math.hypot(d.x - S.px, d.z - S.pz); if(r < bd){ bd = r; best = d; } }
+    if(best) sound.murmur(best.camp, Math.pow(1 - bd / C.murmurRange, 1.4), bd < 1 ? 0 : ((best.x - S.px) * Math.sin(S.camYaw) + (best.z - S.pz) * Math.cos(S.camYaw)) / bd); else sound.murmur(null); }
+  for(const d of list) if(d.spark){ const k = d.read ? 0 : d.kind === "capsule" ? (t % 2.2 < .22 ? 1 : .05) : Math.pow(Math.max(0, Math.sin(t * 1.3 + d.x)), 6); d.spark.material.opacity += (k - d.spark.material.opacity) * Math.min(1, dt * 14); } }

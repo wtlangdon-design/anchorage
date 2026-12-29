@@ -19,6 +19,11 @@ The planet turns once in 88 days. The jungle burns to ash behind the dawn and gr
 why there are fresh boot prints on day-old ground. Nothing says this outright. The burn follows the
 player at his own pace; there is no countdown. What closes a path is having taken the other one.
 
+**The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
+is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
+**The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
+view narrows a little when he looks. **There is no minimap**: he should not know what is round the bend.
+
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.
 
@@ -101,7 +106,7 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle fauna props sky lens sound textures
+  world/  noise climate terrain floor grass jungle air fauna props sky lens sound textures
   player/ rig gloves gait controller suit
   game/   manifest story endings traces gates discs clock
   ui/     hud compass minimap chart panels opening disc touch

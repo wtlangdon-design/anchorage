@@ -11,13 +11,14 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=27";
+import { laneCentre, surface } from "../world/floor.js?v=28";
+import { stalk } from "./gates.js?v=28";
 
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
-let men = [], groups = [];
+let men = [], groups = [], config_ = null, looking = 0;
 
 export function initTraces(config, story, deps){
-  ({ THREE, scene, S, sound, figure, file } = deps); C = config.traces; T = story.traces || {};
+  ({ THREE, scene, S, sound, figure, file } = deps); config_ = config; S.hush = S.focus = 0; C = config.traces; T = story.traces || {};
   list = Object.keys((C && C.places) || {}).filter(id => T[id]).map(id => Object.assign({ id, done: false }, C.places[id]));
   // a place may be given as metres off the trodden line rather than as a z
   list.forEach(p => { if(!Number.isFinite(p.z)) p.z = laneCentre(p.x) + (p.off || 0); });
@@ -77,8 +78,22 @@ function layCutting(){
 
 export function buildTraces(){
   if(!C || typeof document === "undefined") return;
-  el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings();
+  el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings(); cutBoard(config_);
   if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", live: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); men.push(m); }
+}
+
+// A board with four stalks cut into it, tall and short, in the order they are sung.
+function cutBoard(config){
+  const p = C.places.board, G = config.gates && config.gates.tune; if(!p || !G) return;
+  const c = document.createElement("canvas"); c.width = 512; c.height = 320; const g = c.getContext("2d"); g.fillStyle = "#6b5a45"; g.fillRect(0, 0, 512, 320);
+  for(let i = 0; i < 150; i++){ const y = hash(i, 1) * 320; g.strokeStyle = `rgba(${hash(i, 2) > .5 ? "30,22,14" : "150,130,104"},${.08 + hash(i, 3) * .16})`; g.lineWidth = 1 + hash(i, 4) * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(170, y + (hash(i, 5) - .5) * 14, 340, y + (hash(i, 6) - .5) * 14, 512, y + (hash(i, 7) - .5) * 10); g.stroke(); }
+  g.fillStyle = "#17110a"; for(const y of [0, 158]) g.fillRect(0, y, 512, 3);
+  g.lineCap = "round"; const cut = (dx, dy, col) => { g.strokeStyle = g.fillStyle = col; G.phrase.forEach((n, i) => { const x = 86 + i * 113 + dx, h = stalk(n) * 92, top = 286 - h + dy; g.lineWidth = 9; g.beginPath(); g.moveTo(x, 286 + dy); g.quadraticCurveTo(x + 9, 286 - h * .5 + dy, x - 3, top + 34); g.stroke(); g.beginPath(); g.ellipse(x - 5, top + 20, 15, 25, .15, 0, 7); g.fill(); }); };
+  cut(3, 3, "#c9ad80"); cut(0, 0, "#120c07");
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+  const wood = new THREE.MeshPhongMaterial({ color: 0x3a3022, shininess: 6 }), o = new THREE.Group(), z = laneCentre(p.x) + p.off; o.position.set(p.x, surface(p.x, z), z); o.rotation.set(.05, p.turn, -.05); o.scale.setScalar(1.4);
+  for(const s of [-1, 1]){ const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, 1.6, 7), wood); st.position.set(s * .36, .6, -.03); st.castShadow = true; o.add(st); }
+  const face = new THREE.MeshPhongMaterial({ map: t, specular: 0x181410, shininess: 10, emissive: 0x2c241a, emissiveMap: t }), b = new THREE.Mesh(new THREE.BoxGeometry(.98, .61, .035), [wood, wood, wood, wood, face, wood]); b.position.y = 1.12; b.castShadow = b.receiveShadow = true; o.add(b); scene.add(o);
 }
 
 /* ------------------------------------------------------------ the drawings ---
@@ -110,7 +125,7 @@ export function targetTrace(){
   return null;
 }
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
-  if(t.prompt){ queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
+  if(t.prompt){ looking = C.look.seconds; queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
   if(t.entry && S.path) S.log.push({ name: fill(t.entry.title), kind: fill(t.entry.kind), desc: fill(t.entry[S.path]), h: S.t / 60, x: p.x, z: p.z });
   say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.map(fill).join(" "), p.x, p.z); }
 
@@ -139,10 +154,15 @@ export function updateTraces(dt, cam){
   // somebody counting, one a second, under the ground
   const K = C.counting; if(K && sound && S.path === K.path){ const z = laneCentre(K.x) + K.off, d = Math.hypot(K.x - S.px, z - S.pz); tick -= dt; if(d < K.range && tick <= 0){ tick = 1; const pan = d < 2 ? 0 : ((K.x - S.px) * Math.sin(S.camYaw) + (z - S.pz) * Math.cos(S.camYaw)) / d; sound.count(K.gain * Math.pow(1 - d / K.range, 1.3), pan); } }
 
+  // THE FIGURE WAITS TO BE SEEN. The camera is never taken from him. The jungle goes quiet first,
+  // which makes people look up; it stays where it is until he has looked straight at it; and
+  // when he does his eyes narrow on it, a little, as eyes do. Then it is not there.
+  let hush = 0, focus = looking > 0 ? 1 : 0; looking -= dt;
   for(const man of men){ if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
-    const p = man.g.position, d = Math.hypot(p.x - S.px, p.z - S.pz), ahead = facing({ x: p.x, z: p.z }, 0);
-    man.g.visible = d < F.range;
-    if(man.g.visible && ahead && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; }
-    // he is not there the moment he is not looked at, or is nearly reached
-    if(d < F.reach || (man.seen > F.minSeconds && !ahead) || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
+    const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
+    man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
+    if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; focus = 1; }
+    const met = man.seen > F.minSeconds;
+    if((met && (!ahead || d < F.reach || man.seen > F.maxSeconds)) || d < 4 || S.px > p.x){ man.gone = true; man.g.visible = false; scene.remove(man.g); } }
+  S.hush += (hush - S.hush) * Math.min(1, dt * (hush > S.hush ? .9 : .35)); S.focus += (focus - S.focus) * Math.min(1, dt * C.look.speed);
 }

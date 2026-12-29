@@ -16,8 +16,11 @@ ok("no line outstays a breath", words.every(k => T[k].lines.every(l => l.length 
 ok("nothing on the map, the chart or the compass knows about any of it", ["src/ui/minimap.js", "src/ui/chart.js", "src/ui/compass.js", "src/ui/hud.js"].every(f => !/traces/i.test(read(f))));
 ok("whichever way he goes, somebody went the other", ["left", "right"].every(p => T.entry.entry[p].length > 80 && C.walkers.some(w => w.path === p)));
 const G = config.gates.tune; ok("the tune can be sung on the five notes there are", G.phrase.length === 4 && G.phrase.every(i => i >= 0 && i < G.scale.length));
+ok("the wall sings it wrong, by one note, and the board is somewhere behind it", G.sings.length === 4 && G.sings.filter((n, i) => n !== G.phrase[i]).length === 1 && C.places.board.x < G.x);
 const { existsSync } = await import("fs"), index = JSON.parse(read("assets/voice/index.json"));
-for(const [id, d] of Object.entries(config.discs)) if(d.camp) ok(`disc ${id} has a voice, and a time for every paragraph`, existsSync(join(here, `../assets/voice/${d.camp}.mp3`)) && index[d.camp].at.length === story.camps[d.camp].body.split("<br><br>").length);
+for(const [id, d] of Object.entries(config.discs)) if(d && d.camp) ok(`disc ${id} has a voice, and a time for every paragraph`, existsSync(join(here, `../assets/voice/${d.camp}.mp3`)) && index[d.camp].at.length === story.camps[d.camp].body.split("<br><br>").length);
 for(const k of ["c5", "last"]) ok(`${k} is read aloud too`, index[k].at.length === (k === "last" ? story.shelter.confession.body : story.camps[k].body).split("<br><br>").length);
 ok("the fleet's disc has a recording if it says it has", !config.discs.fleet.recorded || existsSync(join(here, "../assets/voice/fleet.mp3")));
+ok("and it says the words that are on the page", !config.discs.fleet.recorded || JSON.stringify(index.fleet.said) === JSON.stringify(story.fleetTransmission.body.map(p => p.replace(/<[^>]+>/g, ""))));
+ok("what is built at a trace is built somewhere", !/surface\(p\.x, p\.z\); o\./.test(read("src/game/traces.js")));
 process.exit(bad ? 1 : 0);

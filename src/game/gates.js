@@ -1,16 +1,21 @@
 // game/gates.js — where the growth decides whether he may pass.
 //
 // THE TUNE. A wall of growth across the trail, and five things in front of it that sing. They
-// sing four notes, lighting as they do, and wait. If he sings the four back, it opens. Nothing
-// says so. The answer is always on the screen as well as in the air, so it can be solved with
-// the sound off; after a few wrong tries the next right one begins to glow.
+// sing four notes and wait. They came up overnight like everything else here, and like
+// everything else they came up a little wrong: ONE OF THE FOUR IS NOT RIGHT. Copy them and
+// nothing happens. The true tune is behind him: it was in the trees as he walked (the notes in
+// traces), and the crew cut it into a board as four stalks of four heights, the way these
+// stand. So it can be worked out with the sound off. He is judged on all four at once, so he
+// cannot feel his way along it one note at a time.
 //
 // THE FORK. The trail divides round an island. Whichever side he takes, the other grows shut
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=27";
-import { pathPlan } from "../world/terrain.js?v=27";
+import { laneCentre, surface } from "../world/floor.js?v=28";
+import { pathPlan } from "../world/terrain.js?v=28";
+
+export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
 let THREE, scene, S, C, T, sound, say, file, ui = null, dots = [], thickets = [], pods = [], tune = null;
 const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -59,7 +64,7 @@ function pose(t, clock){
 /* --------------------------------------------------------------- singers --- */
 function singers(){
   const G = C.tune, M = materials(), n = G.scale.length;
-  for(let i = 0; i < n; i++){ const z = laneCentre(G.x) + (i - (n - 1) / 2) * G.spacing, x = G.x - G.before - Math.cos((i - (n - 1) / 2) * .5) * .8, y = surface(x, z), tall = 2.35 - i * .30, g = new THREE.Group(); g.position.set(x, y, z);
+  for(let i = 0; i < n; i++){ const z = laneCentre(G.x) + (i - (n - 1) / 2) * G.spacing, x = G.x - G.before - Math.cos((i - (n - 1) / 2) * .5) * .8, y = surface(x, z), tall = stalk(i), g = new THREE.Group(); g.position.set(x, y, z);
     const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -.1, 0), new THREE.Vector3(.10, tall * .4, .06), new THREE.Vector3(-.06, tall * .8, -.05), new THREE.Vector3(-.16, tall, 0)]);
     const stem = new THREE.Mesh(new THREE.TubeGeometry(c, 14, .028, 7), M.stem); stem.castShadow = true; g.add(stem);
     const skin = new THREE.MeshPhongMaterial({ color: 0x8f9a7a, emissive: 0xffc98a, emissiveIntensity: .03, specular: 0x9aa088, shininess: 40, transparent: true, opacity: .94 }), r = .20 - i * .014;
@@ -75,7 +80,7 @@ export function buildGates(){
   const G = C.tune; tune = { wall: thicket(G.x, laneCentre(G.x), G.half, true, 3), said: [], wrong: 0, wait: 0, step: -1, met: false, open: false }; tune.wall.keep = true; singers();
   const F = C.fork; for(const [name, s] of [["left", -1], ["right", 1]]) for(const x of [F.mouth, F.exit]){ const t = thicket(x, pathPlan(x).centre + s * F.offset, F.half, false, 20 + x + s); t.way = name; }
   ui = document.getElementById("tune");
-  if(ui){ ui.innerHTML = ""; dots = G.scale.map((_, i) => { const b = document.createElement("button"); b.style.setProperty("--h", `${26 + i * 11}px`); b.innerHTML = `<i></i><span>${i + 1}</span>`; b.setAttribute("aria-label", String(i + 1)); const go = e => { e.preventDefault(); e.stopPropagation(); press(i); }; b.addEventListener("pointerdown", go); ui.appendChild(b); return b; });
+  if(ui){ ui.innerHTML = ""; dots = G.scale.map((_, i) => { const b = document.createElement("button"); b.style.setProperty("--h", `${Math.round(stalk(i) * 30)}px`); b.innerHTML = `<i></i><span>${i + 1}</span>`; b.setAttribute("aria-label", String(i + 1)); const go = e => { e.preventDefault(); e.stopPropagation(); press(i); }; b.addEventListener("pointerdown", go); ui.appendChild(b); return b; });
     // by the key and not the character: with Shift held to run, a 3 arrives as a #
     addEventListener("keydown", e => { const k = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || ""); if(k && !e.repeat && +k[1] <= dots.length && ui.classList.contains("on") && !document.querySelector(".overlay.on")) press(+k[1] - 1); }); }
 }
@@ -87,13 +92,14 @@ export function blocked(x, z){
   for(const t of thickets) if(t.shut && Math.abs(z - t.z) < t.half + 1 && Math.abs(x - t.x) < C.stand && Math.abs(x - t.x) < Math.abs(S.px - t.x)) return true;
   return false;
 }
-function light(i, by){ const p = pods[i]; if(p) p.lit = 1; if(dots[i]){ dots[i].classList.add("lit"); setTimeout(() => dots[i].classList.remove("lit"), 420); } if(sound) sound.note(i, by === "him" ? C.tune.hisGain : C.tune.theirGain, p ? p.side * .22 : 0, by === "him"); }
+function light(i, by){ const p = pods[i]; if(p) p.lit = 1; if(dots[i] && by === "him"){ dots[i].classList.add("lit"); setTimeout(() => dots[i].classList.remove("lit"), 420); } if(sound) sound.note(i, by === "him" ? C.tune.hisGain : C.tune.theirGain, p ? p.side * .22 : 0, by === "him"); }
 function press(i){
   if(!tune || tune.open) return;
   tune.step = -1; tune.wait = C.tune.patience; light(i, "him"); tune.said.push(i);
-  const want = C.tune.phrase, k = tune.said.length;
-  if(tune.said[k - 1] !== want[k - 1]){ tune.said = []; tune.wrong++; tune.wait = 1.7; tune.sulk = 1; if(tune.wrong === C.tune.hintAfter && T.hint) say(T.hint); return; }
-  if(k === want.length){ tune.open = true; tune.wall.shut = false; tune.opening = true; if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
+  const want = C.tune.phrase, k = tune.said.length; if(k < want.length) return;
+  if(want.some((n, q) => n !== tune.said[q])){ const copied = C.tune.sings.every((n, q) => n === tune.said[q]); tune.said = []; tune.wrong++; tune.wait = 2.2; tune.sulk = 1;
+    if(copied && !tune.copied){ tune.copied = true; say(T.copied); } else if(tune.wrong === C.tune.hintAfter) say(T.hint); else if(tune.wrong === C.tune.tellAfter) say(T.tell); return; }
+  { tune.open = true; tune.wall.shut = false; tune.opening = true; if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
 }
 export const near = () => !!(ui && ui.classList.contains("on"));
 
@@ -102,12 +108,12 @@ export function updateGates(dt){
   if(!C || !tune) return; clock += dt;
   // --- the tune
   const G = C.tune, d = Math.hypot(S.px - G.x, S.pz - tune.wall.z), here = !tune.open && d < G.range;
-  if(ui) ui.classList.toggle("on", here && tune.met && tune.heard);
+  if(ui) ui.classList.toggle("on", !!(here && tune.met && tune.heard));
   if(!tune.open && d < G.hear){
     if(!tune.met && d < G.range){ tune.met = true; say(T.meet); tune.wait = 1.2; tune.step = -1; }
-    if(tune.met || d < G.hear){ tune.wait -= dt; if(tune.wait <= 0){ tune.said = []; tune.step++; if(tune.step < G.phrase.length){ light(G.phrase[tune.step], "them"); tune.wait = G.noteSeconds; } else { tune.step = -1; tune.wait = G.restSeconds; if(here && !tune.heard){ tune.heard = true; say(T.answer); } } } }
+    if(tune.met || d < G.hear){ tune.wait -= dt; if(tune.wait <= 0){ tune.said = []; tune.step++; if(tune.step < G.sings.length){ light(G.sings[tune.step], "them"); tune.wait = G.noteSeconds; } else { tune.step = -1; tune.wait = G.restSeconds; if(here && !tune.heard){ tune.heard = true; say(T.answer); } } } }
   }
-  pods.forEach((p, i) => { p.lit = Math.max(0, p.lit - dt * 1.25); const hint = here && tune.wrong >= G.hintAfter && tune.step < 0 && G.phrase[tune.said.length] === i ? .30 + .22 * Math.sin(clock * 4) : 0, l = Math.max(p.lit, hint);
+  pods.forEach((p, i) => { p.lit = Math.max(0, p.lit - dt * 1.25); const l = p.lit;
     p.skin.emissiveIntensity = .03 + l * 1.15; p.halo.material.opacity = l * .85; p.bulb.scale.setScalar(1 + p.lit * .13); const k = tune.wall.o; p.g.rotation.z = Math.sin(clock * .8 + i) * .02 + (tune.sulk || 0) * -.12; p.g.rotation.x = (p.side || .4) * k * .28; p.g.scale.y = 1 - k * .35; });
   if(tune.sulk) tune.sulk = Math.max(0, tune.sulk - dt * .6);
 

@@ -14,39 +14,40 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=27";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=27";
-import * as terrain from "./world/terrain.js?v=27";
-import * as sky from "./world/sky.js?v=27";
-import * as grass from "./world/grass.js?v=27";
-import * as jungle from "./world/jungle.js?v=27";
-import * as minimap from "./ui/minimap.js?v=27";
-import * as floor from "./world/floor.js?v=27";
-import * as lens from "./world/lens.js?v=27";
-import * as opening from "./ui/opening.js?v=27";
-import * as debug from "./ui/debug.js?v=27";
-import * as fauna from "./world/fauna.js?v=27";
-import * as props from "./world/props.js?v=27";
-import * as sound from "./world/sound.js?v=27";
-import * as traces from "./game/traces.js?v=27";
-import * as gates from "./game/gates.js?v=27";
-import * as disc from "./ui/disc.js?v=27";
-import * as discs from "./game/discs.js?v=27";
-import * as textures from "./world/textures.js?v=27";
-import { applyWorldScale } from "./world/scale.js?v=27";
-import { initGait, poseFor } from "./player/gait.js?v=27";
-import * as rig from "./player/rig.js?v=27";
-import * as controller from "./player/controller.js?v=27";
-import * as suit from "./player/suit.js?v=27";
-import * as clock from "./game/clock.js?v=27";
-import * as manifest from "./game/manifest.js?v=27";
-import * as story from "./game/story.js?v=27";
-import * as endings from "./game/endings.js?v=27";
-import * as hud from "./ui/hud.js?v=27";
-import * as compass from "./ui/compass.js?v=27";
-import * as chart from "./ui/chart.js?v=27";
-import * as panels from "./ui/panels.js?v=27";
-import * as touch from "./ui/touch.js?v=27";
+import { initNoise, rand, fbm } from "./world/noise.js?v=28";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=28";
+import * as terrain from "./world/terrain.js?v=28";
+import * as sky from "./world/sky.js?v=28";
+import * as grass from "./world/grass.js?v=28";
+import * as jungle from "./world/jungle.js?v=28";
+import * as minimap from "./ui/minimap.js?v=28";
+import * as floor from "./world/floor.js?v=28";
+import * as lens from "./world/lens.js?v=28";
+import * as opening from "./ui/opening.js?v=28";
+import * as debug from "./ui/debug.js?v=28";
+import * as fauna from "./world/fauna.js?v=28";
+import * as props from "./world/props.js?v=28";
+import * as sound from "./world/sound.js?v=28";
+import * as traces from "./game/traces.js?v=28";
+import * as gates from "./game/gates.js?v=28";
+import * as disc from "./ui/disc.js?v=28";
+import * as air from "./world/air.js?v=28";
+import * as discs from "./game/discs.js?v=28";
+import * as textures from "./world/textures.js?v=28";
+import { applyWorldScale } from "./world/scale.js?v=28";
+import { initGait, poseFor } from "./player/gait.js?v=28";
+import * as rig from "./player/rig.js?v=28";
+import * as controller from "./player/controller.js?v=28";
+import * as suit from "./player/suit.js?v=28";
+import * as clock from "./game/clock.js?v=28";
+import * as manifest from "./game/manifest.js?v=28";
+import * as story from "./game/story.js?v=28";
+import * as endings from "./game/endings.js?v=28";
+import * as hud from "./ui/hud.js?v=28";
+import * as compass from "./ui/compass.js?v=28";
+import * as chart from "./ui/chart.js?v=28";
+import * as panels from "./ui/panels.js?v=28";
+import * as touch from "./ui/touch.js?v=28";
 
 const THREE = window.THREE;
 
@@ -61,8 +62,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=27").then(r => r.json()),
-    fetch("content/story.json?v=27").then(r => r.json())
+    fetch("content/config.json?v=28").then(r => r.json()),
+    fetch("content/story.json?v=28").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -180,6 +181,7 @@ function init() {
     canopyAt: jungle.canopyAt, growthAt: jungle.growthAt, wetnessAt: jungle.wetnessAt
   });
 
+  document.getElementById("mini").style.display = config.minimap.enabled ? "" : "none";
   minimap.initMinimap(config, { S, plan: terrain.pathPlan, lane: floor.laneCentre, puddles: floor.allPuddles, marks: compass.marks, dawnX,
     lethalX: t => dawnX(t) - (config.climate.lethal + config.climate.lethalMargin) / config.climate.k });
   chart.initChart(config, story_data, { S, manifest, storyMod: story, heightAt: terrain.heightAt, dawnX });
@@ -304,6 +306,7 @@ function init() {
   disc.initDisc(config, story_data, { sound });
   discs.initDiscs(config, story_data, { THREE, scene, S, sound, playDisc: disc.playDisc, file: story.file });
   discs.buildDiscs();                     // no draws
+  air.initAir(config, { THREE, scene }); air.buildAir();       // no draws
 
   hud.renderManifest();
   animate();
@@ -360,6 +363,7 @@ function animate() {
         jungle.applyDowngrade(dg.jungleMultiplier);
         floor.applyDowngrade();
         lens.applyDowngrade();
+        air.applyDowngrade();
         renderer.setPixelRatio(dg.pixelRatio);
         // redraw every generated map at half size, in place
         textures.setQuality(dg.textureScale);
@@ -416,12 +420,14 @@ function animate() {
     sun.target.position.set(ex, ey, ez); sun.target.updateMatrixWorld();
     sun.position.set(ex + SUNDIR.x * SUN_D * SUN_COS, ey + SUN_D * SUN_SIN, ez + SUNDIR.z * SUN_D * SUN_COS);
   }
+  { const f = config.player.camera.fov * (1 - config.traces.look.narrow * (borrowed ? 0 : S.focus || 0)); if (Math.abs(cam.fov - f) > .02) { cam.fov = f; cam.updateProjectionMatrix(); } }     // eyes, narrowing
   rig.getHands().visible = !borrowed;
   // after the camera, because all three draw only what this frame's camera can see
   jungle.setGrowth(dawnX(S.t), S.animT, cam);
   terrain.followPlayer(cam.position.x);
   sky.followCamera(cam);
   sky.updateDust(S.px, S.pz, gy, S.animT);   // ref 1195-1196
+  air.updateAir(S.px, S.pz, cam.position.y, S.animT, cam);
   // the herd's band is pinned to the dawn line (mission time, so it holds still
   // during the grace period); their gait is animation (wall clock, so they walk)
   fauna.updateStriders(S.t, S.animT);        // ref 1197
@@ -435,7 +441,7 @@ function animate() {
   touch.updateTouchPrompt(tgt);
 
   compass.drawCompass();                     // ref 1218
-  minimap.drawMinimap(dt);
+  if (config.minimap.enabled) minimap.drawMinimap(dt);
   compass.drawSound();                       // ref 1218
   // after drawSound, so the ears use the herd bearing and the null it just wrote
   sound.updateAudio(S, dt);

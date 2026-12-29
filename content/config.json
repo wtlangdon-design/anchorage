@@ -97,8 +97,8 @@
       "startX": -1280,
       "step": 2,
       "blend": 26,
-        "centreBlend": 56,
-        "_centreBlendNote": "How many metres of x the trail takes to swing from one segment's centre to the next. Shorter is a sharper bend. Keep it at or under the shortest segment's length (60).",
+      "centreBlend": 56,
+      "_centreBlendNote": "How many metres of x the trail takes to swing from one segment's centre to the next. Shorter is a sharper bend. Keep it at or under the shortest segment's length (60).",
       "openNearEnd": 70,
       "segments": [
         {
@@ -426,8 +426,16 @@
     ],
     "hazeAmount": 0.34,
     "hazePower": 3.0,
-    "sunCore": [1, 0.88, 0.66],
-    "sunWash": [0.72, 0.5, 0.3],
+    "sunCore": [
+      1,
+      0.88,
+      0.66
+    ],
+    "sunWash": [
+      0.72,
+      0.5,
+      0.3
+    ],
     "dither": 0.0045,
     "upScale": 1.55,
     "upBias": 0.05,
@@ -856,6 +864,12 @@
         "x": -764,
         "off": 0,
         "x0": -762
+      },
+      "board": {
+        "x": -1128,
+        "off": 2.7,
+        "r": 4.2,
+        "turn": -1.35
       }
     },
     "cues": {
@@ -865,7 +879,8 @@
       "halt": "find",
       "mouth": "find",
       "rejoin": "unease",
-      "drawings": "find"
+      "drawings": "find",
+      "board": "find"
     },
     "walkers": [
       {
@@ -1042,9 +1057,12 @@
         "off": 0.0,
         "turn": -1.5708,
         "range": 60,
-        "clear": 34,
-        "reach": 15,
-        "minSeconds": 0.7
+        "clear": 27,
+        "reach": 12,
+        "minSeconds": 1.3,
+        "hush": 44,
+        "aim": 0.955,
+        "maxSeconds": 5
       },
       {
         "x": -748,
@@ -1052,9 +1070,12 @@
         "turn": 1.5708,
         "needsPath": true,
         "range": 60,
-        "clear": 31,
-        "reach": 13,
-        "minSeconds": 0.7
+        "clear": 27,
+        "reach": 12,
+        "minSeconds": 1.3,
+        "hush": 42,
+        "aim": 0.955,
+        "maxSeconds": 5
       }
     ],
     "drawings": {
@@ -1072,6 +1093,12 @@
       "off": -7,
       "range": 34,
       "gain": 0.8
+    },
+    "look": {
+      "_note": "What stands in for a camera that grabs him: when he looks at something that matters, his view narrows by this share, and comes back.",
+      "narrow": 0.2,
+      "speed": 1.6,
+      "seconds": 3.2
     }
   },
   "gates": {
@@ -1106,7 +1133,15 @@
       "patience": 6,
       "hintAfter": 3,
       "theirGain": 0.55,
-      "hisGain": 0.6
+      "hisGain": 0.6,
+      "sings": [
+        2,
+        4,
+        1,
+        0
+      ],
+      "tellAfter": 6,
+      "_note": "phrase is the true tune, which he hears in the trees and sees on the board. sings is what the wall sings: one note wrong. hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that somebody wrote it down."
     },
     "fork": {
       "mouth": -911,
@@ -1117,12 +1152,12 @@
     }
   },
   "discs": {
-    "_note": "Voices cut into metal, lying beside the trail. camp says whose log it is (story.json camps, assets/voice). fleet is the message from the one he loves: WHEN HER RECORDING ARRIVES, save it as assets/voice/fleet.mp3 and set recorded to true. None of these is on any map.",
+    "_note": "Voices cut into metal, lying beside the trail. camp says whose log it is (story.json camps, assets/voice). fleet is the message from the one he loves; recorded false shows it without a voice. None of these is on any map.",
     "c1": {
       "camp": "c1",
-      "x": -1226,
-      "off": -2.3,
-      "r": 3.6,
+      "x": -1238,
+      "off": -2.0,
+      "r": 3.4,
       "turn": 0.3
     },
     "fleet": {
@@ -1131,7 +1166,7 @@
       "off": 2.2,
       "r": 4.2,
       "turn": 0.4,
-      "recorded": false
+      "recorded": true
     },
     "c2": {
       "camp": "c2",
@@ -1153,7 +1188,8 @@
       "off": 2.3,
       "r": 3.6,
       "turn": -0.2
-    }
+    },
+    "murmurRange": 15
   },
   "deduction": {
     "_note": "The Meridian worksheet. minPerCommit is how many fates must be entered before the record will accept them — the point of it being more than one is that a player cannot test a single guess at a time and walk the answer out of the game. Three is the Obra Dinn number.",
@@ -1300,12 +1336,15 @@
       "_note": "Recorded voices, on the discs. hush is how much of the music is left while somebody is speaking.",
       "gain": 1.05,
       "hush": 0.25,
-      "fade": 1.2
+      "fade": 1.2,
+      "murmur": 0.5,
+      "murmurHz": 900
     },
     "null": {
       "_note": "The ashwaiter silence. At full null everything is multiplied by zero — actual silence, not a quiet mix. 'curve' above 1 makes the drop bite earlier as you approach the den.",
       "curve": 1.6
-    }
+    },
+    "hush": 0.82
   },
   "timing": {
     "manifestRefreshInterval": 0.4,
@@ -1322,10 +1361,10 @@
     "_lightNote": "One warm key (the fixed low sun) and two cool fills. Keeping the key warm and the fills cool is what gives the ground shape; making them the same colour flattens it.",
     "sunColour": "0xffe3b0",
     "sunIntensity": 2.9,
-    "hemisphereSky": "0x86a06e",
+    "hemisphereSky": "0x7f9a86",
     "hemisphereGround": "0x2e2a1c",
     "hemisphereIntensity": 0.95,
-    "bounceColour": "0x4e6b3a",
+    "bounceColour": "0x4a5f3e",
     "bounceIntensity": 0.34,
     "dustCount": 2600,
     "fpsSampleMs": 500,
@@ -1385,10 +1424,10 @@
       "chunkLength": 12,
       "cell": 0.25,
       "halfWidth": 9,
-        "stripHalfWidth": 14,
-        "stripBlend": 3,
-        "fineHalfWidth": 5,
-        "bankCell": 0.5,
+      "stripHalfWidth": 14,
+      "stripBlend": 3,
+      "fineHalfWidth": 5,
+      "bankCell": 0.5,
       "view": 46,
       "base": 0.05,
       "hummock": 0.16,
@@ -1434,9 +1473,39 @@
         0.13
       ]
     },
-    "scans": {"mud": {"map": "assets/textures/mud_diff.jpg", "normal": "assets/textures/mud_nor.jpg", "tint": [0.95, 0.86, 0.74]}, "litter": {"map": "assets/textures/litter_diff.jpg", "normal": "assets/textures/litter_nor.jpg", "tint": [0.60, 0.56, 0.47]}, "rock": {"map": "assets/textures/rock_diff.jpg", "normal": "assets/textures/rock_nor.jpg", "tint": [0.72, 0.74, 0.62]}}
+    "scans": {
+      "mud": {
+        "map": "assets/textures/mud_diff.jpg",
+        "normal": "assets/textures/mud_nor.jpg",
+        "tint": [
+          0.95,
+          0.86,
+          0.74
+        ]
+      },
+      "litter": {
+        "map": "assets/textures/litter_diff.jpg",
+        "normal": "assets/textures/litter_nor.jpg",
+        "tint": [
+          0.6,
+          0.56,
+          0.47
+        ]
+      },
+      "rock": {
+        "map": "assets/textures/rock_diff.jpg",
+        "normal": "assets/textures/rock_nor.jpg",
+        "tint": [
+          0.72,
+          0.74,
+          0.62
+        ]
+      }
+    }
   },
   "minimap": {
+    "enabled": false,
+    "_enabled": "Off: a map of the trail ahead tells him what is round the bend. The chart (M) still draws what he has walked.",
     "_note": "radius is how many metres the map shows from its centre to its rim; centreY puts you below the middle (1 is the middle) so there is more map ahead than behind.",
     "radius": 62,
     "centreY": 1.28,
@@ -1451,8 +1520,8 @@
     "samples": 4,
     "threshold": 0.72,
     "bloom": 0.38,
-    "rays": 0.42,
-    "rayLength": 0.75,
+    "rays": 0.62,
+    "rayLength": 0.85,
     "fringe": 0.007,
     "saturation": 1.04,
     "contrast": 0.35,
@@ -1485,8 +1554,8 @@
       "minRadius": 3.2,
       "radiusRange": 2.8,
       "spread": 26,
-      "colour": "0x1A3212",
-      "tipColour": "0x4F7F2B"
+      "colour": "0x13261A",
+      "tipColour": "0x42662E"
     },
     "trunk": {
       "count": 3600,
@@ -1497,7 +1566,8 @@
       "inner": 2.2,
       "spread": 40,
       "lean": 0.16,
-      "colour": "0xB8AE98"
+      "colour": "0xB8AE98",
+      "moss": "0x5E7034"
     },
     "understory": {
       "count": 11000,
@@ -1509,8 +1579,8 @@
       "bandOuter": 30,
       "crowd": 1.8,
       "open": 0.45,
-      "colour": "0x1C3B1A",
-      "tipColour": "0x4F8A34"
+      "colour": "0x142E1F",
+      "tipColour": "0x3F6B38"
     },
     "fern": {
       "count": 30000,
@@ -1520,19 +1590,19 @@
       "scatter": 0.55,
       "bank": 42,
       "bankScale": 1.7,
-      "colour": "0x234A18",
-      "tipColour": "0x74A33A"
+      "colour": "0x1A3520",
+      "tipColour": "0x587A3A"
     },
     "sprout": {
       "count": 74000,
       "minScale": 0.28,
       "scaleRange": 0.5,
       "reach": 11,
-      "colour": "0x2A5518",
-      "tipColour": "0x7DB03C"
+      "colour": "0x1C3A1E",
+      "tipColour": "0x5F8038"
     },
-    "deadFrond": "0x665638",
-    "sheen": "0x2c3426",
+    "deadFrond": "0x55482F",
+    "sheen": "0x1c241c",
     "stone": {
       "count": 9000,
       "minScale": 0.03,
@@ -1561,7 +1631,7 @@
     "growthBurn": 1280,
     "brownColour": "0x7a6330",
     "burnColour": "0x241d16",
-    "_canopyNote": "How the roof turns into occlusion. `canopy` on each path segment is the cover over the TRAIL, which is the thinnest cover anywhere: the herd breaks the growth down along it every ninety days, so the roof there is torn and the sun gets in. offBoost is how much more cover you get by stepping off the trail into growth nothing has walked through, reaching its full extra by offFull metres out. That gradient is doing real work \u2014 it makes the DETOURS the shaded places and the main line the exposed one, so safe forward progress is also hot progress. The gap field then punches holes in whatever is left, so a nominally closed stretch still has sun coming through in places. gapDepth is how deep those holes go.",
+    "_canopyNote": "How the roof turns into occlusion. `canopy` on each path segment is the cover over the TRAIL, which is the thinnest cover anywhere: the herd breaks the growth down along it every ninety days, so the roof there is torn and the sun gets in. offBoost is how much more cover you get by stepping off the trail into growth nothing has walked through, reaching its full extra by offFull metres out. That gradient is doing real work — it makes the DETOURS the shaded places and the main line the exposed one, so safe forward progress is also hot progress. The gap field then punches holes in whatever is left, so a nominally closed stretch still has sun coming through in places. gapDepth is how deep those holes go.",
     "gapFrequency": 0.021,
     "gapOctaves": 2,
     "gapGain": 3.2,
@@ -1583,7 +1653,7 @@
     "_meshNote": "Each layer is cut into chunks along the trail and only the ones near and in front of the camera are drawn: about 60 draw calls and half a million triangles at a time, wherever you stand.",
     "offBoost": 0.46,
     "offFull": 34,
-    "_note_growth": "WHERE THE ONE DAY SITS, in metres BEHIND the dawn line. Negative is ahead of it. These have to be set against where the player actually STANDS relative to that line, which is not obvious: the lethal edge trails the dawn line by about 550 m, so a player running from the heat spends the whole timed run somewhere between 380 m ahead of the line and a few hundred behind it, depending entirely on how much they stop to survey. growthRise was -90 at first, which put the entire visible world inside the 18% stubble zone for anyone who kept walking. At -1000 the growth comes up across the player's whole range instead: young and thin ahead of them, full right behind the line, browning after growthFull, black by growthBurn \u2014 which lands in the same place the ground turns lethal. Sprint hard enough and you outrun the growth into bare ground, which is real and is meant to be.",
+    "_note_growth": "WHERE THE ONE DAY SITS, in metres BEHIND the dawn line. Negative is ahead of it. These have to be set against where the player actually STANDS relative to that line, which is not obvious: the lethal edge trails the dawn line by about 550 m, so a player running from the heat spends the whole timed run somewhere between 380 m ahead of the line and a few hundred behind it, depending entirely on how much they stop to survey. growthRise was -90 at first, which put the entire visible world inside the 18% stubble zone for anyone who kept walking. At -1000 the growth comes up across the player's whole range instead: young and thin ahead of them, full right behind the line, browning after growthFull, black by growthBurn — which lands in the same place the ground turns lethal. Sprint hard enough and you outrun the growth into bare ground, which is real and is meant to be.",
     "_lightNote": "How bright the jungle is comes from render.hemisphereIntensity (the shade) and render.sunIntensity (the shafts), then these colours. translucency is how much a leaf glows with the sun behind it.",
     "_emissiveNote": "wind: speed, then how far each height of plant moves. nearFade: a leaf closer to the visor than this many metres thins out instead of filling the screen. alphaTest: lower makes leaves fuller at a distance, higher makes them thinner.",
     "instanceTint": 0.5,
@@ -1598,8 +1668,8 @@
       "bandOuter": 44,
       "crowd": 1.5,
       "open": 0.45,
-      "colour": "0x1E3A14",
-      "tipColour": "0x5C8A2E",
+      "colour": "0x172F1A",
+      "tipColour": "0x4C7034",
       "stem": "0x46423A"
     },
     "shrub": {
@@ -1612,14 +1682,14 @@
       "bandOuter": 46,
       "crowd": 1.5,
       "open": 0.5,
-      "colour": "0x1B3314",
-      "tipColour": "0x567D2C"
+      "colour": "0x14291A",
+      "tipColour": "0x456530"
     },
     "crown": {
       "minRadius": 3.2,
       "radiusRange": 2.2,
-      "colour": "0x1C3613",
-      "tipColour": "0x4C7A2A"
+      "colour": "0x152A18",
+      "tipColour": "0x40632F"
     },
     "vine": {
       "count": 3200,
@@ -1627,8 +1697,8 @@
       "lengthRange": 6,
       "clearance": 2.9,
       "lowest": 1.0,
-      "colour": "0x20391A",
-      "tipColour": "0x4C7430"
+      "colour": "0x182C1B",
+      "tipColour": "0x416032"
     },
     "lane": {
       "halfWidth": 1.5,
@@ -1657,8 +1727,117 @@
     "chunkLength": 25,
     "viewRange": 50,
     "burnScatter": 160,
-    "burnStep": 10
+    "burnStep": 10,
+    "throughLeaf": [
+      1.02,
+      0.86,
+      0.34
+    ],
+    "_healthNote": "No two plants alike. Multipliers on a plant's colour: about 7 in 100 are dying, 12 yellowing, 15 new and pale, and nearly 40 a deeper blue-green.",
+    "health": {
+      "dying": [
+        1.35,
+        0.8,
+        0.55
+      ],
+      "yellow": [
+        1.5,
+        1.12,
+        0.55
+      ],
+      "fresh": [
+        1.18,
+        1.22,
+        0.85
+      ],
+      "deep": [
+        0.62,
+        0.76,
+        0.98
+      ]
+    },
+    "_laterNote": "Added in build 28, scattered by a fixed function so nothing older moved. splitleaf: big torn leaves on stalks. blades: grass along the lane. climber: what grows up the trunks (share of the trees thicker than `thickest`). hanging: bare roots let down from the roof. contact: the dark under each plant and the dead leaves drifted against it, out to `reach` metres from the lane.",
+    "splitleaf": {
+      "count": 5200,
+      "minHeight": 1.3,
+      "heightRange": 1.5,
+      "nearScale": 0.55,
+      "fullAt": 5,
+      "bandInner": 0.4,
+      "bandOuter": 22,
+      "crowd": 1.9,
+      "open": 0.5,
+      "colour": "0x11301F",
+      "tipColour": "0x3C6A3C"
+    },
+    "sapling": {
+      "count": 5200,
+      "minHeight": 2.2,
+      "heightRange": 3.2,
+      "nearScale": 0.7,
+      "fullAt": 6,
+      "bandInner": 0.7,
+      "bandOuter": 30,
+      "crowd": 1.5,
+      "open": 0.5,
+      "colour": "0x1B3820",
+      "tipColour": "0x56783A"
+    },
+    "blades": {
+      "count": 26000,
+      "minScale": 0.35,
+      "scaleRange": 0.75,
+      "reach": 7,
+      "colour": "0x22371A",
+      "tipColour": "0x76803F"
+    },
+    "climber": {
+      "share": 0.62,
+      "thickest": 0.2,
+      "colour": "0x14301E",
+      "tipColour": "0x4A6F38"
+    },
+    "hanging": {
+      "count": 3600,
+      "minLength": 2,
+      "lengthRange": 7,
+      "colour": "0x57493A"
+    },
+    "contact": {
+      "reach": 13,
+      "drift": 0.6,
+      "dark": 0.72
+    }
   },
-  "buildStamp": "BUILD 12-28 #27 · voices",
-  "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy."
+  "buildStamp": "BUILD 12-28 #28 · overgrown",
+  "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
+  "air": {
+    "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, and insects. Nothing here touches play. A slow machine drops the mist first.",
+    "mist": {
+      "every": 7,
+      "count": 12,
+      "width": 13,
+      "height": 2.6,
+      "opacity": 0.17,
+      "colour": "0xa9b59a",
+      "near": 3.5,
+      "drift": 0.25
+    },
+    "drips": {
+      "count": 46,
+      "radius": 11,
+      "top": 7,
+      "speed": 7.5,
+      "length": 0.11,
+      "opacity": 0.4
+    },
+    "insects": {
+      "swarms": 4,
+      "each": 22,
+      "every": 17,
+      "size": 0.022,
+      "spread": 0.9,
+      "opacity": 0.55
+    }
+  }
 }
