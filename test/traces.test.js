@@ -17,6 +17,8 @@ ok("no line outstays a breath", words.every(k => T[k].lines.every(l => l.length 
 ok("nothing on the map, the chart or the compass knows about any of it", ["src/ui/minimap.js", "src/ui/compass.js", "src/ui/hud.js"].every(f => !/traces/i.test(read(f))) && !/config\.(traces|discs|graves|gates|shelter)/.test(read("src/ui/chart.js")));
 ok("whichever way he goes, somebody went the other", ["left", "right"].every(p => T.entry.entry[p].length > 80 && C.walkers.some(w => w.path === p)));
 const G = config.gates.tune; ok("the tune can be sung on the five notes there are", G.phrase.length === 4 && G.phrase.every(i => i >= 0 && i < G.scale.length));
+{ const { sungRight } = await import("../src/game/gates.js"); const w = G.phrase, near = [w[0], w[1], w[2], (w[3] + 1) % 5];
+  ok("the right four notes in a row open it whatever was sung before them", [[], [1], [1, 1], [w[0]], [w[0], w[1]], w.slice(0, 3), near, G.sings].every(b => sungRight([...b, ...w], w)) && !sungRight(near, w) && !sungRight(w.slice(0, 3), w)); }
 ok("the wall sings it wrong, by one note, and the board is somewhere behind it", G.sings.length === 4 && G.sings.filter((n, i) => n !== G.phrase[i]).length === 1 && C.places.board.x < G.x);
 const { existsSync } = await import("fs"), index = JSON.parse(read("assets/voice/index.json"));
 for(const [id, d] of Object.entries(config.discs)) if(d && d.camp) ok(`disc ${id} has a voice, and a time for every paragraph`, existsSync(join(here, `../assets/voice/${d.camp}.mp3`)) && index[d.camp].at.length === story.camps[d.camp].body.split("<br><br>").length);

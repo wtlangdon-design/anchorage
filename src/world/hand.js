@@ -12,8 +12,8 @@ const hands = who => ({ slant: (h(who, 1) - .4) * .20, wide: .82 + h(who, 2) * .
 
 export function measure(text, size, who = 1){ const H = hands(who), u = size / 6; return [...text.toUpperCase()].reduce((a, c) => a + ((NARROW[c] || 4) + H.gap) * u * H.wide, 0); }
 export function write(q, text, x, y, size, o = {}){
-  const who = o.who || 1, H = hands(who), u = size / 6, kind = o.kind || "paint", total = measure(text, size, who); let at = o.align === "center" ? x - total / 2 : x, load = 1; q.save(); q.lineCap = "round"; q.lineJoin = "round";
-  [...text.toUpperCase()].forEach((ch, n) => { const seed = who * 91 + n * 17 + ch.charCodeAt(0), up = (h(seed, 6) - .5) * u * .7, big = 1 + (h(seed, 7) - .5) * .12;
+  const who = o.who || 1, st = o.steady, H = st === undefined ? hands(who) : { ...hands(who), slant: (h(who, 1) - .4) * .3 * (1 - st), shake: .015 + .42 * (1 - st), wide: .92, tall: 1, gap: 1.5 }, off = st === undefined ? 1 : (1 - st) * 2.4, u = size / 6, kind = o.kind || "paint", total = measure(text, size, who); let at = o.align === "center" ? x - total / 2 : x, load = 1; q.save(); q.lineCap = "round"; q.lineJoin = "round";
+  [...text.toUpperCase()].forEach((ch, n) => { const seed = who * 91 + n * 17 + ch.charCodeAt(0), up = (h(seed, 6) - .5) * u * .7 * off, big = 1 + (h(seed, 7) - .5) * .12 * off;
     for(const [k, s] of (G[ch] || "").split(";").entries()){ if(!s) continue;
       const pts = s.split(" ").map((p, i) => { const gx = +p[0] - (ch === "I" || ch === "." || ch === "," || ch === "'" ? .2 : 0), gy = +p[1], j = H.shake * (kind === "knife" ? .8 : 1); return [at + (gx * H.wide * big + (6 - gy) * H.slant + (h(seed + i, k + 20) - .5) * j * 2) * u, y + ((gy - 6) * H.tall * big + (h(seed + i, k + 40) - .5) * j * 2) * u + up]; });
       if(kind === "knife") cuts(q, pts, u * (o.weight || .62), o, seed + k); else { brush(q, pts, u * (o.weight || (kind === "pen" ? .34 : 1.25)), o, seed + k, kind === "pen" ? 1 : load); load = load < (size < 40 ? .85 : .45) ? 1 : load - .05 - h(seed, 9) * .06; } }

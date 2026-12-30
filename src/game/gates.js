@@ -12,10 +12,10 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=45";
-import { did } from "./mirror.js?v=45";
-import { laneCentre, surface } from "../world/floor.js?v=45";
-import { pathPlan } from "../world/terrain.js?v=45";
+import { cutout } from "../world/plants.js?v=46";
+import { did } from "./mirror.js?v=46";
+import { laneCentre, surface } from "../world/floor.js?v=46";
+import { pathPlan } from "../world/terrain.js?v=46";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -111,14 +111,16 @@ function under(e){
 }
 function press(i){
   if(!tune || tune.open) return;
-  tune.step = -1; tune.wait = C.tune.patience; light(i, "him"); tune.said.push(i);
-  const want = C.tune.phrase, k = tune.said.length; if(k < want.length) return;
-  if(want.some((n, q) => n !== tune.said[q])){ const copied = C.tune.sings.every((n, q) => n === tune.said[q]); tune.said = []; tune.wrong++; tune.wait = 2.2; tune.sulk = 1; did("tune"); if(copied) did("copied");
+  tune.step = -1; tune.wait = C.tune.patience; light(i, "him"); tune.said.push(i); tune.tries = (tune.tries || 0) + 1;
+  const want = C.tune.phrase, right = sungRight(tune.said, want); if(tune.said.length > want.length) tune.said.shift();
+  if(!right){ const copied = sungRight(tune.said, C.tune.sings); if(tune.tries < want.length && !copied) return; tune.tries = 0; tune.wrong++; tune.wait = 2.2; tune.sulk = 1; did("tune"); if(copied) did("copied");
     if(copied && !tune.copied){ tune.copied = true; say(T.copied); } else if(tune.wrong === C.tune.hintAfter) say(T.hint); else if(tune.wrong === C.tune.tellAfter) say(T.tell); return; }
   { tune.open = true; tune.wall.shut = false; tune.opening = true; did("opened"); if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
 }
 // The true tune is on a board a good way back. While the wall is shut the fire keeps off it, so
 // that he can always go and look.
+// The last four he sang, whatever came before them. A slip never spoils the right four after it.
+export const sungRight = (said, want) => said.length >= want.length && want.every((n, q) => n === said[said.length - want.length + q]);
 export const hold = () => tune && !tune.open && S.px < C.tune.x ? C.tune.fireKeepsOff : Infinity;
 export const near = () => !!(ui && ui.classList.contains("on"));
 
@@ -130,7 +132,7 @@ export function updateGates(dt){
   if(ui) ui.classList.toggle("on", !!(here && tune.met && tune.heard));
   if(!tune.open && d < G.hear){
     if(!tune.met && d < G.range){ tune.met = true; say(T.meet); tune.wait = 1.2; tune.step = -1; }
-    if(tune.met || d < G.hear){ tune.wait -= dt; if(tune.wait <= 0){ tune.said = []; tune.step++; if(tune.step < G.sings.length){ light(G.sings[tune.step], "them"); tune.wait = G.noteSeconds; } else { tune.step = -1; tune.wait = G.restSeconds; if(here && !tune.heard){ tune.heard = true; say(T.answer); } } } }
+    if(tune.met || d < G.hear){ tune.wait -= dt; if(tune.wait <= 0){ tune.tries = 0; tune.step++; if(tune.step < G.sings.length){ light(G.sings[tune.step], "them"); tune.wait = G.noteSeconds; } else { tune.step = -1; tune.wait = G.restSeconds; if(here && !tune.heard){ tune.heard = true; say(T.answer); } } } }
   }
   pods.forEach((p, i) => { p.lit = Math.max(0, p.lit - dt * 1.25); const l = p.lit;
     p.skin.emissiveIntensity = .03 + l * 1.15; p.halo.material.opacity = l * .85; p.bulb.scale.setScalar(1 + p.lit * .13); const k = tune.wall.o; p.g.rotation.z = Math.sin(clock * .8 + i) * .02 + (tune.sulk || 0) * -.12; p.g.rotation.x = (p.side || .4) * k * .28; p.g.scale.y = 1 - k * .35; });

@@ -15,7 +15,7 @@ for v in "bcad": m = F["fern_02_" + v]; write("fern", v, m, 1100 if v in "bc" el
 tex("fern", "fern_02", "fern_02_diff_1k.jpg", "extra_Alpha.png", "fern_02_nor_gl_1k.jpg")
 
 A = gltf("anthurium_botany_01")
-for v, k in (("a", "anthurium_botany_01_a"), ("c", "anthurium_botany_01_c"), ("d", "anthurium_botany_04_d")): m = A[k]; write("understory", v, m, 1500, 300, .84 / rad(m), stretch=1.2)
+for v, k in (("a", "anthurium_botany_01_a"), ("c", "anthurium_botany_01_c"), ("d", "anthurium_botany_04_d")): m = alive(A[k], "anthurium_botany_01", "anthurium_botany_01_diff_1k.jpg"); write("understory", v, m, 1500, 300, .84 / rad(m), stretch=1.2)
 tex("understory", "anthurium_botany_01", "anthurium_botany_01_diff_1k.jpg", "extra_Alpha.png", "anthurium_botany_01_nor_gl_1k.jpg")
 
 C = gltf("calathea_orbifolia_01")

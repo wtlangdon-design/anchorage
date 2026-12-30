@@ -24,7 +24,6 @@ export function initHud(cfg, storyArg, deps){
   S = deps.S; manifest = deps.manifest; storyMod = deps.storyMod;
   dawnX = deps.dawnX; tempAt = deps.tempAt; lostAtT = deps.lostAtT;
 
-  document.getElementById("keys").innerHTML = story.ui.keyHints;
   fpsEl = document.getElementById("fps");
   // The heading starts on the ungranted state and renderManifest owns it from here.
   // NOT a renderManifest() call: initHud runs before initStory, so storyMod.LAST is

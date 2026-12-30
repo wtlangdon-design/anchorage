@@ -348,7 +348,6 @@
     "readoutElevation": "Elevation",
     "dawnBehindTemplate": "{km} km behind",
     "dawnAheadTemplate": "{km} km ahead",
-    "keyHints": "W A S D — WALK &nbsp; SHIFT — SPRINT<br>DRAG — LOOK<br>E — LOOK CLOSER<br>M — CHART &nbsp; L — LOGBOOK<br>T — REPORT<br>F — FPS &nbsp; V — MUTE",
     "promptSurveying": "Surveying — hold still",
     "promptSurveyTemplate": "survey · {name}",
     "promptScan": "scan the disc",
@@ -401,6 +400,121 @@
       "on": "Open your eyes",
       "again": "Begin again",
       "seconds": 6
+    },
+    "keys": {
+      "title": "Controls",
+      "close": "Back",
+      "dock": [
+        {
+          "id": "chart",
+          "key": "M",
+          "label": "Chart"
+        },
+        {
+          "id": "log",
+          "key": "L",
+          "label": "Logbook"
+        },
+        {
+          "id": "report",
+          "key": "T",
+          "label": "Report"
+        },
+        {
+          "id": "help",
+          "key": "H",
+          "label": "Controls"
+        }
+      ],
+      "teach": [
+        {
+          "id": "walk",
+          "keys": [
+            "↑",
+            "↓"
+          ],
+          "label": "walk"
+        },
+        {
+          "id": "turn",
+          "keys": [
+            "←",
+            "→"
+          ],
+          "label": "turn"
+        },
+        {
+          "id": "look",
+          "keys": [
+            "mouse"
+          ],
+          "label": "drag to look, click to use"
+        }
+      ],
+      "all": [
+        {
+          "keys": [
+            "↑",
+            "↓"
+          ],
+          "label": "Walk forward and back (or W and S)"
+        },
+        {
+          "keys": [
+            "←",
+            "→"
+          ],
+          "label": "Turn (or A and D)"
+        },
+        {
+          "keys": [
+            "mouse"
+          ],
+          "label": "Hold the button and drag to look around"
+        },
+        {
+          "keys": [
+            "Shift"
+          ],
+          "label": "Hold to run"
+        },
+        {
+          "keys": [
+            "E"
+          ],
+          "label": "Look closer (or just click the thing)"
+        },
+        {
+          "keys": [
+            "M"
+          ],
+          "label": "Your chart"
+        },
+        {
+          "keys": [
+            "L"
+          ],
+          "label": "Your logbook"
+        },
+        {
+          "keys": [
+            "T"
+          ],
+          "label": "Your report on this world"
+        },
+        {
+          "keys": [
+            "V"
+          ],
+          "label": "Sound on and off"
+        },
+        {
+          "keys": [
+            "Esc"
+          ],
+          "label": "Close whatever is open"
+        }
+      ]
     }
   },
   "toasts": {
@@ -968,13 +1082,19 @@
       "hint": "Try them one at a time and see what each of them takes.",
       "right": [
         "Overhead, something starts to turn."
+      ],
+      "scratch": [
+        "THERE, AND",
+        "NOT A HAIR",
+        "OVER"
       ]
     },
     "c4": {
       "prompt": "look at the box",
       "promptClue": "look at the tally",
       "clue": [
-        "Every supper for eight weeks. A mark for each person at the table."
+        "Every supper for eight weeks. One mark for each person at the table.",
+        "Four marks a night. Nearly every night."
       ],
       "promptTable": "look at the table",
       "table": [
@@ -982,13 +1102,15 @@
         "Somebody has laid a place at one of those."
       ],
       "title": "Vantaa's box",
-      "body": "Four wheels, and a label in her hand: <em>The nights it came to five.</em>",
+      "body": "Four wheels, in two pairs, and a label in her hand: <em>The nights it came to five.</em>",
       "button": "Try it",
       "wrong": "It does not open.",
-      "hint": "Count along the tally. Two nights, two numbers each.",
+      "hint": "On the tally, two nights have five marks and not four. Count along to each of them: the number of the night is two of the wheels.",
       "right": [
         "It opens."
-      ]
+      ],
+      "across": "SUPPER. ONE MARK EACH.",
+      "label": "THE NIGHTS IT CAME TO FIVE"
     }
   },
   "parting": {

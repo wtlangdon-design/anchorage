@@ -610,7 +610,10 @@
       ]
     },
     "_speedNote": "Metres a second. A run is a heavy jog: he is in a suit and the gravity is 1.3. acceleration and deceleration: how quickly he gets up to speed and stops, per second. bobRate: how fast his feet go.",
-    "backShare": 0.72
+    "backShare": 0.72,
+    "_note_turn": "Left and right on a keyboard turn him: turnRate is how fast, radians a second (1.7 is a full circle in under four seconds); turnEase is how quickly he gets up to it and stops.",
+    "turnRate": 1.7,
+    "turnEase": 9
   },
   "gait": {
     "_note": "The elbow base bend of 0.30 rad is load-bearing. A straight arm reads as a robot. gait.test.js asserts it never goes below this.",
@@ -1377,17 +1380,19 @@
       "turn": 0,
       "kind": "set",
       "locked": true,
-      "lift": 0.6
+      "lift": 0.475,
+      "tilt": 0.02
     },
     "c3": {
       "camp": "c3",
-      "x": -639.0,
-      "off": 4.7,
+      "x": -638.886,
+      "off": 4.346,
       "r": 2.4,
       "turn": 0,
       "kind": "set",
       "locked": true,
-      "lift": 0.95
+      "lift": 0.974,
+      "tilt": 0.0
     },
     "c4": {
       "camp": "c4",
@@ -1397,7 +1402,8 @@
       "turn": 0,
       "kind": "set",
       "locked": true,
-      "lift": 0.93
+      "lift": 0.89,
+      "tilt": 0.02
     }
   },
   "deduction": {
@@ -2229,7 +2235,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-29 #45 · worn down",
+  "buildStamp": "BUILD 12-29 #46 · by hand",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2805,7 +2811,7 @@
   },
   "camps_": {
     "_note": "Camps two, three and four (game/camps.js): x is along the trail. c2.out is who was not in that night, and boots are the pairs by the tent. c3: what each breaker draws; the needle must stand on mark, and at red it trips. c4.five is which nights there were five at supper, out of nights. clear is [along, across, radius] kept free of plants.",
-    "hintAfter": 4,
+    "hintAfter": 2,
     "hold": {
       "within": 24,
       "back": 30
@@ -2929,7 +2935,7 @@
         [
           2.2,
           4.2,
-          1.5
+          1.7
         ],
         [
           4,
@@ -2964,8 +2970,20 @@
           1
         ]
       ],
-      "_places": "Who sat where at the table: name, 1 if still alive at camp four, and a last 1 for the struck-out name that somebody has laid a place at."
-    }
+      "_places": "Who sat where at the table: name, 1 if still alive at camp four, and a last 1 for the struck-out name that somebody has laid a place at.",
+      "drum": [
+        -0.314,
+        1
+      ]
+    },
+    "reach": 2.9,
+    "touch": 20,
+    "size": {
+      "c2": 0.13,
+      "c3": 0.24,
+      "c4": 0.09
+    },
+    "_noteTouch": "Things he works by hand: reach, how near he must be; touch, the smallest target in pixels; size, metres round the middle of each kind that count as it."
   },
   "parting": {
     "_note": "The second time the trail divides (game/parting.js). Right is the roll call, left is the survey case. off is from the middle of that lane.",
@@ -3285,5 +3303,20 @@
     "first": -388,
     "second": 598,
     "pause": 2.5
+  },
+  "keys": {
+    "_note": "The buttons and the first line of help on a computer (ui/keys.js). The first line goes after teachSeconds, or once he has walked this many metres, turned this far (radians) and looked about.",
+    "teachSeconds": 45,
+    "walked": 3,
+    "turned": 0.35
+  },
+  "click": {
+    "_note": "Pressing things where they stand (ui/click.js). slip: pixels a press may move and still be a click; hold: longest, in milliseconds. near, size, vague: how close to a thing he must press, as an angle, as metres across, and where nothing says where it is.",
+    "fov": 64,
+    "slip": 7,
+    "hold": 450,
+    "near": 0.13,
+    "size": 0.75,
+    "vague": 0.5
   }
 }

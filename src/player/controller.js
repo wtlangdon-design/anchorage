@@ -3,13 +3,13 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=45";
+import * as slide from "./slide.js?v=46";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
 
 const keys={};
-let drag=false,lx=0,ly=0;
+let drag=false,lx=0,ly=0,turning=0;
 
 // The thumb stick, when there is one. It reports its own speed because there is
 // no shift key on a phone: pushing past mobile.stick.sprintAt is the sprint.
@@ -59,6 +59,7 @@ export function initController(cfg, st, deps){
     if(k==="e")actions.interact();
     if(k==="l")actions.openLog();
     if(k==="m")actions.openChart();
+    if(k==="h"||k==="?")actions.openKeys();
     if(k==="t")actions.transmit();
   });
   addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
@@ -79,14 +80,18 @@ export function clearKeys(){ for(const k in keys)keys[k]=false; }
 // dead. Worst case that is three heightAt calls a frame.
 export function updateMovement(dt){
   const p=config.player;
-  let fx=0,fz=0,running=keys.shift;
+  let fx=0,fz=0,turn=0,running=keys.shift;
   if(stick.on){ fx=stick.x; fz=stick.z; running=stick.sprint; }
   else{
     if(keys.w||keys.arrowup)fz+=1;
     if(keys.s||keys.arrowdown)fz-=1;
-    if(keys.a||keys.arrowleft)fx-=1;
-    if(keys.d||keys.arrowright)fx+=1;
+    if(keys.a||keys.arrowleft)turn+=1;
+    if(keys.d||keys.arrowright)turn-=1;
+    if(slide.sliding()){fx=-turn;turn=0}       // on his back he cannot turn; the same keys steer
   }
+  // left and right turn him on the spot, or as he goes, and he walks the way he faces. A body takes a moment to start and to stop
+  turning+=(turn*p.turnRate-turning)*(1-Math.exp(-dt*p.turnEase));
+  if(Math.abs(turning)>.002)S.camYaw+=turning*dt;
   const mag=Math.hypot(fx,fz),spd=fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
   if(slide.sliding()){                         // off his feet: the slope has him, and he can only steer
     const m=Math.max(1,mag),cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
@@ -112,7 +117,7 @@ export function updateMovement(dt){
     else if(walkable(S.px,S.pz+dz)){S.pz+=dz}
     S.heading=Math.atan2(wx,wz);
     {const u=Math.max(0,Math.min(1,(S.speed-p.walkSpeed)/(p.sprintSpeed-p.walkSpeed)));S.bob+=dt*(p.bobRateWalk+(p.bobRateRun-p.bobRateWalk)*u)*Math.min(1,.45+.55*S.speed/p.walkSpeed)}
-    // walking on, with the keys alone, he comes round to face the way he goes. Backing away or stepping aside he does not
+    // walking on by the thumb stick, before he has ever looked about, he comes round to face the way he goes
     if(!S.mouse&&fz>0){const want=Math.atan2(-wz,wx);
       let dd=((want-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
       S.camYaw+=dd*Math.min(1,dt*config.player.camera.autoTurnRate)}

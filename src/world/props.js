@@ -34,11 +34,13 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=45";
+import * as tex from "./textures.js?v=46";
+import { write, measure } from "./hand.js?v=46";
+import { laneAt } from "./floor.js?v=46";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=45";
+import * as terrainPath from "./terrain.js?v=46";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -118,6 +120,7 @@ const TUNING = {
       { cut: 0.34, steady: 0.20, breaks: 0.58, age: 0.31 },  // 3  ruiz     year 31
       { cut: 1.00, steady: 1.00, breaks: 0.00, age: 0.00 }   // 4  vantaa   year 41
     ],
+    faces: 5,               // metres back along the trail that a marker looks at
     aspect: 1.258,          // 0.78 / 0.62 — the BoxGeometry below, so strokes are
                             // measured in metres and not in stretched uv
     margin: 0.135,          // engraved block inset from the cut edge
@@ -145,14 +148,7 @@ const TUNING = {
   }
 };
 
-// The engraved block: a row of tall marks (the name), a scored rule, a row of
-// short ones (the year). Abstract cut marks, not letterforms — a bad letterform
-// reads as a bug, an uneven cut reads as a hand.
-const ROWS = [
-  { v: 0.615, half: 0.075, cells: 9, w: 0.0090 },
-  { v: 0.350, half: 0.042, cells: 6, w: 0.0072 }
-];
-const RULE_V = 0.487, RULE_HALF = 0.0035;
+const RULE_V = 0.487;
 
 const clamp01 = t => t < 0 ? 0 : t > 1 ? 1 : t;
 const ease = t => t * t * (3 - 2 * t);
@@ -313,42 +309,21 @@ function mark(px, py, ax, ay, bx, by, w, key, sd, breaks) {
   return g;
 }
 
-// The engraved block, 0..1. Everything that varies between the five plates comes
-// through TUNING.plate.grave[gi]: an unsteady hand wanders off the baseline, cuts
-// uneven widths, spaces the marks wrong and leans them; a steady one does not.
+// The engraved block, 0..1: the name, a rule cut against a straight edge, and the year, by hand
+// (hand.js). How steady the hand was is TUNING.plate.grave[gi]. Drawn once, then read by every map.
+const cut = {};
 function engraving(u, v, gi) {
-  const P = TUNING.plate, G = P.grave[gi], jit = 1 - G.steady, sd = TUNING.seed + gi * 131;
-  let best = 0;
-  // The rule between the rows was cut against a straight edge rather than
-  // freehand, so it is the one mark that is straight on all five plates.
-  if (u > P.margin && u < 1 - P.margin) {
-    const dv = Math.max(0, Math.abs(v - RULE_V) - RULE_HALF) * P.aspect;
-    best = groove(dv, P.strokeSoft);
-  }
-  for (let r = 0; r < ROWS.length; r++) {
-    const R = ROWS[r];
-    if (Math.abs(v - R.v) > R.half * P.rowBand) continue;
-    const cw = (1 - P.margin * 2) / R.cells;
-    const c0 = Math.floor((u - P.margin) / cw);
-    for (let c = c0 - 1; c <= c0 + 1; c++) {
-      if (c < 0 || c >= R.cells) continue;
-      const h0 = tex.hash2(c, r * 7 + 1, sd), h1 = tex.hash2(c, r * 7 + 2, sd),
-            h2 = tex.hash2(c, r * 7 + 3, sd), h3 = tex.hash2(c, r * 7 + 4, sd);
-      const cx = P.margin + (c + 0.5) * cw + (h0 - 0.5) * cw * P.jitterX * jit;
-      const cy = R.v + (h1 - 0.5) * R.half * P.jitterY * jit;
-      const hh = R.half * (1 - h2 * P.jitterH * jit);
-      const lean = (h3 - 0.5) * P.jitterLean * jit;
-      const w = R.w * (1 + (h1 - 0.5) * P.jitterW * jit);
-      const up = mark(u, v, cx - lean * hh, cy - hh, cx + lean * hh, cy + hh, w, c * 13 + r, sd, G.breaks);
-      if (up > best) best = up;
-      if (h2 > P.crossChance) {
-        const y = cy + (h3 - 0.5) * hh;
-        const cr = mark(u, v, cx - cw * P.crossLeft, y, cx + cw * P.crossRight, y, w * 0.9, c * 13 + r + 64, sd, G.breaks);
-        if (cr > best) best = cr;
-      }
-    }
-  }
-  return best;
+  if (cut[gi] === undefined) cut[gi] = engrave(gi);
+  const c = cut[gi]; if (!c) return 0;
+  const x = Math.min(c.n - 1, Math.max(0, u * c.n | 0)), y = Math.min(c.n - 1, Math.max(0, v * c.n | 0));
+  return c.px[(y * c.n + x) * 4] / 255;
+}
+function engrave(gi) {
+  const id = realKeys(record && record.graves)[gi], g = id && record.graves[id]; if (!g || typeof document === "undefined") return null;
+  const P = TUNING.plate, G = P.grave[gi], n = 512, c = document.createElement("canvas"); c.width = c.height = n; const q = c.getContext("2d"); q.fillStyle = "#000"; q.fillRect(0, 0, n, n); q.scale(1, 1 / P.aspect);
+  const line = (s, v, most) => { const o = { kind: "knife", who: 6, steady: G.steady, colour: "#fff", lip: "#000", weight: .5 + .5 * G.cut, align: "center" }, wide = measure(s, 100, 6), size = Math.min(most, n * (1 - P.margin * 1.6) / wide * 100 * .82); write(q, s, n / 2 + size * .1, (1 - v) * n * P.aspect + size / 2, size, o); };
+  line(g.title, .63, 92); line(g.label, .36, 62); q.fillStyle = "#fff"; q.fillRect(n * P.margin, (1 - RULE_V) * n * P.aspect - 3, n * (1 - P.margin * 2), 5);
+  return { n, px: q.getImageData(0, 0, n, n).data };
 }
 
 // Corrosion creeps in from the cut edge and pools in blotches. Driven by `age`,
@@ -496,7 +471,7 @@ export function buildPlaces(){
         px[i+3]=255;
       }),{});
     // the cuts have two hundred years of dirt in them, and the sheet has stained
-    const stain=tex.texture("plateStain"+gi,tex.sizeFor("plateNormal",256),size=>
+    const stain=tex.texture("plateStain"+gi,tex.sizeFor("plateStain",512),size=>
       tex.fillPixels(size,(x,y,px,i)=>{
         const u=x/size,v=y/size,cor=plateCorrosion(u,v,gi),gr=clamp01(engraving(u,v,gi)*1.6)*(.45+.4*G.cut);
         const run=tex.fbmTile(u,v*.12,9,3,TUNING.seed+gi*31),d=(1-gr*.85)*(1-cor*.42)*(.72+.42*run);
@@ -565,8 +540,10 @@ export function buildPlaces(){
   GRAVES.forEach(g=>{const gi=g.i,y=heightAt(g.x,g.z);
     // It faces whoever is walking west along the trail toward it. No rand() here: the
     // draws below feed everything placed after them.
-    const lane=terrainPath&&terrainPath.pathPlan?terrainPath.pathPlan(g.x).centre:0;
-    const turn=Math.atan2(-1,Math.max(-1,Math.min(1,(lane-g.z)*.2))*.75), stones=[];
+    // It looks at the trodden line a few steps before it: at the nearer of the two, where the trail divides.
+    const bx=g.x-PL.faces,bp=terrainPath.pathPlan(bx),bl=laneAt(bx,bp).z;
+    const lane=bp.fork?[bl-bp.fork,bl+bp.fork].sort((a,b)=>Math.abs(a-g.z)-Math.abs(b-g.z))[0]:bl;
+    const turn=Math.atan2(-PL.faces,lane-g.z), stones=[];
     const h1=n=>{const v=Math.sin((g.i+1)*91.7+n*12.9898)*43758.5453;return v-Math.floor(v)};
     const lean=(1-PL.grave[gi].steady);
     for(let i=0;i<5;i++){const s=.9-i*.13;   // TODO(lead): 5 cairn rocks per grave and .9-i*.13 not in config

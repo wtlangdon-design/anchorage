@@ -1,7 +1,7 @@
-import * as tex from "./textures.js?v=45";
-import * as plants from "./plants.js?v=45";
-import * as earth from "./floor.js?v=45";
-import { laneAt, baseAt as footing } from "./floor.js?v=45";
+import * as tex from "./textures.js?v=46";
+import * as plants from "./plants.js?v=46";
+import * as earth from "./floor.js?v=46";
+import { laneAt, baseAt as footing } from "./floor.js?v=46";
 
 // world/jungle.js — what fills the trail.
 //
@@ -627,7 +627,7 @@ function build(name, geo, mat, list, opt = {}){
     const im = new THREE.InstancedMesh(geo, mat, items.length);
     const tints = opt.plain ? null : new Float32Array(items.length);
     items.forEach((o, i) => {
-      e.set(o.tiltX || 0, o.rotY, o.tiltZ || 0, name === "log" ? "YXZ" : "XYZ"); q.setFromEuler(e);
+      e.set(o.tiltX || 0, o.rotY, o.tiltZ || 0, name === "log" || name === "root" || name === "litter" ? "YXZ" : "XYZ"); q.setFromEuler(e);
       v.set(o.x, o.y, o.z); sc.set(o.sx, o.sy, o.sx);
       m.compose(v, q, sc); im.setMatrixAt(i, m);
       if(tints){ tints[i] = o.tint; im.setColorAt(i, WHITE()); }
@@ -783,6 +783,10 @@ export function buildJungle(){
       }));
   }
 
+  // something long and flat lies along the ground it is on: its slope one way and the other, or null where the ground is too steep or bends away from under it
+  const rest = (x, z, a, len, wide, bend) => { const c = Math.cos(a), s = Math.sin(a), at = (u, v) => footing(x + c * u + s * v, z - s * u + c * v), y0 = at(-len, 0), y1 = at(len, 0), y2 = at(0, -wide), y3 = at(0, wide), y = at(0, 0), tz = Math.atan2(y1 - y0, len * 2), tx = -Math.atan2(y3 - y2, wide * 2);
+    for(const u of [-1, -.5, .5, 1]) if(Math.abs(at(len * u, 0) - y - Math.tan(tz) * len * u) > bend) return null; return Math.max(Math.abs(tz), Math.abs(tx)) > .75 ? null : { tiltZ: tz, tiltX: tx }; };
+
   // 5. litter, flat on the trail, lane included: it is what tells you where to walk
   {
     const L = J.litter;
@@ -790,7 +794,7 @@ export function buildJungle(){
       place(L.count, (x, p, r1, r2, r3) => {
         const z = laneAt(x, p).z + (r1 * 2 - 1) * L.reach; if(earth.detailAt(x, z).wet > .8) return null;      // it has sunk
         const s = L.minScale + r2 * L.scaleRange;
-        return { x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) + .012, rotY: r3 * tau, sx: s, sy: s };
+        const on = rest(x, z, r3 * tau, .6 * s, .6 * s, .10); return on && Object.assign(on, { x, z, y: footing(x, z) + Math.max(0, earth.detailAt(x, z).y) + .012, rotY: r3 * tau, sx: s, sy: s });
       }));
   }
 
@@ -808,7 +812,7 @@ export function buildJungle(){
       place(R.count, (x, p, r1, r2, r3, r4) => {
         const l = laneAt(x, p), z = l.z + (r1 * 2 - 1) * R.reach, s = R.minScale + r2 * R.scaleRange;
         if(earth.detailAt(x, z).wet > .97) return null;
-        return { x, z, y: onGround(x, z) - .035 * s, rotY: r3 * tau, sx: s, sy: s * (.7 + r4 * .6) };
+        const on = rest(x, z, r3 * tau, s, .4 * s, .07 * s); return on && Object.assign(on, { x, z, y: onGround(x, z) - .035 * s, rotY: r3 * tau, sx: s, sy: s * (.7 + r4 * .6) });
       }));
   }
   // 7. what came later. None of this draws from the shared stream.

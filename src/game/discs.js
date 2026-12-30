@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=45";
+import { laneCentre, surface } from "../world/floor.js?v=46";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [], label = null;
 
 export function initDiscs(config, st, deps){
@@ -9,7 +9,7 @@ export function initDiscs(config, st, deps){
 }
 export function buildDiscs(){
   if(!C || typeof document === "undefined") return;
-  const metal = new THREE.MeshPhongMaterial({ color: 0x8d8f8a, specular: 0xffffff, shininess: 90 }), dark = new THREE.MeshPhongMaterial({ color: 0x24272a, shininess: 30 }), wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), white = new THREE.MeshPhongMaterial({ color: 0xc9c6bb, specular: 0x555555, shininess: 40 }), orange = new THREE.MeshPhongMaterial({ color: 0xc05a1c, shininess: 30 });
+  const metal = new THREE.MeshPhongMaterial({ color: 0x75797a, specular: 0x50565a, shininess: 90 }), dark = new THREE.MeshPhongMaterial({ color: 0x24272a, shininess: 30 }), wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), white = new THREE.MeshPhongMaterial({ color: 0xc9c6bb, specular: 0x555555, shininess: 40 }), orange = new THREE.MeshPhongMaterial({ color: 0xc05a1c, shininess: 30 });
   const c = document.createElement("canvas"); c.width = c.height = 64; { const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(255,240,210,1)"); q.addColorStop(.25, "rgba(255,200,120,.4)"); q.addColorStop(1, "rgba(255,180,90,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); } const spark = new THREE.CanvasTexture(c);
   const add = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const plate = g => { add(g, new THREE.CylinderGeometry(.13, .13, .010, 40), metal, 0, 0, 0); for(let i = 0; i < 5; i++) add(g, new THREE.TorusGeometry(.045 + i * .018, .0016, 5, 40), dark, 0, .0055, 0, Math.PI / 2); add(g, new THREE.CylinderGeometry(.010, .010, .012, 12), dark, 0, 0, 0); };
@@ -22,7 +22,7 @@ export function buildDiscs(){
       add(b, new THREE.CylinderGeometry(.286, .300, .22, 16, 1, true, 3.02, 1.05), new THREE.MeshPhongMaterial({ map: nt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, shininess: 20 }), 0, .36, 0);
       for(const [a, l, w] of [[3.45, .10, .1], [3.62, .07, -.35]]){ const s = add(b, new THREE.BoxGeometry(.055, l, .006), orange, Math.sin(a) * .268, .655 + w * .04, Math.cos(a) * .268, 0, 0, 0); s.rotation.set(0, a, 0); s.rotateX(-.5 + w); s.rotateZ(w * .8); }
       const p = new THREE.Group(); p.position.set(-.29, .40, 0); p.rotation.z = 1.45; b.add(p); plate(p); hy = .86; }
-    else if(d.kind === "set"){ const p = new THREE.Group(); p.position.set(0, d.lift, 0); p.rotation.set(0, 0, .55); p.scale.setScalar(1.3); g.add(p); plate(p); hy = d.lift + .1; }
+    else if(d.kind === "set"){ const p = new THREE.Group(); p.position.set(0, d.lift, 0); p.rotation.set(0, 0, d.tilt === undefined ? .55 : d.tilt); p.scale.setScalar(1.3); g.add(p); plate(p); hy = d.lift + .1; }
     else { add(g, new THREE.CylinderGeometry(.018, .026, .74, 7), wood, 0, .33, 0, .04, 0, .05); const p = new THREE.Group(); p.position.set(-.04, .70, 0); p.rotation.z = 1.05; p.scale.setScalar(1.5); g.add(p); plate(p); }
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.position.set(-.10, hy, 0); s.scale.setScalar(d.kind === "capsule" ? 1.1 : 1.0); g.add(s); d.spark = s; d.g = g; g.visible = !d.locked; scene.add(g); }
 }

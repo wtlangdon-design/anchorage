@@ -45,6 +45,7 @@ burn: in camp five it is Vantaa, what is left of her, who puts down the third cu
 
 **The first stretch only lets him notice.** Nothing said before the two paths join tells him what to conclude, and his ship's name is not on a heel until then.
 Twice he stops and writes down what he makes of it (`game/notes.js`): the second page states the rule in full, and he does not see that it is about him.
+**On a computer** left and right turn him, and whatever E would look at can be clicked where it stands (`ui/click.js`). The tags, switches and wheels in camps two, three and four are worked by hand in the world; the page E opens is the other way to do the same thing, and both use one state.
 Anything the crew wrote in the world is in a hand (`world/hand.js`), never a typeface.
 
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
@@ -131,7 +132,7 @@ src/
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
   player/ rig gloves grime gait controller slide suit
   game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing worn notes mirror save clock
-  ui/     hud compass minimap chart panels opening craft disc touch
+  ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)
 test/     climate.test.js gait.test.js manifest.test.js balance.js

@@ -14,55 +14,57 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=45";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=45";
-import * as terrain from "./world/terrain.js?v=45";
-import * as sky from "./world/sky.js?v=45";
-import * as grass from "./world/grass.js?v=45";
-import * as plants from "./world/plants.js?v=45";
-import * as jungle from "./world/jungle.js?v=45";
-import * as minimap from "./ui/minimap.js?v=45";
-import * as floor from "./world/floor.js?v=45";
-import * as lens from "./world/lens.js?v=45";
-import * as opening from "./ui/opening.js?v=45";
-import * as debug from "./ui/debug.js?v=45";
-import * as fauna from "./world/fauna.js?v=45";
-import * as props from "./world/props.js?v=45";
-import * as sound from "./world/sound.js?v=45";
-import * as traces from "./game/traces.js?v=45";
-import * as gates from "./game/gates.js?v=45";
-import * as disc from "./ui/disc.js?v=45";
-import * as air from "./world/air.js?v=45";
-import * as fire from "./world/fire.js?v=45";
-import * as discs from "./game/discs.js?v=45";
-import * as homeward from "./game/homeward.js?v=45";
-import * as save from "./game/save.js?v=45";
-import * as camp from "./game/camp.js?v=45";
-import * as soft from "./world/soft.js?v=45";
-import * as slide from "./player/slide.js?v=45";
-import * as mirror from "./game/mirror.js?v=45";
-import * as crossing from "./game/crossing.js?v=45";
-import * as worn from "./game/worn.js?v=45";
-import * as notes from "./game/notes.js?v=45";
-import * as lamps from "./game/lamps.js?v=45";
-import * as surveys from "./game/surveys.js?v=45";
-import * as camps from "./game/camps.js?v=45";
-import * as parting from "./game/parting.js?v=45";
-import * as lamp from "./world/lamp.js?v=45";
-import * as textures from "./world/textures.js?v=45";
-import { applyWorldScale } from "./world/scale.js?v=45";
-import { initGait, poseFor } from "./player/gait.js?v=45";
-import * as rig from "./player/rig.js?v=45";
-import * as controller from "./player/controller.js?v=45";
-import * as suit from "./player/suit.js?v=45";
-import * as clock from "./game/clock.js?v=45";
-import * as manifest from "./game/manifest.js?v=45";
-import * as story from "./game/story.js?v=45";
-import * as hud from "./ui/hud.js?v=45";
-import * as compass from "./ui/compass.js?v=45";
-import * as chart from "./ui/chart.js?v=45";
-import * as panels from "./ui/panels.js?v=45";
-import * as touch from "./ui/touch.js?v=45";
+import { initNoise, rand, fbm } from "./world/noise.js?v=46";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=46";
+import * as terrain from "./world/terrain.js?v=46";
+import * as sky from "./world/sky.js?v=46";
+import * as grass from "./world/grass.js?v=46";
+import * as plants from "./world/plants.js?v=46";
+import * as jungle from "./world/jungle.js?v=46";
+import * as minimap from "./ui/minimap.js?v=46";
+import * as floor from "./world/floor.js?v=46";
+import * as lens from "./world/lens.js?v=46";
+import * as opening from "./ui/opening.js?v=46";
+import * as debug from "./ui/debug.js?v=46";
+import * as fauna from "./world/fauna.js?v=46";
+import * as props from "./world/props.js?v=46";
+import * as sound from "./world/sound.js?v=46";
+import * as traces from "./game/traces.js?v=46";
+import * as gates from "./game/gates.js?v=46";
+import * as disc from "./ui/disc.js?v=46";
+import * as air from "./world/air.js?v=46";
+import * as fire from "./world/fire.js?v=46";
+import * as discs from "./game/discs.js?v=46";
+import * as homeward from "./game/homeward.js?v=46";
+import * as save from "./game/save.js?v=46";
+import * as camp from "./game/camp.js?v=46";
+import * as soft from "./world/soft.js?v=46";
+import * as slide from "./player/slide.js?v=46";
+import * as mirror from "./game/mirror.js?v=46";
+import * as crossing from "./game/crossing.js?v=46";
+import * as worn from "./game/worn.js?v=46";
+import * as notes from "./game/notes.js?v=46";
+import * as keysUi from "./ui/keys.js?v=46";
+import * as click from "./ui/click.js?v=46";
+import * as lamps from "./game/lamps.js?v=46";
+import * as surveys from "./game/surveys.js?v=46";
+import * as camps from "./game/camps.js?v=46";
+import * as parting from "./game/parting.js?v=46";
+import * as lamp from "./world/lamp.js?v=46";
+import * as textures from "./world/textures.js?v=46";
+import { applyWorldScale } from "./world/scale.js?v=46";
+import { initGait, poseFor } from "./player/gait.js?v=46";
+import * as rig from "./player/rig.js?v=46";
+import * as controller from "./player/controller.js?v=46";
+import * as suit from "./player/suit.js?v=46";
+import * as clock from "./game/clock.js?v=46";
+import * as manifest from "./game/manifest.js?v=46";
+import * as story from "./game/story.js?v=46";
+import * as hud from "./ui/hud.js?v=46";
+import * as compass from "./ui/compass.js?v=46";
+import * as chart from "./ui/chart.js?v=46";
+import * as panels from "./ui/panels.js?v=46";
+import * as touch from "./ui/touch.js?v=46";
 
 const THREE = window.THREE;
 
@@ -77,8 +79,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=45").then(r => r.json()),
-    fetch("content/story.json?v=45").then(r => r.json())
+    fetch("content/config.json?v=46").then(r => r.json()),
+    fetch("content/story.json?v=46").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
@@ -235,6 +237,7 @@ function init() {
     actions: {
       interact,
       openLog: panels.openLog,
+      openKeys: keysUi.openKeys,
       openChart: chart.openChart,
       transmit: () => homeward.write(),
       closeOverlay: panels.closeOverlay,
@@ -243,7 +246,9 @@ function init() {
       toggleDebug: () => debug.toggleDebug(),
       toggleMute: sound.toggleMute
     }
-  });
+  });  click.initClick(config, { S, find: currentTarget, act: interact, hands: [camps.byHand] });
+  keysUi.initKeys(config, story_data, { S, showMsg: panels.showMsg, mobile: onMobile, actions: { openLog: panels.openLog, openChart: chart.openChart, transmit: () => homeward.write() } });
+
 
   // THE CLOCK STARTING AND THE MANIFEST ARRIVING ARE ONE EVENT. Vantaa's last entry
   // is where both come from, and routing the backstop through the same path is the
@@ -341,7 +346,7 @@ function init() {
   lamps.initLamps(config, { THREE, scene, S, sound }); lamps.buildLamps();     // no draws
   crossing.initCrossing(config, story_data, { S, fire, sound, scene, figure: opening.figure, crumble: traces.crumble, gather: traces.gather, say: traces.sayNow, file: story.file, ashen: gone => { jungle.ashen(gone); grass.away(true); }, refresh: () => { grass.away(false); clock.fresh(); jungle.ashen(false, true); fire.clearAir(); } }); crossing.buildCrossing();     // no draws
   surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.sayNow, finish: panels.finishSurvey, unearth: story.unearth }); surveys.buildSurveys();                    // no draws
-  camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, showMsg: panels.showMsg, unlock: discs.unlock }); camps.buildCamps();                       // no draws
+  camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, showMsg: panels.showMsg, unlock: discs.unlock, cam }); camps.buildCamps();                       // no draws
   parting.initParting(config, story_data, { THREE, scene, S, sound, say: traces.say, figure: opening.figure, file: story.file }); parting.buildParting();                      // no draws
   air.initAir(config, { THREE, scene }); air.buildAir();       // no draws
   fire.initFire(config, { THREE, scene });
@@ -357,8 +362,8 @@ function currentTarget() {
   return story.targetReadable() || surveys.targetSurvey() || camps.targetCamp() || parting.targetParting() || homeward.targetHome() || discs.targetDisc() || traces.targetTrace();
 }
 // ref 781-788
-function interact() {
-  const t = currentTarget();
+function interact(given) {
+  const t = given && given.k ? given : currentTarget();        // by click, it may be something he is not quite facing
   if (!t) { hud.toast(story_data.toasts.nothingHere, 1500); return; }
   rig.reachOut();
   if (t.k === "survey") return surveys.doSurvey(t.o);
@@ -432,7 +437,7 @@ function animate() {
     discs.updateDiscs(dt);
     homeward.updateHomeward(dt);
     camp.updateCamp(dt); surveys.updateSurveys(dt); camps.updateCamps(dt); parting.updateParting(Math.min(.25, real));
-    worn.updateWorn(Math.min(.25, real)); notes.updateNotes(Math.min(.25, real)); mirror.updateMirror(Math.min(.25, real)); lamps.updateLamps(dt); crossing.updateCrossing(Math.min(.25, real));
+    keysUi.updateKeys(real); worn.updateWorn(Math.min(.25, real)); notes.updateNotes(Math.min(.25, real)); mirror.updateMirror(Math.min(.25, real)); lamps.updateLamps(dt); crossing.updateCrossing(Math.min(.25, real));
     save.updateSave(Math.min(.25, real));
     manT += dt; if (manT > config.timing.manifestRefreshInterval) { manT = 0; hud.renderManifest(); } // ref 1149
   }

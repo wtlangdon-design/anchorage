@@ -81,3 +81,14 @@ def tex(name, a, diff, alpha=None, nor=None, size=1024, gain=1, box=None, q=82):
     im = im.resize((size, size), Image.LANCZOS); im.save(f"{OUT}/{name}.webp", quality=q, method=6, alpha_quality=85, exact=False)
     if nor: Image.open(f"{d}/textures/{nor}").convert("RGB").resize((size // 2, size // 2), Image.LANCZOS).save(f"{OUT}/{name}_nor.webp", quality=80, method=6)
 rad = lambda m: float(np.hypot(m["p"][:, 0], m["p"][:, 2]).max())
+
+def alive(m, a, pic, least=.17):      # without its dead leaves: on a bank they stand straight out from it, like planks
+    im = np.asarray(Image.open(next(p for p in (f"{SRC}/{a}/textures/{pic}", f"{SRC}/{a}/{pic}") if os.path.exists(p))).convert("RGB")) / 255.; H, W = im.shape[:2]; n = len(m["p"]); par = list(range(n)); seen = {}
+    def top(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for i, p in enumerate(map(tuple, np.round(m["p"], 5))): par[top(i)] = top(seen.setdefault(p, i))
+    F = m["i"].reshape(-1, 3)
+    for a_, b_, c_ in F: par[top(a_)] = top(b_); par[top(b_)] = top(c_)
+    root = np.array([top(i) for i in range(n)]); col = im[(m["u"][:, 1] % 1 * (H - 1)).astype(int), (m["u"][:, 0] % 1 * (W - 1)).astype(int), 1]; dead = {r for r in set(root) if col[root == r].mean() < least}; print("dead leaves", len(dead), "of", len(set(root)))
+    keep = np.array([r not in dead for r in root]); new = np.cumsum(keep) - 1; f = F[keep[F[:, 0]]]; return {k: (new[f].reshape(-1).astype(m["i"].dtype) if k == "i" else v[keep]) for k, v in m.items() if v is not None}
