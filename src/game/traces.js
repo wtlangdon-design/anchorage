@@ -11,12 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=48";
-import { cutout } from "../world/plants.js?v=48";
-import { laneCentre, surface } from "../world/floor.js?v=48";
-import { stalk } from "./gates.js?v=48";
+import { wear, stir, groan } from "./worn.js?v=49";
+import { cutout } from "../world/plants.js?v=49";
+import { laneCentre, surface } from "../world/floor.js?v=49";
+import { stalk } from "./gates.js?v=49";
 
-import { before } from "./mirror.js?v=48";
+import { before } from "./mirror.js?v=49";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 

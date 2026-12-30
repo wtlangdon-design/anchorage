@@ -11,9 +11,9 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head; any step gets him up. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=48";
-import { did } from "./mirror.js?v=48";
-import { write } from "../world/hand.js?v=48";
+import { wear, stir } from "./worn.js?v=49";
+import { did } from "./mirror.js?v=49";
+import { write } from "../world/hand.js?v=49";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, eating = false, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null, drop = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = eating = false; S.seat = null; S.sit = S.jolt = 0; }
@@ -106,7 +106,7 @@ function* laid(){
   for(let i = 0; i < 3; i++){ play("count", { pan: eyes(ru.sits).pan, gain: .4 + i * .15, rate: .88 }); yield 1.0; } play("stool", { pan: eyes(ru.sits).pan, gain: 1.2 }); S.jolt = .3; yield till(() => eyes(ru.sits).aim < C.unseen, 2.4); if(eyes(ru.sits).aim >= C.unseen){ shut(() => show(ru)); yield .35; } else show(ru); play("creak", { pan: eyes(ru.sits).pan }); ru.look = "him"; base = .46; yield till(() => eyes(ru.g).aim > .72, 6); fear = Math.max(fear, .8); play("gasp", { gain: .7 }); yield 1.2; say(L.second); yield 3.4;
   // and the other two. She is standing over the table; and then she is sitting at it, as if she had always been
   { const [x, z] = on(0, -seats.find(s => s.laid).side * (C.seatAt - .04)); shut(() => { stand(va, x, z); show(va, va.stands); va.look = "him"; show(li); li.look = "him"; }); yield .33; yield till(() => see(x, z).aim > .5, 12); fright(1); yield 1.15; shut(() => { show(va); }); play("stool", { pan: eyes(va.sits).pan }); }
-  if(sound) sound.drone("sup_bed", C.level.bed, 4); base = .55; yield 1.8; say(L.all); folk.forEach(f => { f.look = "plate"; }); yield 2.6; eating = true; yield 2.2; say(L.eat); yield 5.2;
+  if(sound) sound.drone("sup_bed", C.level.bed, 4); base = .55; yield 1.8; say(L.all); folk.forEach(f => { f.look = "plate"; }); yield 2.6; eating = true; yield 2.2; say(L.eat); yield 9;
   // he asks. All the noise stops at once
   yield* ask(T.asks.who, L.who); eating = false; yield 1.6; for(const f of [li, ra, va, ru]){ f.look = "him"; f.g.hold = 0; play("creak", { pan: eyes(f.g).pan, gain: .5, rate: 1.5 }); yield .55; } play("whisper0"); yield 3.6;
   yield* ask(T.asks.crew, L.crew); yield 2.7; knock(va); fear = Math.max(fear, .75); yield 2.0; say(L.yes); yield 3.4;

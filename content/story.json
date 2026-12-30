@@ -1162,7 +1162,8 @@
           "“All right. All right. I'm sitting down. I'm just sitting here.”"
         ],
         "eat": [
-          "They are eating. There are only leaves on the plates."
+          "Spoons, scraping. There are only leaves on the plates.",
+          "“You've still got your helmets on.”"
         ],
         "who": "“Who are you?”",
         "crew": "“Are you the Meridian's crew?”",
@@ -1290,7 +1291,7 @@
       "title": "Supper",
       "body": [
         "There was a table with a place laid, and I sat down. I do not know why I did that. It looked as if somebody was late.",
-        "Four people came and ate with me. I did not see one of them arrive. I looked away, and then they were there.",
+        "Four people came and sat down to supper with me. I did not see one of them arrive. I looked away, and then they were there. They had spoons, and leaves on their plates, and not one of them took a helmet off. I do not think they remember what supper is for. They only remember that they come.",
         {
           "needs": "P. RAMAN — year 24",
           "text": "One of them sat at Raman's name. I have stood at Raman's grave."

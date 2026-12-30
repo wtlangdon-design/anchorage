@@ -7,14 +7,14 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=48";
-import { laneCentre, surface } from "../world/floor.js?v=48";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=48";
-import { ask } from "../world/lamp.js?v=48";
-import { thing } from "../world/plants.js?v=48";
-import { write } from "../world/hand.js?v=48";
-import * as table from "./supper.js?v=48";
-import { clearing } from "./traces.js?v=48";
+import { did } from "./mirror.js?v=49";
+import { laneCentre, surface } from "../world/floor.js?v=49";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=49";
+import { ask } from "../world/lamp.js?v=49";
+import { thing } from "../world/plants.js?v=49";
+import { write } from "../world/hand.js?v=49";
+import * as table from "./supper.js?v=49";
+import { clearing } from "./traces.js?v=49";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
