@@ -5,12 +5,12 @@
 // back eight hundred times, and there is still enough of her to lie down, and to pour two.
 //
 // config.homeward.camp says where. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=47";
-import { ask } from "../world/lamp.js?v=47";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=47";
-import { lay } from "./camps.js?v=47";
-import { clearing, crumble, sayNow } from "./traces.js?v=47";
-import { did } from "./mirror.js?v=47";
+import { laneCentre, surface } from "../world/floor.js?v=48";
+import { ask } from "../world/lamp.js?v=48";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=48";
+import { lay } from "./camps.js?v=48";
+import { clearing, crumble, sayNow } from "./traces.js?v=48";
+import { did } from "./mirror.js?v=48";
 
 let THREE, scene, S, C, at = null, steam = null, walls = [], third = null, sound, figure, file, T, near = 0, away = 0, looked = 0, stage = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 2.7) * 43758.5453; return v - Math.floor(v); };
@@ -58,7 +58,7 @@ export function buildCamp(){
   const stool = (x, z, r) => { add(g, new THREE.CylinderGeometry(.17, .17, .04, 24), K.wood, x, .46, z); for(let i = 0; i < 3; i++){ const a = i * 2.09 + r; add(g, new THREE.CylinderGeometry(.014, .014, .47, 6), K.metal, x + Math.cos(a) * .13, .23, z + Math.sin(a) * .13, Math.sin(a) * .16, 0, -Math.cos(a) * .16); } }; stool(tx - .55, tz + .78, 0); stool(tx + .22, tz + 1.02, 1);
 
   // over the bed, the same clearing, seven times
-  for(let i = 0; i < 7; i++){ const a = .52 + (i % 2) * .30 + h(i + 30) * .05, x = -3.05 + i * .40, t = new THREE.CanvasTexture(clearing(i + 2, false)); t.encoding = THREE.sRGBEncoding; const w = new THREE.Group(); w.position.set(x, SILL + Math.sin(a) * (R - .10), -Math.cos(a) * (R - .10)); w.rotation.set(a, 0, (h(i + 40) - .5) * .12); g.add(w); add(w, new THREE.PlaneGeometry(.36, .28), new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, shininess: 3 }), 0, 0, 0); }
+  for(let i = 0; i < 7; i++){ const a = .52 + (i % 2) * .30 + h(i + 30) * .05, x = -3.05 + i * .40, t = clearing(i + 2), w = new THREE.Group(); w.position.set(x, SILL + Math.sin(a) * (R - .10), -Math.cos(a) * (R - .10)); w.rotation.set(a, 0, (h(i + 40) - .5) * .12); g.add(w); add(w, new THREE.PlaneGeometry(.36, .28), new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, shininess: 3 }), 0, 0, 0); }
   // THE COUNT. Four strokes a night, for a great many nights. Look for the ones that are not.
   { const c = document.createElement("canvas"); c.width = 512; c.height = 384; const q = c.getContext("2d"); q.fillStyle = "#4d4438"; q.fillRect(0, 0, 512, 384); for(let i = 0; i < 90; i++){ q.strokeStyle = `rgba(20,14,8,${.05 + h(i) * .12})`; q.beginPath(); const y = h(i + 100) * 384; q.moveTo(0, y); q.lineTo(512, y + (h(i + 200) - .5) * 12); q.stroke(); } q.strokeStyle = "rgba(226,214,186,.82)"; q.lineCap = "round"; let k = 0; for(let r = 0; r < 9; r++) for(let i = 0; i < 9; i++, k++){ const n = k === 38 || k === 59 ? 5 : k > 74 ? 0 : 4; for(let j = 0; j < n; j++){ const x = 26 + i * 54 + j * 8, y = 24 + r * 39; q.lineWidth = j === 4 ? 3.2 : 2.1 + h(k * 5 + j) * .8; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 3, y); q.lineTo(x + (h(k + j * 9) - .5) * 4, y + 23 + h(k + j) * 4); q.stroke(); } }
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; const m = new THREE.MeshPhongMaterial({ map: t, shininess: 4 }); add(g, new THREE.BoxGeometry(1.0, .75, .03), [K.wood, K.wood, K.wood, K.wood, m, K.wood], tx - .05, 1.42, -R + .50, -.30, 0, 0); }

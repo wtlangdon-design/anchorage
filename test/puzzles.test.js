@@ -1,5 +1,5 @@
 // Every puzzle has an answer, it has only one, and there is something said when he gets it.
-import { readFileSync } from "fs"; import { fileURLToPath } from "url"; import { dirname, join } from "path";
+import { readFileSync, existsSync } from "fs"; import { fileURLToPath } from "url"; import { dirname, join } from "path";
 const here = dirname(fileURLToPath(import.meta.url)), read = f => JSON.parse(readFileSync(join(here, "../content", f), "utf8")), c = read("config.json"), s = read("story.json"); let bad = 0; const ok = (n, v, x = "") => { console.log(`  ${v ? "ok" : "FAIL"}: ${n} ${x}`); if(!v) bad++; };
 const Q = c.surveys, P = c.camps_, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 ok("one core matches the bank, and it is the one that counts", Q.soil.cores.filter(k => same(k, Q.soil.bank)).length === 1 && same(Q.soil.cores[Q.soil.answer], Q.soil.bank));
@@ -17,5 +17,5 @@ ok("two nights of five, inside the tally", P.c4.five.length === 2 && P.c4.five.e
   ok("one plate too many, and it is laid for somebody dead", P.c4.places.filter(p => p[2]).length === 1 && dead.includes(P.c4.places.find(p => p[2])[0])); }
 { const t = c.surveys.season, est = t.gauges[2].reads - 6; ok("the finding gives the temperature the right gauge gives", est === t.gauges[t.answer].reads && s.sites.season.finding.includes("fifty-five")); }
 for(const id of ["c2", "c3", "c4"]) ok(`${id}'s log is locked until then`, c.discs[id].locked === true && !!s.camps_[id].right);
-{ const P4 = P.c4.places, U = c.supper; ok("one place he can sit in that is nobody's", P4.filter(p => p[2] && !p[1]).length === 1 && U.looks.length === P4.filter(p => p[1]).length); ok("her log is on her plate, and she comes for it", !!P4.find(p => p[0] === P.c4.hers && p[1])); ok("they come one at a time, and stay a while after they look at him", U.apart > U.walks && U.stays > U.turns + 5); }
+{ const P4 = P.c4.places, U = c.supper; ok("one place he can sit in that is nobody's", P4.filter(p => p[2] && !p[1]).length === 1 && P4.every(p => p[0] === "DEMIR" || U.people[p[0]]) && new Set(Object.values(U.people).map(p => p.look)).size === 5); ok("her log is on her plate, and she comes for it", !!P4.find(p => p[0] === P.c4.hers && p[1])); ok("each of the four comes for their place differently, and has something said to them", P4.filter(p => p[1]).every(p => s.camps_.c4.wrong[p[0]])); ok("every sound at the table exists and has a level", U.sounds.every(n => existsSync(new URL("../assets/audio/" + n + ".mp3", import.meta.url)) && U.level[n.replace("sup_", "").replace(/\d+$/, "")] > 0)); }
 process.exit(bad ? 1 : 0);

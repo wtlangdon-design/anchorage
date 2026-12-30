@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=47";
+import * as slide from "./slide.js?v=48";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -144,6 +144,8 @@ export function updateCamera(dt){
   if(drawn) cam.position.y=Math.max(cam.position.y,drawn(S.px,S.pz)+camCfg.clear);
   const tilt=Math.cos(S.camPitch),dir=new THREE.Vector3(Math.cos(S.camYaw)*tilt,-Math.sin(S.camPitch),-Math.sin(S.camYaw)*tilt);
   cam.lookAt(cam.position.clone().add(dir));
+  // a start: his head jerks and settles. It never changes where he is looking
+  if(S.jolt>.01){const j=S.jolt*S.jolt,w=(S.animT||0)*1;cam.rotateZ(Math.sin(w*47)*camCfg.jolt*j);cam.position.y+=Math.sin(w*61+1)*camCfg.jolt*.5*j;}
   slide.dress(dt); S.sit=(S.sit||0)+((S.seat&&!S.seat.up?1:0)-(S.sit||0))*(1-Math.exp(-dt*config.player.seat.ease));
   // Arms rest low and out of frame; the scanner comes up while surveying.
   if(setHandPose) setHandPose(S.surveying ? 1 : 0, S.bob, k, S.camYaw);

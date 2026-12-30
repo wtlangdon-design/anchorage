@@ -37,9 +37,14 @@ logs locked until what is lying about in the camp has been read properly (`game/
 answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
 (`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
 
-**Camp four is a supper, not a lock** (`game/supper.js`). Six names are cut in the table, two struck out, and a place is laid at a dead man's.
-He may sit anywhere. In somebody's place, they come and stand behind him; in the laid one the four who are left come and sit down with him,
-only where he is not looking, and then they are gone, Vantaa's log is on her plate, and the tally has one more night, with five. Nobody says so.
+**Camp four is a supper, not a lock** (`game/supper.js`). Six names are cut in the table, two struck out, and a place is laid at Okonkwo's, who is dead.
+In a place that is somebody's, that person comes for it, each in a different way. In the laid one the other four come, only where he is not looking. He asks them
+three things out loud; they answer by knocking. Then they count, one knock each, and wait for his. When he gets up Okonkwo is behind him, and he writes a page about it.
+Its sounds do not go through `duck` (which is nearly shut while the jungle is hushed): use `sound.play`. He speaks here, in quotation marks, and is never answered in words.
+
+**The crew never work it out.** Each recording has one wrong thing in it, said in passing, and they draw the wrong conclusion (a joke, no sleep, each other). Only Lindqvist
+tested it, and only the last record says so, long after the fire. No recording states the rule or wonders who is the original. If a log's words change, press the voice again (`tools/voice/crew.py`).
+**Raman's drawings** (`assets/drawings`, `tools/drawings`) are of a real place, the trail just below camp four.
 
 **The fire goes over him once** (`game/crossing.js`), at the foot of the long drop, where he cannot die of it: a wall of flame, black
 in every direction, and then it all grows back round him in about a minute, and a person with it. **The report in the shelter says

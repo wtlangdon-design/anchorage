@@ -11,12 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=47";
-import { cutout } from "../world/plants.js?v=47";
-import { laneCentre, surface } from "../world/floor.js?v=47";
-import { stalk } from "./gates.js?v=47";
+import { wear, stir, groan } from "./worn.js?v=48";
+import { cutout } from "../world/plants.js?v=48";
+import { laneCentre, surface } from "../world/floor.js?v=48";
+import { stalk } from "./gates.js?v=48";
 
-import { before } from "./mirror.js?v=47";
+import { before } from "./mirror.js?v=48";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -113,18 +113,11 @@ function cutBoard(config){
   const face = new THREE.MeshPhongMaterial({ map: t, specular: 0x181410, shininess: 10, emissive: 0x2c241a, emissiveMap: t }), b = new THREE.Mesh(new THREE.BoxGeometry(.98, .61, .035), [wood, wood, wood, wood, face, wood]); b.position.y = 1.12; b.castShadow = b.receiveShadow = true; o.add(b); scene.add(o);
 }
 
-// Raman's clearing, the nth time. last: with somebody in it.
-export function clearing(n, last){
-  const c = document.createElement("canvas"); c.width = 384; c.height = 296; const g = c.getContext("2d"), r = (a, b) => (hash(a + n * 17, b) - .5);
-  g.fillStyle = "#cfc4a6"; g.fillRect(0, 0, 384, 296); for(let i = 0; i < 260; i++){ g.fillStyle = `rgba(${90 + hash(i, n) * 60},${74 + hash(i, n) * 40},40,.05)`; g.beginPath(); g.arc(hash(i, n + 3) * 384, hash(i, n + 5) * 296, 4 + hash(i, 9) * 26, 0, 7); g.fill(); }
-  g.strokeStyle = "rgba(34,29,24,.82)"; g.lineCap = "round"; const line = (pts, w) => { g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x + r(i, x) * 3, y + r(i, y) * 3) : g.moveTo(x, y)); g.stroke(); };
-  const hz = 150 + r(1, 1) * 26; line([[14, hz], [110, hz - 8 + r(2, 1) * 14], [200, hz + 4], [300, hz - 6], [372, hz + 2]], 1.6);
-  for(let i = 0; i < 9; i++){ const x = 26 + i * 41 + r(i, 7) * 22, big = Math.abs(i - 4) / 4, y = hz + 14 + big * 56, t = 22 + big * 14 + r(i, 3) * 10; if(Math.abs(i - 4) < 1.1) continue; line([[x, y], [x + r(i, 5) * 10, 18 + r(i, 6) * 16]], 2 + big * 4); line([[x + 4 + big * 3, y], [x + 4 + r(i, 5) * 10, 20 + r(i, 6) * 16]], 1.2); for(let k = 0; k < 7; k++) line([[x, 34 + r(k, i) * 20], [x + (k - 3) * t * .42, 46 + Math.abs(k - 3) * 10 + r(k, i + 4) * 14]], 1.1); }
-  for(let i = 0; i < 46; i++){ const x = 10 + hash(i, n + 20) * 364, y = hz + 26 + hash(i, n + 21) * 104; line([[x, y], [x + r(i, 11) * 14, y - 8 - hash(i, 12) * 14]], .9); }
-  line([[150 + r(3, 3) * 14, 290], [176, hz + 40], [192, hz + 8]], 1.4); line([[250 + r(4, 3) * 14, 290], [214, hz + 40], [200, hz + 8]], 1.4);
-  if(last){ const x = 197, y = hz + 34; g.fillStyle = "rgba(30,25,20,.92)"; g.beginPath(); g.ellipse(x, y - 49, 7.5, 8.5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 10, y - 38); g.quadraticCurveTo(x, y - 44, x + 10, y - 38); g.lineTo(x + 8, y - 16); g.lineTo(x + 7, y + 4); g.lineTo(x + 2, y + 4); g.lineTo(x, y - 14); g.lineTo(x - 2, y + 4); g.lineTo(x - 7, y + 4); g.lineTo(x - 8, y - 16); g.closePath(); g.fill(); g.fillRect(x - 13, y - 36, 4, 22); g.fillRect(x + 9, y - 36, 4, 22); g.fillStyle = "#cfc4a6"; g.fillRect(x - 5, y - 53, 10, 6); g.fillRect(x - 4, y - 31, 8, 5); }
-  return c;
-}
+// Raman's clearing, the nth time (assets/drawings, made by tools/drawings/draw.py). It is a real place: the trail just
+// below camp four, which he walks into straight after. 0 to 10 are on the stakes and there is somebody in the last of
+// them; 11 to 13 are at camp four, and in those somebody is getting nearer.
+const sheets = {};      // each is on show in more than one place and only wants loading once
+export function clearing(n){ if(sheets[n]) return sheets[n]; const t = sheets[n] = new THREE.TextureLoader().load(`assets/drawings/${String(n).padStart(2, "0")}.jpg${new URL(import.meta.url).search}`); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
 
 /* ------------------------------------------------------------ the drawings ---
    Eleven of them, on stakes. The same clearing each time, and never quite. */
@@ -133,10 +126,9 @@ function pinDrawings(){
   const wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), stake = new THREE.CylinderGeometry(.022, .030, 1.5, 6), sheet = new THREE.PlaneGeometry(.60, .46, 6, 4);
   { const q = sheet.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, .035 * Math.sin(q.getX(i) * 6 + 1) + .02 * Math.sin(q.getY(i) * 9)); sheet.computeVertexNormals(); }
   for(let n = 0; n < D.count; n++){
-    const c = clearing(n, n === D.count - 1), r = (a, b) => (hash(a + n * 17, b) - .5);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+    const t = clearing(n), r = (a, b) => (hash(a + n * 17, b) - .5);
     const x = D.x + n * D.every, z = laneCentre(x) + D.off + r(8, 8) * .3, y = surface(x, z), post = new THREE.Group(); post.position.set(x, y, z); post.rotation.set(r(5, 9) * .16, D.turn + r(6, 9) * .25, r(7, 9) * .16);
-    const st = new THREE.Mesh(stake, wood); st.position.y = .62; st.castShadow = true; post.add(st); const sh = new THREE.Mesh(sheet, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, specular: 0x111111, shininess: 4, emissive: 0x2a2418, emissiveMap: t })); sh.position.set(0, 1.16, .035); sh.castShadow = sh.receiveShadow = true; post.add(sh); scene.add(post);
+    const st = new THREE.Mesh(stake, wood); st.position.y = .62; st.castShadow = true; post.add(st); const sh = new THREE.Mesh(sheet, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, specular: 0x111111, shininess: 4, color: 0xb0a998, emissive: 0x1c1a16, emissiveMap: t })); sh.position.set(0, 1.16, .035); sh.castShadow = sh.receiveShadow = true; post.add(sh); scene.add(post);
   }
 }
 

@@ -7,14 +7,14 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=47";
-import { laneCentre, surface } from "../world/floor.js?v=47";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=47";
-import { ask } from "../world/lamp.js?v=47";
-import { thing } from "../world/plants.js?v=47";
-import { write } from "../world/hand.js?v=47";
-import * as table from "./supper.js?v=47";
-import { clearing } from "./traces.js?v=47";
+import { did } from "./mirror.js?v=48";
+import { laneCentre, surface } from "../world/floor.js?v=48";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=48";
+import { ask } from "../world/lamp.js?v=48";
+import { thing } from "../world/plants.js?v=48";
+import { write } from "../world/hand.js?v=48";
+import * as table from "./supper.js?v=48";
+import { clearing } from "./traces.js?v=48";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -128,12 +128,12 @@ function supper(t, K){
   for(const s of [-1, 1]){ for(const z of [-1, 1]) add(t, new THREE.BoxGeometry(.07, .74, .07), K.wood, s * .93, .345, z * .33, z * .12); add(t, new THREE.BoxGeometry(.05, .09, .8), K.wood, s * .93, .62, 0); } add(t, new THREE.BoxGeometry(1.86, .07, .05), K.wood, 0, .30, 0);
   const dish = (x, z, clean) => { const g = new THREE.Group(); g.position.set(x, top, z); t.add(g); add(g, turned([[0, .006], [.072, .006], [.092, .013], [.106, .021], [.128, .024], [.130, .021], [.106, .015], [.085, .002], [0, 0]]), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.129, .0028, 6, 48), rim, 0, .0232, 0, Math.PI / 2);
     if(!clean) for(let i = 0; i < 3; i++){ const lf = add(g, new THREE.CircleGeometry(.022 + h(i + x) * .02, 5), new THREE.MeshPhongMaterial({ color: [0x4a3318, 0x5e4a1e, 0x33250f][i], side: THREE.DoubleSide, shininess: 4 }), (h(i + x * 3) - .5) * .11, .013 + i * .002, (h(i + z * 7) - .5) * .11, -Math.PI / 2 + .15, 0, i); lf.scale.y = .5; } };
-  const cup = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
-  const spoon = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
+  const loose = [], cup = (x, z, a, who) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); g.userData.cup = who; loose.push(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
+  const spoon = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); loose.push(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
   lay(t, "jug", -.38, top, .02, .7, .9); lay(t, "thermos", .40, top, -.03, 2.4, .95);
-  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
-    const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.70 + h(i) * .16)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
-  table.lay(t, P.map((p, i) => [p[0], !!p[1], !!p[2], X(i), near(i)]));
+  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6, p[0]); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
+    const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.79 + h(i) * .05)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
+  table.lay(t, P.map((p, i) => [p[0], !!p[1], !!p[2], X(i), near(i)]), loose);
   { const i = P.findIndex(p => p[0] === C.c4.hers), v = V(X(i), top + .032, near(i) * .235).applyMatrix4(t.matrixWorld); rest("c4", v.x, v.y, v.z); }
 }
 function buildFour(){
@@ -141,14 +141,18 @@ function buildFour(){
   // one mark for each of them, every night. Ten nights to a row, in fives; the number is the first night in it.
   // On two of the nights there is one mark too many, and it is not in the same hand. After he has sat with them there is
   // one more night, and it has five
-  tally = planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights + (done.c4 ? 1 : 0)) break; const n = k > c.nights || c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }); add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, tally, K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
+  tally = planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights + (done.c4 || scored ? 1 : 0)) break; const n = k > c.nights || c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }); add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, tally, K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
   spot(c.x, 5.6, 2.2, T.c4.promptClue, () => say(done.c4 ? T.c4.clueAfter : T.c4.clue)); 
   supper(put(c.x - 3.9, 4.75, .22), K); spot(c.x - 3.9, 4.4, 2.3, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places());
-  for(let i = 0; i < 3; i++){ const q = put(c.x + 3.6 + i * .5, 5.4 + i * .3, Math.PI - .3), tx = new THREE.CanvasTexture(clearing(i + 7, false)); tx.encoding = THREE.sRGBEncoding; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, 0); add(q, new THREE.PlaneGeometry(.48, .37), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, emissive: 0x1c1812, emissiveMap: tx }), 0, 1.15, .03); }
+  const curl = () => { const p = new THREE.PlaneGeometry(.60, .45, 10, 6), a = p.attributes.position; for(let i = 0; i < a.count; i++) a.setZ(i, .016 * Math.sin(a.getX(i) * 7 + 1) + .05 * Math.pow(Math.max(0, -a.getY(i) / .225), 3) * (.4 + a.getX(i))); p.computeVertexNormals(); return p; };
+  for(let i = 0; i < 3; i++){ const q = put(c.x + 3.45 + i * .68, 5.55 + i * .10, Math.PI + .42), tx = clearing(i + 11); q.rotation.z = (h(i + 3) - .5) * .10; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, -.02); const s = add(q, curl(), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, color: 0xa39c8c, specular: 0x050505, shininess: 2, emissive: 0x1c1a16, emissiveMap: tx }), 0, 1.18, .02); s.rotation.z = (h(i + 13) - .5) * .09; for(const d of [-.21, .20]) add(q, new THREE.CylinderGeometry(.006, .006, .02, 8), K.metal, d, 1.375, .035, Math.PI / 2); }
+  spot(c.x + 4.1, 5.2, 2.2, T.c4.promptDrawings, () => say(T.c4.drawings));
 }
 // They have gone, and it is written down.
 export function supperOver(){ if(done.c4) return; done.c4 = true; unlock("c4"); spots.forEach(q => { if(q.label === T.c4.promptTable) q.told = true; }); if(tally) tally.userData.again(); if(sound) sound.cue("find"); setTimeout(() => say(T.c4.right), 2600); }
-let tally = null;
+let tally = null, scored = false;
+// The fifth mark goes up while they are all still sitting there. Returns where the board is.
+export function markSupper(){ scored = true; if(tally) tally.userData.again(); const [x, z] = at(C.c4.x, 6.4); return { x, z }; }
 export function buildCamps(){ if(!C || typeof document === "undefined") return; buildTwo(); buildThree(); buildFour(); }
 
 /* ------------------------------------------------------------------- locks --- */
@@ -171,7 +175,7 @@ function three(){
 }
 export function targetCamp(){
   // sitting at the table: nothing is offered while they are there, and afterwards what is on the plate comes first
-  if(S.seat){ if(S.seat.up || table.quietly() || waiting()) return null; return { k: "work", o: { act: table.rise, x: S.px, z: S.pz }, label: T.c4.promptUp }; }
+  if(S.seat){ if(S.seat.up) return null; { const a = table.asks(); if(a) return { k: "work", o: a, label: a.label }; } if(table.quietly() || waiting()) return null; return { k: "work", o: { act: table.rise, x: S.px, z: S.pz }, label: T.c4.promptUp }; }
   let best = null, bd = Infinity; for(const q of spots){ if(q.told || q.id && done[q.id]) continue; const dx = q.x - S.px, dz = q.z - S.pz, d = Math.hypot(dx, dz); if(d > q.r) continue; const f = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1); if(d > .8 && f < .55) continue; const w = d - f * 1.5 - (q.id ? .6 : 0); if(w < bd){ bd = w; best = q; } } return best && { k: "work", o: best, label: best.label }; }
 export function doCamp(q){ q.act(); }
 export function near(){ if(!C) return null; for(const id of ID) if(!done[id] && Math.hypot(C[id].x - S.px, laneCentre(C[id].x) - S.pz) < C.hold.within) return C[id].x - C.hold.back; return null; }

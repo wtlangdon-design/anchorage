@@ -23,8 +23,8 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
-import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=47";
-import { grime } from "../player/grime.js?v=47";
+import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=48";
+import { grime } from "../player/grime.js?v=48";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }
@@ -308,7 +308,7 @@ export function figure(o = {}){
   if(o.ruin){ for(const [k, c] of [["cloth", 0x8c8373], ["glove", 0x5e574b], ["boot", 0x5d5546], ["strap", 0x2c241a], ["hard", 0x8d8676], ["metal", 0x55534e], ["blue", 0x232a38]]) M[k].color.copy(lin(c)); M.visor = std(0x07090a, { roughness: .35, metalness: .1 }); M.read = std(0x120806, { roughness: .6 }); }
   if(o.ruin && G_){ if(!linen){ linen = new THREE.TextureLoader().load("assets/textures/linen_nor.jpg"); linen.wrapS = linen.wrapT = THREE.RepeatWrapping; linen.repeat.set(5, 5); }
     for(const k of ["cloth", "glove", "boot", "strap", "hard", "blue"]){ if(k !== "hard"){ M[k].normalMap = linen; M[k].normalScale.set(1, 1); } grime(M[k], G_, null, o.pose === "stand" ? 0 : .85); } }
-  g.visor = { material: M.visor }; g.cloth = M.cloth; g.pose = o.pose || "stand";
+  g.visor = { material: M.visor }; g.cloth = M.cloth; g.kinds = new Map(Object.entries(M).map(([k, m]) => [m, k])); g.pose = o.pose || "stand";
   g.ready = suitFile(o.pose || "stand").then(f => { head.position.set(...f.neck);
     f.parts.forEach(p => { const m = new THREE.Mesh(p.geo.clone(), M[p.m]); m.castShadow = m.receiveShadow = p.m !== "read"; if(p.g === "head"){ m.position.set(-f.neck[0], -f.neck[1], -f.neck[2]); head.add(m); } else g.add(m); });
   }).catch(() => {});

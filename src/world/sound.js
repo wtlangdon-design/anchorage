@@ -263,6 +263,19 @@ export function scurry(gain, pan) { if (live()) try { burst(noise(1.6, 0.6, 0.02
 // One footfall that is not his, some way behind him.
 export function stepBehind(delay, gain) { if (!muted) try { lastSample = pick(A.foot.samples, lastSample); once(A.foot.samples[lastSample], { gain, delay, rate: 0.86, hz: 900, pan: 0 }); } catch (e) {} }
 
+/* ---------- for the supper (game/supper.js) ----------
+   While the jungle is hushed `duck` is all but shut, and everything that goes through it with it. These do not. */
+export const need = list => { if (ctx && !dead) for (const n of list) load(n).catch(() => {}); };
+export function play(name, o = {}) { if (live()) try { return once(name, { ...o, into: master }); } catch (e) {} return null; }
+export function fade(p, seconds) { stopPiece(p, seconds); }
+// nothing from the score for a while
+export function holdScore(seconds) { try { stopPiece(now_, 2.5); now_ = null; } catch (e) {} rest = seconds; }
+// one sound that goes on under everything until it is let go: how loud, and how long to get there
+let droning = null;
+export function drone(name, level, seconds) {
+  if (!ctx || dead) return; const go = () => { const t = ctx.currentTime, g = droning.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(Math.max(.0001, level), t + seconds); };
+  try { if (!droning && level > .001) { const p = once(name, { gain: .0001, into: master }); if (!p) return; p.s.loop = true; droning = p; } if (!droning) return; go(); if (level <= .001) { const p = droning; droning = null; p.s.stop(ctx.currentTime + seconds + .1); } } catch (e) {}
+}
 // Somebody speaking. Everything else gets out of the way until they have finished. Resolves
 // to { stop, level } or to nothing; `began` is told how long it is the moment it starts.
 export function voiceOver(name, began) {
