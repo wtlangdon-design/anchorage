@@ -539,7 +539,7 @@
     "threeFailedToLoad": "Could not load the 3D library from the network. Try reloading."
   },
   "traces": {
-    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook. A place with an \"entry\" puts a page in the logbook that he did not write; which one depends on which path he took at the fork (left is what he reads if HE went left). figures are the two people who are standing on the trail and go to ash, in order: call is what he says when he sees them, fall when they go, after a few seconds later. In quotation marks because he says it out loud.",
+    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook. A place with an \"entry\" puts a page in the logbook that he did not write; which one depends on which path he took at the fork (left is what he reads if HE went left). figures are the two people who are standing on the trail and go to ash, in order: call is what he says when he sees them, fall when they go, after a few seconds later. In quotation marks because he says it out loud. The second one's after has two endings: the last is used if he has also turned round and seen somebody behind him.",
     "logKind": "Trace",
     "arrive": {
       "lines": [
@@ -704,10 +704,20 @@
           "“Please.”"
         ],
         "after": [
-          "“That's two.”"
+          "“That's two.”",
+          "“That's three.”"
         ]
       }
-    ]
+    ],
+    "behindYou": {
+      "_note": "The first time he turns round and somebody is standing behind him. After that he says nothing to the ones behind.",
+      "call": [
+        "“How long have you been behind me?”"
+      ],
+      "fall": [
+        "“You could have said something.”"
+      ]
+    }
   },
   "gates": {
     "_note": "The wall of growth that has to be sung to. It sings the tune with one note wrong. meet: as he comes up to it. answer: once it has sung. copied: the first time he gives it back exactly what it sang. hint, tell: after a few wrong tries, then a few more. opened: when it gives way.",

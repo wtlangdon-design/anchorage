@@ -4,8 +4,8 @@
 // one, not from the first. So: a back that will not straighten, an arm that has gone on growing, a
 // head on the wrong way round, a helmet with no glass in it because there is nothing behind it to look
 // out. Nobody in the game says so. Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=51";
-let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
+import { did } from "./mirror.js?v=52";
+let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, brace, startle, say, T = null, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); }, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // stoop, lean: how far the back has gone, forward and sideways. arms: how long each has grown. neck: metres of it that
@@ -55,7 +55,7 @@ export function stir(g, dt, toX, toZ){
    stops when he stops. Now and then something is standing in the growth until he looks straight at
    it, and then it is gone the other way. And in a few places, if he turns round, there is somebody
    on the trail behind him, where he has just been. */
-export function initWorn(config, deps){ ({ THREE, S, sound, surface, laneCentre, scene, figure, crumble } = deps); C = config.worn; spots = []; next = C.shuffle.first; clock = 0; runner = null; }
+export function initWorn(config, deps){ ({ THREE, S, sound, surface, laneCentre, scene, figure, crumble, brace, startle, say, words: T } = deps); C = config.worn; spots = []; next = C.shuffle.first; clock = 0; runner = null; }
 export function buildWorn(){
   if(!C || typeof document === "undefined" || !figure) return; const L = LOOKS[C.runner];
   // three of it, one for each part of a stride; only one is ever there
@@ -76,8 +76,8 @@ export function updateWorn(dt){
       if(p.state === 1){ const a = aimAt(p.px, p.pz); show(0, p.px, p.pz, Math.atan2(S.px - p.px, S.pz - p.pz)); if(a.aim > C.dart.aim && a.d < C.dart.sees) p.seen += dt; if(p.seen > C.dart.seconds || a.d < C.dart.near || S.px > p.x - 1){ p.state = 2; p.t = 0; const out = Math.sign(p.off); p.vx = p.cross ? .28 : .62; p.vz = out * (p.cross ? -.96 : .78); if(sound) sound.scurry(C.dart.gain * cl(12 / a.d, .3, 1), a.pan); } }
       if(p.state === 2){ p.t += dt; if(p.t > probe.hold) probe.still = true; const v = C.dart.speed * Math.min(1, p.t * 5); p.px += p.vx * v * dt; p.pz += p.vz * v * dt; show(((p.t * C.dart.beat) | 0) % 4, p.px, p.pz, Math.atan2(p.vx, p.vz)); runner.forEach(g => { g.rotation.z = .12 * Math.sin(p.t * 14); }); if(p.t > C.dart.runs * (p.cross ? 1.25 : 1)){ p.state = 9; show(-1, 0, 0, 0); } } }
     else {
-      if(p.state === 0 && S.px > p.x){ const x = S.px - C.behind.back, a = aimAt(x, laneCentre(x)); if(a.aim < -.2){ p.g = figure({ pose: "stand", ruin: true }); p.g.position.set(x, surface(x, laneCentre(x)), laneCentre(x)); p.g.rotation.y = Math.PI / 2; scene.add(p.g); wear(p.g, p.look || 0); p.state = 1; if(sound) sound.shuffle(C.shuffle.gain, 0, 3); } }
-      else if(p.state === 1){ const q = p.g.position, a = aimAt(q.x, q.z); stir(p.g, dt, S.px - q.x, S.pz - q.z); if(a.aim > .93){ if(!p.seen){ did("behind"); if(sound) sound.moan(p.i % 6, C.moan, a.pan); } p.seen += dt; S.focusOn = .3; } if(p.seen > C.behind.seconds || p.seen && a.d < 9){ p.state = 9; crumble(p.g); } else if(a.d > C.behind.lost && a.aim < 0 || a.d > 60){ p.state = 9; scene.remove(p.g); } } } }
+      if(p.state === 0 && S.px > p.x){ const x = S.px - C.behind.back, a = aimAt(x, laneCentre(x)); if(a.aim < -.2){ p.g = figure({ pose: "stand", ruin: true }); p.g.position.set(x, surface(x, laneCentre(x)), laneCentre(x)); p.g.rotation.y = Math.PI / 2; scene.add(p.g); wear(p.g, p.look || 0); p.state = 1; if(brace) brace(); if(sound) sound.shuffle(C.shuffle.gain, 0, 3); } }
+      else if(p.state === 1){ const q = p.g.position, a = aimAt(q.x, q.z); stir(p.g, dt, S.px - q.x, S.pz - q.z); if(a.aim > .93){ if(!p.seen){ did("behind"); p.first = S.did && S.did.behind === 1; if(startle) startle(.6); if(p.first && T) say(T.call); if(sound) sound.moan(p.i % 6, C.moan, a.pan); } p.seen += dt; S.focusOn = .3; } if(p.seen > (p.first ? C.behind.firstSeconds : C.behind.seconds) || p.seen && a.d < 9 && !(p.first && p.seen < 1.5)){ p.state = 9; crumble(p.g); if(p.first && T){ say(T.fall); if(startle) startle(.5); } } else if(a.d > C.behind.lost && a.aim < 0 || a.d > 60){ p.state = 9; scene.remove(p.g); } } } }
 }
 // for the ones that stand on the trail (traces.js): once, as he gets near
 export const groan = (k, d, pan) => { if(sound && C && clock - called > 4){ called = clock; sound.moan(k % 6, C.moan * cl(14 / d, .25, 1), pan); } };

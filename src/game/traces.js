@@ -11,12 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=51";
-import { cutout } from "../world/plants.js?v=51";
-import { laneCentre, surface } from "../world/floor.js?v=51";
-import { stalk } from "./gates.js?v=51";
+import { wear, stir, groan } from "./worn.js?v=52";
+import { cutout } from "../world/plants.js?v=52";
+import { laneCentre, surface } from "../world/floor.js?v=52";
+import { stalk } from "./gates.js?v=52";
 
-import { before } from "./mirror.js?v=51";
+import { before } from "./mirror.js?v=52";
 let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -203,7 +203,7 @@ export function updateTraces(dt, cam){
   if(S.focusOn){ looking = S.focusOn; S.focusOn = 0; }
   let hush = 0, focus = looking > 0 ? 1 : 0; looking -= dt;
   // and he has something to say about it: he calls to them, and then they are not there to answer
-  for(const man of men){ const W = (T.figures || [])[men.indexOf(man)]; if(man.gone && man.after > 0 && (man.after -= dt) <= 0 && W) say(W.after); if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
+  for(const man of men){ const W = (T.figures || [])[men.indexOf(man)]; if(man.gone && man.after > 0 && (man.after -= dt) <= 0 && W) say([W.after[S.did && S.did.behind ? W.after.length - 1 : 0]]); if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
     if(!man.ready && d < F.range){ man.ready = true; if(brace) brace(); } man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
     if(man.g.visible){ stir(man.g, dt, -dx, -dz); if(!man.said && d < F.groan){ man.said = true; groan(F.look || 0, d, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); } }

@@ -2251,7 +2251,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-30 #51 · hello?",
+  "buildStamp": "BUILD 12-30 #52 · behind you",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3225,7 +3225,8 @@
     "behind": {
       "back": 12.5,
       "seconds": 1.9,
-      "lost": 36
+      "lost": 36,
+      "firstSeconds": 3.2
     },
     "spots": [
       {
