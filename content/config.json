@@ -609,7 +609,8 @@
         0.02
       ]
     },
-    "_speedNote": "Metres a second. A run is a heavy jog: he is in a suit and the gravity is 1.3. acceleration and deceleration: how quickly he gets up to speed and stops, per second. bobRate: how fast his feet go."
+    "_speedNote": "Metres a second. A run is a heavy jog: he is in a suit and the gravity is 1.3. acceleration and deceleration: how quickly he gets up to speed and stops, per second. bobRate: how fast his feet go.",
+    "backShare": 0.72
   },
   "gait": {
     "_note": "The elbow base bend of 0.30 rad is load-bearing. A straight arm reads as a robot. gait.test.js asserts it never goes below this.",
@@ -1234,11 +1235,13 @@
         "turn": -1.5708,
         "range": 60,
         "clear": 27,
-        "reach": 12,
-        "minSeconds": 1.0,
+        "reach": 9,
+        "minSeconds": 2.4,
         "hush": 44,
         "aim": 0.955,
-        "maxSeconds": 5
+        "maxSeconds": 6,
+        "look": 0,
+        "groan": 24
       },
       {
         "x": -748,
@@ -1247,11 +1250,13 @@
         "needsPath": true,
         "range": 60,
         "clear": 27,
-        "reach": 12,
-        "minSeconds": 1.0,
+        "reach": 9,
+        "minSeconds": 2.4,
         "hush": 42,
         "aim": 0.955,
-        "maxSeconds": 5
+        "maxSeconds": 6,
+        "look": 1,
+        "groan": 24
       }
     ],
     "drawings": {
@@ -1277,9 +1282,14 @@
       "seconds": 3.2
     },
     "ash": {
-      "_note": "What the figures are made of.",
-      "flakes": 9000,
-      "colour": "0x6a645a"
+      "_note": "What the figures are made of. flakes is how much dust; one in every `haze` of them hangs in the air instead of falling; wind is which way it goes, metres a second.",
+      "flakes": 16000,
+      "haze": 18,
+      "colour": "0x6e6552",
+      "wind": [
+        0.34,
+        0.16
+      ]
     }
   },
   "gates": {
@@ -2219,7 +2229,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-29 #43 · one ship",
+  "buildStamp": "BUILD 12-29 #44 · worn down",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2985,7 +2995,7 @@
     "_note": "The one time the fire goes over him (game/crossing.js), at the foot of the long drop. lip: the x of the edge it comes over. at: how far he has to have walked before it does. look, least, patience: seconds he has to look at it, the fewest it stands there, and the most it will wait for him to look. over: seconds from the edge to the far side. silence: seconds of nothing. man: metres to whoever comes back; gather: seconds they take. quicken: how the growth gathers speed; reach: metres it has to have covered before it is over. clear: [x, radius] of the open ground. down: seconds for it to come down the bank; short: metres short of him it stops, and stands. wide: how much bigger it is than anywhere else.",
     "lip": 447,
     "at": 503,
-    "look": 2.2,
+    "look": 2,
     "least": 8.5,
     "patience": 17,
     "over": 9,
@@ -3160,5 +3170,120 @@
       ]
     },
     "skylight": 1.42
+  },
+  "worn": {
+    "_note": "What eight hundred turns has done to the crew (game/worn.js). from, to: where along the trail any of this can happen. shuffle: feet in the leaves near him while he walks, every so many seconds; voice is how often one of them also tries to speak. dart: something standing in the growth, gone when he looks straight at it for `seconds` (or comes within `near`). behind: somebody on the trail `back` metres behind him, only there if he turns round. spots: x along the trail, off metres to the side; cross if it goes over the trail in front of him instead of away; look is which of the five shapes. None of it is ever mentioned in words.",
+    "from": -1190,
+    "to": 1180,
+    "moan": 0.5,
+    "runner": 3,
+    "shuffle": {
+      "first": 26,
+      "every": [
+        38,
+        85
+      ],
+      "gain": 0.34,
+      "voice": 0.3
+    },
+    "dart": {
+      "ahead": 17,
+      "sees": 20,
+      "near": 7,
+      "aim": 0.93,
+      "seconds": 0.22,
+      "speed": 6.2,
+      "runs": 1.5,
+      "beat": 11,
+      "gain": 0.5
+    },
+    "behind": {
+      "back": 12.5,
+      "seconds": 1.9,
+      "lost": 36
+    },
+    "spots": [
+      {
+        "kind": "dart",
+        "x": -1046,
+        "off": -3.4
+      },
+      {
+        "kind": "behind",
+        "x": -960,
+        "look": 4
+      },
+      {
+        "kind": "dart",
+        "x": -784,
+        "off": 3.2,
+        "cross": true
+      },
+      {
+        "kind": "dart",
+        "x": -608,
+        "off": 3.4
+      },
+      {
+        "kind": "behind",
+        "x": -420,
+        "look": 3
+      },
+      {
+        "kind": "dart",
+        "x": -212,
+        "off": -3.4,
+        "cross": true
+      },
+      {
+        "kind": "dart",
+        "x": -160,
+        "off": 3.4
+      },
+      {
+        "kind": "behind",
+        "x": 60,
+        "look": 0
+      },
+      {
+        "kind": "dart",
+        "x": 236,
+        "off": 3.4,
+        "cross": true
+      },
+      {
+        "kind": "dart",
+        "x": 348,
+        "off": 3.4
+      },
+      {
+        "kind": "behind",
+        "x": 640,
+        "look": 1
+      },
+      {
+        "kind": "dart",
+        "x": 716,
+        "off": -3.4,
+        "cross": true
+      },
+      {
+        "kind": "dart",
+        "x": 848,
+        "off": 3.4
+      },
+      {
+        "kind": "dart",
+        "x": 1060,
+        "off": -3.4,
+        "cross": true
+      }
+    ]
+  },
+  "notes": {
+    "_note": "Where along the trail he stops to write (game/notes.js), and how many quiet seconds must pass first. second also waits until the fire has been over him.",
+    "first": -388,
+    "second": 598,
+    "pause": 2.5
   }
 }

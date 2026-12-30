@@ -14,10 +14,11 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { did } from "./mirror.js?v=43";
-import { surface } from "../world/floor.js?v=43";
-import { cutout } from "../world/plants.js?v=43";
-import { mats, add, V, creeper } from "./homeward.js?v=43";
+import { write } from "../world/hand.js?v=44";
+import { did } from "./mirror.js?v=44";
+import { surface } from "../world/floor.js?v=44";
+import { cutout } from "../world/plants.js?v=44";
+import { mats, add, V, creeper } from "./homeward.js?v=44";
 
 let THREE, scene, S, C, T, manifest, say, sound, finish, unearth, lid = null, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };
@@ -72,8 +73,8 @@ function bury(x, z){
   const R = C.rad.grave, K = mats(), g = put(x, z, R.turn), t = T.rad.plate; g.visible = false;
   const cv = paint(768, 512, (q, w, hh) => { q.fillStyle = "#6d6e69"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 900; i++){ q.fillStyle = h(i) > .55 ? `rgba(98,52,24,${h(i + 5) * .20})` : `rgba(20,22,20,${h(i + 5) * .16})`; q.beginPath(); q.arc(h(i + 1) * w, h(i + 2) * hh, 1 + h(i + 3) * h(i + 4) * 26, 0, 7); q.fill(); }
     // cut by hand, a letter at a time
-    const cut = (s, y, size, gap) => { q.font = `700 ${size}px Georgia,serif`; q.textAlign = "center"; q.textBaseline = "middle"; [...s].forEach((c, k) => { const X = w / 2 + (k - (s.length - 1) / 2) * gap + (h(k + y) - .5) * 9, Y = y + (h(k * 3 + y) - .5) * 12, a = (h(k * 7 + y) - .5) * .08; for(const [o, col] of [[3.5, "rgba(208,204,190,.55)"], [0, "#141310"]]){ q.save(); q.translate(X + o * .4, Y + o); q.rotate(a); q.fillStyle = col; q.fillText(c, 0, 0); q.restore(); } }); };
-    cut(t[0], 200, 108, 78); q.strokeStyle = "#181612"; q.lineWidth = 6; q.beginPath(); q.moveTo(150, 292); q.lineTo(622, 286); q.stroke(); cut(t[1], 372, 62, 46); });
+    const cut = (s, y, size) => write(q, s, w / 2, y + size * .42, size, { kind: "knife", who: 6, align: "center", lip: "#d0ccbe", colour: "#141310", weight: .7 });
+    cut(t[0], 200, 96); q.strokeStyle = "#181612"; q.lineWidth = 6; q.beginPath(); q.moveTo(150, 292); q.lineTo(622, 286); q.stroke(); cut(t[1], 372, 58); });
   const face = phong({ map: cv, specular: 0x4a4a46, shininess: 36 }), P = add(g, new THREE.BoxGeometry(R.size, .035, R.size * .667), [K.metal, K.metal, face, K.metal, K.metal, K.metal], 0, R.lift, 0, R.tilt, 0, 0); for(const a of [-1, 1]) for(const b of [-1, 1]) add(P, new THREE.CylinderGeometry(.022, .026, .02, 10), K.metal, a * R.size * .45, .022, b * R.size * .28);
   const pic = cutout("leaf"), L = []; for(let i = 0; i < R.leaves; i++){ const a = h(i) * 6.28, d = Math.sqrt(h(i + 9)) * .5, s = .10 + h(i + 4) * .09, m = add(g, new THREE.PlaneGeometry(s * .55, s), phong({ map: pic, alphaTest: pic ? .4 : 0, color: pic ? [0xc06a2c, 0xd89a3a, 0x8a4a20, 0xe0b050][i % 4] : 0x5a3a1a, side: THREE.DoubleSide }), Math.cos(a) * d * R.size, R.lift + .03 + h(i + 2) * .02, Math.sin(a) * d * R.size * .7, -Math.PI / 2 + (h(i + 6) - .5) * .5, 0, h(i + 7) * 6); m.castShadow = false; m.userData = { a, d, at: m.position.clone() }; L.push(m); }
   lid = { g, L, k: 0, open: false, x, z };
@@ -109,7 +110,7 @@ function buildSeason(c){
   const K = mats(), W = C.season, g = put(c.x + W.off[0], c.z + W.off[1], Math.PI); add(g, new THREE.BoxGeometry(5.4, .08, .08), K.wood, 0, 1.74, 0); add(g, new THREE.BoxGeometry(5.4, .08, .08), K.wood, 0, .86, 0); for(const s of [-2.6, 0, 2.6]) add(g, new THREE.BoxGeometry(.10, 2.0, .10), K.wood, s, .95, -.03);
   W.gauges.forEach((d, i) => { const x = -2.1 + i * 1.05, tex = paint(256, 256, (q, w) => { q.fillStyle = "#d6cdb4"; q.beginPath(); q.arc(128, 128, 126, 0, 7); q.fill(); q.strokeStyle = q.fillStyle = "#2a231a"; for(let v = -80; v <= -30; v += 2){ const a = (v + 80) / 50 * 4.4 + 2.5, r0 = v % 10 ? 104 : 94; q.lineWidth = v % 10 ? 2 : 4; q.beginPath(); q.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); q.lineTo(128 + Math.cos(a) * 114, 128 + Math.sin(a) * 114); q.stroke(); }
       const a = (d.reads + 80) / 50 * 4.4 + 2.5; q.strokeStyle = "#9c2a12"; q.lineWidth = 7; q.lineCap = "round"; q.beginPath(); q.moveTo(128 - Math.cos(a) * 24, 128 - Math.sin(a) * 24); q.lineTo(128 + Math.cos(a) * 90, 128 + Math.sin(a) * 90); q.stroke(); q.beginPath(); q.arc(128, 128, 10, 0, 7); q.fill(); q.textAlign = "center"; q.font = "700 40px Georgia,serif"; q.fillText(String(d.reads).replace("-", "\u2212"), 128, 190); });
-    add(g, new THREE.CylinderGeometry(.36, .36, .10, 40), K.metal, x, 1.34, .04, Math.PI / 2); add(g, new THREE.CircleGeometry(.325, 40), phong({ map: tex, emissive: 0x1c1812, emissiveMap: tex }), x, 1.34, .095); const tag = paint(256, 96, (q, w, hh) => { q.fillStyle = "#b9ad8c"; q.fillRect(0, 0, w, hh); q.fillStyle = "#2a231a"; q.font = "600 44px Georgia,serif"; q.textAlign = "center"; q.fillText(T.season.owners[i], w / 2, 62); }); add(g, new THREE.PlaneGeometry(.46, .17), phong({ map: tag, emissive: 0x1c1812, emissiveMap: tag, side: THREE.DoubleSide }), x, .76, .06, 0, 0, (h(i) - .5) * .12);
+    add(g, new THREE.CylinderGeometry(.36, .36, .10, 40), K.metal, x, 1.34, .04, Math.PI / 2); add(g, new THREE.CircleGeometry(.325, 40), phong({ map: tex, emissive: 0x1c1812, emissiveMap: tex }), x, 1.34, .095); const tag = paint(256, 96, (q, w, hh) => { q.fillStyle = "#b9ad8c"; q.fillRect(0, 0, w, hh); write(q, T.season.owners[i], w / 2, 66, 40, { kind: "pen", who: 4 + i * 5, align: "center", colour: "#1d1812", weight: .6 }); }); add(g, new THREE.PlaneGeometry(.46, .17), phong({ map: tag, emissive: 0x1c1812, emissiveMap: tag, side: THREE.DoubleSide }), x, .76, .06, 0, 0, (h(i) - .5) * .12);
     const o = thing("season", c.x + W.off[0] - x, c.z + W.off[1], 2.1, T.season.prompt, () => { if(!o.told){ o.told = true; o.label = T.season.promptChoose.replace("{owner}", () => { const n = T.season.owners[i]; return n[0] + n.slice(1).toLowerCase(); }); say([T.season.tags[i]]); return; } i === W.answer ? solved("season") : (missed("season"), things.forEach(q => { if(q.id === "season"){ q.told = false; q.label = T.season.prompt; } })); }); });
   for(let i = 0; i < 26; i++){ const x = c.x + W.off[0] + (h(i) - .5) * 9, z = c.z + W.off[1] - 1 + (h(i + 40) - .5) * 5, k = .05 + h(i + 80) * .16, q = put(x, z); add(q, new THREE.IcosahedronGeometry(k, 0), phong({ color: 0xb9cdd2, transparent: true, opacity: .8, shininess: 120, specular: 0xffffff }), 0, k * .3, 0, h(i) * 3, h(i + 1) * 3, 0); }
 }

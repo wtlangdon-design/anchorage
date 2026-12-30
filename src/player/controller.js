@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=43";
+import * as slide from "./slide.js?v=44";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -87,7 +87,7 @@ export function updateMovement(dt){
     if(keys.a||keys.arrowleft)fx-=1;
     if(keys.d||keys.arrowright)fx+=1;
   }
-  const mag=Math.hypot(fx,fz),spd=running?p.sprintSpeed:p.walkSpeed;
+  const mag=Math.hypot(fx,fz),spd=fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
   if(slide.sliding()){                         // off his feet: the slope has him, and he can only steer
     const m=Math.max(1,mag),cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
     slide.tickSlide(dt,(cy*fz+sy*fx)/m,(-sy*fz+cy*fx)/m); S.speed*=Math.exp(-dt*p.deceleration); return;
@@ -112,7 +112,8 @@ export function updateMovement(dt){
     else if(walkable(S.px,S.pz+dz)){S.pz+=dz}
     S.heading=Math.atan2(wx,wz);
     {const u=Math.max(0,Math.min(1,(S.speed-p.walkSpeed)/(p.sprintSpeed-p.walkSpeed)));S.bob+=dt*(p.bobRateWalk+(p.bobRateRun-p.bobRateWalk)*u)*Math.min(1,.45+.55*S.speed/p.walkSpeed)}
-    if(!S.mouse){const want=Math.atan2(-wz,wx);
+    // walking on, with the keys alone, he comes round to face the way he goes. Backing away or stepping aside he does not
+    if(!S.mouse&&fz>0){const want=Math.atan2(-wz,wx);
       let dd=((want-S.camYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
       S.camYaw+=dd*Math.min(1,dt*config.player.camera.autoTurnRate)}
   }else S.speed*=Math.exp(-dt*p.deceleration);

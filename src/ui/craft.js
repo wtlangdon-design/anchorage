@@ -3,7 +3,7 @@
 // to be the same ship because the whole question at the end is whether it is.
 //
 // Everything is gathered by material and handed over as a dozen meshes. h() is a fixed scatter; no
-// random numbers. The front (+z) carries the ports, the hatch and the name.
+// random numbers. The front (+z) carries the windows, the hatch and the name.
 let T = null;
 const h = n => { const v = Math.sin(n * 127.1 + 2.9) * 43758.5453; return v - Math.floor(v); };
 const TAU = Math.PI * 2, lin = c => new T.Color(c).convertSRGBToLinear();
@@ -11,7 +11,10 @@ const TAU = Math.PI * 2, lin = c => new T.Color(c).convertSRGBToLinear();
 const PROFILE = [[2.42, 2.56], [2.40, 2.9], [2.36, 3.4], [2.26, 3.95], [2.12, 4.5], [1.95, 5.0], [1.72, 5.5], [1.50, 5.85], [1.30, 6.1], [1.24, 6.2]];
 export const radiusAt = y => { for(let i = 1; i < PROFILE.length; i++) if(y <= PROFILE[i][1]){ const a = PROFILE[i - 1], b = PROFILE[i]; return a[0] + (b[0] - a[0]) * Math.max(0, (y - a[1]) / (b[1] - a[1])); } return 1.24; };
 const slope = y => Math.atan2(radiusAt(y - .06) - radiusAt(y + .06), .12);
-export const PORTS = [[-.66, 4.72, .27], [-.02, 4.86, .36], [.62, 4.72, .27]];        // angle from the front, height, radius
+// the windows: three big panes, the same three he sits behind (opening.js, deck). For each, the angle of
+// its left and right edge at the foot and at the head. GLASS is how high they start and stop.
+export const WINDOWS = [[-.90, -.40, -1.00, -.43], [-.31, .31, -.34, .34], [.40, .90, .43, 1.00]], GLASS = [4.44, 5.24];
+export const PORTS = [[-.68, 4.84, .40], [0, 4.84, .46], [.68, 4.84, .40]];        // and roughly where each one is: angle from the front, height, half its size
 
 /* ---------------------------------------------------------------- the skin ---
    Panels, rivets, streaks and stencils, drawn once into a picture and once into a height, over a
@@ -74,16 +77,21 @@ export function buildCraft(T_, o = {}){
 
   // hull: its own mesh, because the ports are cut through it
   const fine = []; for(let i = 0; i <= 46; i++){ const y = 2.56 + 3.64 * i / 46; fine.push(new T.Vector2(radiusAt(y), y)); } const HG = new T.LatheGeometry(fine, 128);
-  if(o.lit){ M.hull.onBeforeCompile = sh => { sh.vertexShader = "varying vec3 vO;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vO = position;"); sh.fragmentShader = "varying vec3 vO;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" + PORTS.map(([a, y, r]) => { const R = radiusAt(y); return `if(distance(vO, vec3(${(Math.sin(a) * R).toFixed(4)}, ${y.toFixed(4)}, ${(Math.cos(a) * R).toFixed(4)})) < ${(r * .98).toFixed(4)}) discard;`; }).join("\n")); }; }
+  if(o.lit){ M.hull.onBeforeCompile = sh => { sh.vertexShader = "varying vec3 vO;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vO = position;"); sh.fragmentShader = "varying vec3 vO;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" + [`float wa = atan(vO.x, vO.z), wk = (vO.y - ${GLASS[0].toFixed(3)}) / ${(GLASS[1] - GLASS[0]).toFixed(3)}; if(wk > 0.0 && wk < 1.0){`, ...WINDOWS.map(q => `if(wa > mix(${q[0].toFixed(3)}, ${q[2].toFixed(3)}, wk) && wa < mix(${q[1].toFixed(3)}, ${q[3].toFixed(3)}, wk)) discard;`), "}"].join("\n")); }; }
   const hull = new T.Mesh(HG, M.hull); g.add(hull);
 
   // the crown: docking ring, latches, petals, a hatch nobody has used
   lathe("grey", [[1.24, 6.20], [1.30, 6.22], [1.30, 6.34], [1.18, 6.40], [1.12, 6.54], [.92, 6.70]]); lathe("dark", [[.92, 6.70], [.90, 6.80], [.70, 6.84], [.01, 6.84]]); ring("steel", .91, 6.80, .045); ring("steel", 1.29, 6.28, .035); for(let i = 0; i < 16; i++){ const a = i / 16 * TAU; box("steel", .09, .10, .12, Math.cos(a) * 1.0, 6.70, Math.sin(a) * 1.0, 0, -a, .5); } for(let i = 0; i < 3; i++){ const a = i / 3 * TAU + .4; box("steel", .30, .26, .04, Math.cos(a) * .72, 6.96, Math.sin(a) * .72, 0, -a + Math.PI / 2, 0); } cyl("white", .52, .56, .10, 36, 0, 6.88, 0); ring("grey", .40, 6.94, .02, 48);
-  for(const y of [2.60, 3.42, 4.50, 5.52]) ring(y === 2.60 ? "steel" : "grey", radiusAt(y) + .012, y, y === 2.60 ? .045 : .022);
+  for(const y of [2.60, 3.42, 4.30, 5.52]) ring(y === 2.60 ? "steel" : "grey", radiusAt(y) + .012, y, y === 2.60 ? .045 : .022);
 
-  // ports: a deep frame, a ring of bolts, two panes
-  PORTS.forEach(([a, y, r]) => on(a, y, () => { const L = new T.LatheGeometry([[r * .98, -.16], [r, .02], [r + .02, .07], [r + .075, .075], [r + .10, .04], [r + .11, -.03]].map(p => new T.Vector2(...p)), 56); put("steel", L, 0, 0, 0, Math.PI / 2); put("hose", new T.TorusGeometry(r + .008, .016, 8, 56), 0, 0, .045); for(let i = 0; i < 16; i++){ const q = i / 16 * TAU; cyl("grey", .013, .013, .02, 6, Math.cos(q) * (r + .062), Math.sin(q) * (r + .062), .082, Math.PI / 2); } }));
-  const panes = PORTS.map(([a, y, r]) => { const R = radiusAt(y) + .015, m = new T.Mesh(new T.CircleGeometry(r, 48), M.glass); m.position.set(Math.sin(a) * R, y, Math.cos(a) * R); m.rotation.set(-slope(y), a, 0, "YXZ"); m.renderOrder = 4; g.add(m); return m; });
+  // windows: a reveal the thickness of the wall, a heavy frame, a black seal, bolts all the way round
+  const skinAt = (a, y, out) => { const r = radiusAt(y) + out; return [Math.sin(a) * r, y, Math.cos(a) * r]; }, panes = WINDOWS.map(q => {
+    const edge = (u, v, grow = 0) => { const lo = q[0] + (q[2] - q[0]) * v - grow / 1.9, hi = q[1] + (q[3] - q[1]) * v + grow / 1.9; return [lo + (hi - lo) * u, GLASS[0] - grow + (GLASS[1] - GLASS[0] + grow * 2) * v]; };
+    const round = (n, grow) => { const out = []; for(let k = 0; k < 4; k++) for(let i = 0; i < n; i++){ const s = i / n; out.push(edge(...[[s, 0], [1, s], [1 - s, 1], [0, 1 - s]][k], grow)); } return out; };
+    const wall = [], L = round(12, 0); L.forEach((p, i) => { const b = L[(i + 1) % L.length], A = skinAt(...p, .01), B = skinAt(...b, .01), C = skinAt(...p, -.16), D = skinAt(...b, -.16); wall.push(...A, ...C, ...B, ...B, ...C, ...D); }); const G = new T.BufferGeometry(); G.setAttribute("position", new T.Float32BufferAttribute(wall, 3)); G.setAttribute("uv", new T.Float32BufferAttribute(new Float32Array(wall.length / 3 * 2), 2)); G.computeVertexNormals(); (bag.bell = bag.bell || []).push(G);
+    for(const [k, grow, out, r] of [["grey", .055, .012, .052], ["steel", .018, .042, .022], ["hose", -.012, .020, .016]]){ const P = round(10, grow).map(p => skinAt(...p, out)); P.forEach((a, i) => between(k, a, P[(i + 1) % P.length], r, r, 10)); for(const i of [0, 10, 20, 30]) put(k, new T.SphereGeometry(r, 12, 8), ...P[i]); }
+    round(6, .062).forEach(p => put("steel", new T.SphereGeometry(.016, 8, 6), ...skinAt(...p, .064)));
+    const n = 14, m = 8, pos = [], ind = []; for(let j = 0; j <= m; j++) for(let i = 0; i <= n; i++) pos.push(...skinAt(...edge(i / n, j / m), .004)); for(let j = 0; j < m; j++) for(let i = 0; i < n; i++){ const a = j * (n + 1) + i; ind.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1); } const g2 = new T.BufferGeometry(); g2.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g2.setIndex(ind); g2.computeVertexNormals(); const M2 = new T.Mesh(g2, M.glass); M2.renderOrder = 4; g.add(M2); return M2; });
 
   // the hatch, with a wheel, hinges and a step under it
   on(.98, 3.34, () => { box("grey", 1.16, 1.62, .10, 0, 0, .0); box("white", .98, 1.44, .10, 0, 0, .055); for(const x of [-.36, .36]) for(const y of [-.58, .58]) cyl("steel", .03, .03, .03, 10, x, y, .115, Math.PI / 2); put("steel", new T.TorusGeometry(.17, .018, 10, 36), .10, -.05, .20); for(let i = 0; i < 3; i++) box("steel", .32, .022, .022, .10, -.05, .20, 0, 0, i * TAU / 6); cyl("steel", .035, .035, .16, 14, .10, -.05, .14, Math.PI / 2); for(const y of [-.48, 0, .48]) cyl("steel", .045, .045, .22, 14, -.56, y, .08); box("orange", .34, .10, .012, 0, .50, .112); box("dark", .30, .22, .02, .28, .28, .112); box("grey", 1.0, .05, .34, 0, -.88, .14); });
@@ -98,7 +106,7 @@ export function buildCraft(T_, o = {}){
   for(const a of [-1.75, 2.15]) on(a, 3.02, () => { box("dark", 1.0, .60, .05, 0, 0, .0); for(let i = 0; i < 11; i++) box("silver", .94, .012, .09, 0, -.26 + i * .052, .05, .5); });
 
   // thrusters: four blocks of four
-  for(let i = 0; i < 4; i++) on(i * TAU / 4 + Math.PI / 4, 5.05, () => { box("dark", .50, .50, .02, 0, 0, .02); box("white", .30, .30, .24, 0, 0, .13); box("grey", .32, .06, .26, 0, .0, .13); for(const [x, y, rz] of [[.24, 0, -Math.PI / 2], [-.24, 0, Math.PI / 2], [0, .24, 0], [0, -.24, Math.PI]]){ put("bell", new T.CylinderGeometry(.085, .030, .17, 20, 1, true), x, y, .15, 0, 0, rz); cyl("steel", .035, .04, .05, 14, x * .62, y * .62, .15, 0, 0, rz); } });
+  for(const a of [1.34, -1.34, 2.5, -2.5]) on(a, 5.05, () => { box("dark", .50, .50, .02, 0, 0, .02); box("white", .30, .30, .24, 0, 0, .13); box("grey", .32, .06, .26, 0, .0, .13); for(const [x, y, rz] of [[.24, 0, -Math.PI / 2], [-.24, 0, Math.PI / 2], [0, .24, 0], [0, -.24, Math.PI]]){ put("bell", new T.CylinderGeometry(.085, .030, .17, 20, 1, true), x, y, .15, 0, 0, rz); cyl("steel", .035, .04, .05, 14, x * .62, y * .62, .15, 0, 0, rz); } });
 
   // the skirt: foil that has been wrapped by hand, taped, and strapped
   { const n = 150, m = 15, p = [], wr = (a, y) => { const s = Math.sin(a * 9 + y * 5) * .4 + Math.sin(a * 23 - y * 13 + 1) * .3 + Math.sin(a * 41 + y * 31) * .25; return s * .022 + (h(Math.round(a * 1000) * 1.3 + Math.round(y * 1000) * .7) - .5) * .052; }, at = (i, k) => { const a = (i % n) / n * TAU + (k % 2) * TAU / n * .5, y = 1.74 + .84 * k / m, r = 2.47 + (k === 0 || k === m ? -.03 : wr((i % n) / n * TAU, y)) + .05 * Math.sin(k / m * Math.PI); return [Math.sin(a) * r, y + (k && k < m ? (h(i * 3.1 % 97 + k * 7) - .5) * .02 : 0), Math.cos(a) * r]; };
@@ -124,7 +132,7 @@ export function buildCraft(T_, o = {}){
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 192; const nt = new T.CanvasTexture(cv); nt.encoding = T.sRGBEncoding; nt.anisotropy = 8; const arc = 1.5, mid = -.30, y = 3.86;
   const nm = new T.Mesh(new T.CylinderGeometry(radiusAt(y + .30) + .014, radiusAt(y - .30) + .014, .60, 48, 1, true, mid - arc / 2, arc), std(0xffffff, { map: nt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, roughness: .7, metalness: .05 })); nm.position.y = y; nm.renderOrder = 1; g.add(nm);
   // somewhere for him to be: a small warm room behind the ports
-  if(o.lit){ const room = new T.Mesh(new T.CylinderGeometry(1.42, 1.95, 2.3, 40, 1, true), std(0x8a7a62, { side: T.BackSide, map: S.map, roughness: .8, metalness: 0, emissive: lin(0x3a2410) })); room.position.y = 4.55; g.add(room); for(let i = 0; i < 40; i++){ const a = Math.PI * (.62 + h(i) * .76), yy = 4.2 + h(i + 40) * 1.2, l = new T.Mesh(new T.BoxGeometry(.05 + h(i + 80) * .10, .03 + h(i + 81) * .05, .02), new T.MeshBasicMaterial({ color: lin([0xffb45a, 0xffd9a0, 0x7fc8ff, 0xff6a3a, 0x8dffa8][(h(i + 82) * 5) | 0]) })); l.position.set(Math.sin(a) * 1.5, yy, Math.cos(a) * 1.5); l.rotation.y = a; g.add(l); } }
+  if(o.lit){ g.add(new T.Mesh(HG, std(0x241c14, { side: T.BackSide, roughness: .9, metalness: 0 }))); const room = new T.Mesh(new T.CylinderGeometry(1.42, 1.95, 2.3, 40, 1, true), std(0x8a7a62, { side: T.BackSide, map: S.map, roughness: .8, metalness: 0, emissive: lin(0x3a2410) })); room.position.y = 4.55; g.add(room); for(let i = 0; i < 40; i++){ const a = Math.PI * (.62 + h(i) * .76), yy = 4.2 + h(i + 40) * 1.2, l = new T.Mesh(new T.BoxGeometry(.05 + h(i + 80) * .10, .03 + h(i + 81) * .05, .02), new T.MeshBasicMaterial({ color: lin([0xffb45a, 0xffd9a0, 0x7fc8ff, 0xff6a3a, 0x8dffa8][(h(i + 82) * 5) | 0]) })); l.position.set(Math.sin(a) * 1.5, yy, Math.cos(a) * 1.5); l.rotation.y = a; g.add(l); } }
   return { group: g, canvas: cv, texture: nt, materials: M, panes };
 }
 export function paintName(craft, name, wear = .5){

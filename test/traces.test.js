@@ -11,7 +11,8 @@ ok("the first prints are within reach of where he lands, and ahead of him", C.pl
 ok("the prints start there and lead on for at least a hundred metres", C.walkers[0].x0 - spawn.x < 5 && C.walkers[0].x1 - C.walkers[0].x0 > 100);
 ok("there is something to find at least every sixty metres of the first stretch", (() => { const x = Object.values(C.places).map(p => p.x).filter(x => x < -1000).sort((a, b) => a - b); return x.every((v, i) => !i || v - x[i - 1] <= 60); })());
 ok("the prints stop where the figure stood", Math.abs(C.figures[0].x - C.walkers[0].end.x) < 3);
-ok("his own ship is on the third heel", T.third.lines.join(" ").includes("{ship}"));
+ok("his own ship is on the heel, but not before the two paths have joined again", T.rejoin.lines.join(" ").includes("{ship}") && words.every(k => C.places[k].x >= C.places.rejoin.x || !T[k].lines.join(" ").includes("{ship}")));
+ok("nothing on the first stretch tells him what to conclude", words.every(k => C.places[k].x >= C.places.rejoin.x || !/only person|your prints|you did not|must be|hundred and ninety/i.test(T[k].lines.join(" "))));
 ok("no line outstays a breath", words.every(k => T[k].lines.every(l => l.length < 130)));
 ok("nothing on the map, the chart or the compass knows about any of it", ["src/ui/minimap.js", "src/ui/compass.js", "src/ui/hud.js"].every(f => !/traces/i.test(read(f))) && !/config\.(traces|discs|graves|gates|shelter)/.test(read("src/ui/chart.js")));
 ok("whichever way he goes, somebody went the other", ["left", "right"].every(p => T.entry.entry[p].length > 80 && C.walkers.some(w => w.path === p)));

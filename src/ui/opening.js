@@ -23,8 +23,8 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
-import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=43";
-import { grime } from "../player/grime.js?v=43";
+import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=44";
+import { grime } from "../player/grime.js?v=44";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }
@@ -308,8 +308,8 @@ export function figure(o = {}){
   if(o.ruin){ for(const [k, c] of [["cloth", 0x8c8373], ["glove", 0x5e574b], ["boot", 0x5d5546], ["strap", 0x2c241a], ["hard", 0x8d8676], ["metal", 0x55534e], ["blue", 0x232a38]]) M[k].color.copy(lin(c)); M.visor = std(0x07090a, { roughness: .35, metalness: .1 }); M.read = std(0x120806, { roughness: .6 }); }
   if(o.ruin && G_){ if(!linen){ linen = new THREE.TextureLoader().load("assets/textures/linen_nor.jpg"); linen.wrapS = linen.wrapT = THREE.RepeatWrapping; linen.repeat.set(5, 5); }
     for(const k of ["cloth", "glove", "boot", "strap", "hard", "blue"]){ if(k !== "hard"){ M[k].normalMap = linen; M[k].normalScale.set(1, 1); } grime(M[k], G_, null, o.pose === "stand" ? 0 : .85); } }
-  g.visor = { material: M.visor };
-  suitFile(o.pose || "stand").then(f => { head.position.set(...f.neck);
+  g.visor = { material: M.visor }; g.cloth = M.cloth;
+  g.ready = suitFile(o.pose || "stand").then(f => { head.position.set(...f.neck);
     f.parts.forEach(p => { const m = new THREE.Mesh(p.geo.clone(), M[p.m]); m.castShadow = m.receiveShadow = p.m !== "read"; if(p.g === "head"){ m.position.set(-f.neck[0], -f.neck[1], -f.neck[2]); head.add(m); } else g.add(m); });
   }).catch(() => {});
   return g;
@@ -505,6 +505,7 @@ function deck(entry){
   if(!entry){ stars(s, 900, 300, .8); p = planet(30, V(1, .22, -.12)); p.position.set(9, -19, -60); s.add(p); sun = shadowed(new THREE.DirectionalLight(lin(0xffd9ae), 2.4), 4, 1024, .1, 20); sun.position.set(7, 2.6, -5); s.add(sun); }
   else { sky = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, k: { value: 0 } }, vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: PLANET_GLSL + "varying vec2 u; uniform float t, k; void main(){ vec2 p = (u - vec2(.5, .34)) * vec2(1.9, 1.0); float r = length(p), a = atan(p.y, p.x); float f = fb(vec3(a * 3.5, r * 3.0 - t * 5.5, t * .8)), g = fb(vec3(a * 11.0, r * 2.0 - t * 9.0, t)); vec3 c = mix(vec3(.55, .10, .16), vec3(1.0, .46, .20), smoothstep(.25, .75, f)); c = mix(c, vec3(1.0, .80, .86), smoothstep(.45, .0, r) * (.55 + f * .6)); c += vec3(1.0, .7, .5) * pow(g, 5.0) * 3.0; gl_FragColor = vec4(c * (.35 + k * .95) * (.8 + f * .5), 1.0); }" })); sky.position.set(0, 1.6, -7); s.add(sky); sun = shadowed(new THREE.SpotLight(lin(0xffb0a0), 3, 14, .9, .8, 1), 0, 1024, .2, 14); sun.position.set(0, 2.0, -5); sun.target.position.set(0, 1.0, 1); s.add(sun, sun.target); }
   // window frames: thick, layered, splayed
+  // three big panes, thick frames, splayed. craft.js has the same three on the outside
   for(const [x, r, w] of [[-2.35, .30, .34], [-.80, .10, .20], [.80, -.10, .20], [2.35, -.30, .34]]){ box(s, frame, w, 1.55, .36, x, 1.62, -2.5, 0, x * .10, r); box(s, blackM, w + .10, 1.6, .10, x, 1.62, -2.36, 0, x * .10, r); }
   box(s, blackM, 6.6, .42, .7, 0, .82, -2.3, .25); box(s, frame, 6.6, .60, .7, 0, 2.52, -2.2, -.35); for(const d of [-1, 1]){ box(s, blackM, 1.5, 3.2, 3.4, d * 3.35, 1.4, -1.3); racks(s, d, 2.60, .45, 2.5, -2.0, 2.0, d * 70 + 5000); }
   box(s, blackM, 7.4, 1.5, .5, 0, .10, -2.15); box(s, blackM, 7.4, .1, 4, 0, -.45, -.6);

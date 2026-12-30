@@ -429,23 +429,23 @@
     "logKind": "Trace",
     "arrive": {
       "lines": [
-        "Yesterday this was ash. Everything here came up overnight."
+        "From orbit, yesterday, this was ash."
       ]
     },
     "prints": {
       "prompt": "look closer",
       "log": "Boot prints",
       "lines": [
-        "One person, walking west. The edges have not dried.",
-        "You are the only person on this planet."
+        "Boot prints. Going west.",
+        "The edges are still wet."
       ]
     },
     "cutting": {
       "prompt": "look at the stones",
-      "log": "Cut fern, on a grave",
+      "log": "Cut fern",
       "lines": [
-        "Somebody has laid cut fern on the grave. The stems are still wet.",
-        "She has been dead a hundred and ninety years."
+        "Somebody has laid cut fern on the stones.",
+        "It has not wilted."
       ]
     },
     "second": {
@@ -453,22 +453,23 @@
     },
     "notes": {
       "lines": [
-        "Four notes. The same four, over and over."
+        "Something is singing, off in the trees.",
+        "Four notes. Then the same four again."
       ]
     },
     "third": {
       "prompt": "look closer",
-      "log": "A third set",
+      "log": "More prints",
       "lines": [
-        "A third set. The heel is stamped with the name of a ship.",
-        "<em>{ship}</em>"
+        "More prints, coming in from the side. That makes three people."
       ]
     },
     "halt": {
       "prompt": "look closer",
       "log": "Where the prints stop",
       "lines": [
-        "All three stop here. They turned round and stood, facing the way you came."
+        "They stop here, all three, side by side.",
+        "Then they turned round, and stood, facing the way you came."
       ]
     },
     "echo": {
@@ -487,34 +488,37 @@
       "prompt": "look closer",
       "log": "Where the trail divides",
       "lines": [
-        "Your prints again. Here they go both ways."
+        "The prints divide here. Some go left, and some go right.",
+        "You set your own boot beside one of them. The tread is the same."
       ]
     },
     "count": {
       "lines": [
-        "Somebody is counting. A man's voice, under the ground, one number every second.",
-        "He is past five billion."
+        "Somebody is counting. It sounds like a man, and it is coming from under the ground.",
+        "One number every second. They are very large numbers."
       ]
     },
     "drawings": {
       "prompt": "look at the drawings",
       "log": "Eleven drawings",
       "lines": [
-        "Raman's. Eleven drawings of the same clearing, and no two alike.",
-        "There is someone standing in the last one. They are wearing your suit."
+        "Raman's name is on the stakes. Eleven drawings of the same clearing, and no two alike.",
+        "There is somebody standing in the last one."
       ]
     },
     "rejoin": {
       "prompt": "look closer",
       "log": "The other path",
       "lines": [
-        "The other path comes out here. So do the prints from it."
+        "The other path comes out here, and prints come out of it.",
+        "The heel is stamped with the name of a ship.",
+        "<em>{ship}</em>"
       ]
     },
     "entry": {
       "lines": [
-        "There is a new entry in your logbook.",
-        "You did not write it."
+        "There is a page in your logbook that you do not remember writing.",
+        "It is your handwriting."
       ],
       "entry": {
         "title": "{surveyor}",
@@ -527,8 +531,7 @@
       "prompt": "look at the board",
       "log": "Four stalks",
       "lines": [
-        "Five lines scored in the wood, and four stalks cut across them. No two the same height.",
-        "Somebody was afraid of forgetting it."
+        "Five lines scored in the wood, and four stalks cut across them. No two the same height."
       ]
     },
     "again": {
@@ -562,7 +565,7 @@
     },
     "capsule": {
       "lines": [
-        "A drop capsule, with your name on it.",
+        "A drop capsule. It has your name on it.",
         "The seal is already broken."
       ]
     }
@@ -672,7 +675,8 @@
         },
         "cup": "She poured me a cup. I did not drink it.",
         "looked": "I looked behind me {times}. There was nobody there.",
-        "took": "It took me {minutes}, end to end."
+        "took": "It took me {minutes}, end to end.",
+        "lookedSeen": "I looked behind me {times}. One of those times there was somebody there."
       }
     },
     "report": {
@@ -923,7 +927,7 @@
       "prompt": "look at the board",
       "promptClue": "look at the boots",
       "clue": [
-        "Four pairs of boots, outside to dry. I.V., Y.D., P.R., M.L.",
+        "Four pairs of boots, outside to dry. I.V., Y.D., P.R. and M.L., cut into the board they stand on.",
         "Two hundred years out here, and they are still wet."
       ],
       "promptTent": "look in the small tent",
@@ -936,7 +940,7 @@
         "A rack for a sledge. The sledge is not on it."
       ],
       "title": "In, or out",
-      "body": "Six names on a board, and a box with a lid that will not lift. Vantaa has written along the top: <em>Nobody opens the log until the board is right.</em>",
+      "body": "Six names on a board, a nail for in and a nail for out, and a box with a lid that will not lift. Somebody has painted along the top: <em>Nobody opens the log till the board is right.</em>",
       "in": "In",
       "out": "Out",
       "button": "Try the lid",
@@ -944,6 +948,11 @@
       "hint": "Whoever is in has left their boots outside.",
       "right": [
         "The lid lifts."
+      ],
+      "across": "NOBODY OPENS THE LOG TILL THE BOARD IS RIGHT",
+      "heads": [
+        "IN",
+        "OUT"
       ]
     },
     "c3": {
@@ -1033,5 +1042,33 @@
     ],
     "log": "A third cup",
     "logBody": "There were two cups on the table. Now there are three, and the third is hot. There is ash on the stool."
+  },
+  "notes": {
+    "_note": "The two pages he writes himself (game/notes.js). A paragraph with \"needs\" is only there if he has read that record. He works the rule out and does not notice who else it applies to: never let him, and never say it for him.",
+    "kicker": "Your logbook",
+    "kind": "Your own note",
+    "button": "Go on",
+    "first": {
+      "title": "What I have so far",
+      "body": [
+        "All of this was ash yesterday. It came up overnight, and there are fresh prints on it.",
+        "It comes back a little wrong. The wall had its own tune, and had one note of it wrong.",
+        "The people who built that camp landed two hundred years ago. The lamp is lit and somebody has slept in the bed.",
+        "Either there is someone here, or whatever puts back the trees is putting back more than trees."
+      ]
+    },
+    "second": {
+      "title": "What I think happens here",
+      "body": [
+        "The fire takes everything, and then the ground puts it back. I had been thinking of that as trees. It is whatever was standing there. A lamp, a table, a person.",
+        "It keeps one of each. The next fire burns that one, and it makes another, and it works from the last one and not from the first. So every mistake stays in. They have been burned and put back for two hundred years, and there is not much left of them.",
+        {
+          "needs": "Camp two — Meridian, day 1,205",
+          "text": "It leaves you alone if you keep ahead of the fire. That must be how Okonkwo passed herself on the trail. She had walked on, and it had kept one."
+        },
+        "I have been wondering what would happen if one of them got off the ground before the fire came round. Nothing, I suppose. It would just go on.",
+        "I do not think it would know."
+      ]
+    }
   }
 }

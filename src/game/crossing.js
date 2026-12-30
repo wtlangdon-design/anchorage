@@ -8,12 +8,13 @@
 // He cannot die here and nothing takes the camera from him. It waits, a while, for him to look.
 // The burn he can die of (game/clock.js) is held off until it is over. WHERE and how long is
 // config.crossing; the words are story.crossing. Nothing here draws from the world's random numbers.
-import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=43";
+import { wear, stir, groan } from "./worn.js?v=44";
+import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=44";
 
 let S, C, T, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen, man = null, stage = 0, t = 0, front = 0, r = 0, at = [0, 0], roar = null, seen = 0, stood = 0, told = false, rang = 0;
 const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 export function initCrossing(config, story, deps){ ({ S, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen } = deps); C = config.crossing; T = story.crossing; stage = 0; t = r = seen = stood = rang = 0; told = false; man = null; roar = null; S.quiet = 0; }
-export function buildCrossing(){ if(!C || typeof document === "undefined" || !figure) return; man = figure({ pose: "stand", ruin: true }); man.visible = false; scene.add(man); }
+export function buildCrossing(){ if(!C || typeof document === "undefined" || !figure) return; man = figure({ pose: "stand", ruin: true }); man.visible = false; scene.add(man); wear(man, C.look); }
 
 // from the edge until the green is back
 export const active = () => stage > 0 && stage < 5;
@@ -39,8 +40,8 @@ export function updateCrossing(dt){
     if(t > C.silence){ at = [S.px, S.pz]; r = 0; seen = stood = 0; to(4); ashen(false); if(sound) sound.cue("open"); if(man){ const x = S.px + Math.cos(S.camYaw) * C.man, z0 = S.pz - Math.sin(S.camYaw) * C.man, m = laneCentre(x), z = Math.max(m - 6, Math.min(m + 6, z0)); man.position.set(x, surface(x, z), z); man.rotation.y = Math.atan2(S.px - x, S.pz - z) + C.facing; man.state = "ground"; } } return; }
   // it starts at his boots
   S.quiet = Math.max(0, .8 - t * .03); front = Math.max(front, S.px + 80); r = .9 * t + C.quicken * t * t; if(sound && t > rang){ rang += .5 + .4 * Math.sin(t * 5.1) ** 2; sound.sprout(.5 * (1 - t / 60)); }
-  if(man && man.state === "ground" && r > C.man - 1.5){ man.state = "coming"; gather(man, C.gather, () => { man.visible = true; man.state = "stands"; if(sound) sound.cue("figure"); }); }
-  if(man && man.state === "stands"){ stood += dt; const p = man.position, d = Math.hypot(p.x - S.px, p.z - S.pz); if(looking(p.x, p.z, .95)){ seen += dt; S.focusOn = .3; } if(seen > 1.6 || d < 3 || stood > 16){ man.state = "gone"; crumble(man); } }
+  if(man && man.state === "ground" && r > C.man - 1.5){ man.state = "coming"; gather(man, C.gather, () => { man.visible = true; man.state = "stands"; if(sound){ sound.cue("figure"); groan(C.look, 8, 0); } }); }
+  if(man && man.state === "stands"){ stood += dt; stir(man, dt, S.px - man.position.x, S.pz - man.position.z); const p = man.position, d = Math.hypot(p.x - S.px, p.z - S.pz); if(looking(p.x, p.z, .95)){ seen += dt; S.focusOn = .3; } if(seen > 1.6 || d < 3 || stood > 16){ man.state = "gone"; crumble(man); } }
   if(r > C.reach && (!man || man.state === "gone" || man.state === "ground")){ end(); say(T.back); if(file) file(T.log, T.logKind, T.logBody, at[0], at[1]); }
 }
 function end(){ stage = 5; S.quiet = 0; setGrow(0, 0, 0); setBare(0); refresh(); if(roar) roar.stop(); roar = null; }

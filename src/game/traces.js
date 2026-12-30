@@ -11,11 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=43";
-import { laneCentre, surface } from "../world/floor.js?v=43";
-import { stalk } from "./gates.js?v=43";
+import { wear, stir, groan } from "./worn.js?v=44";
+import { cutout } from "../world/plants.js?v=44";
+import { laneCentre, surface } from "../world/floor.js?v=44";
+import { stalk } from "./gates.js?v=44";
 
-import { before } from "./mirror.js?v=43";
+import { before } from "./mirror.js?v=44";
 let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -94,7 +95,7 @@ function layCutting(){
 export function buildTraces(){
   if(!C || typeof document === "undefined") return;
   el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings(); cutBoard(config_);
-  if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", ruin: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); men.push(m); }
+  if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", ruin: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); wear(m.g, F.look || 0, THREE); men.push(m); }
 }
 
 // A board with four stalks cut into it, tall and short, in the order they are sung.
@@ -159,16 +160,25 @@ const named = () => { const b = before(); if(b && b.named && b.named.length) ret
 export function sayNow(lines){ queue.length = 0; if(line) line.t = 0; wait = 0; say(lines); }
 export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
 
-// Every point on the figure becomes a flake where it was, and then they fall, head first.
+// It comes apart into dust. Most of it is fine and heavy and runs down where it stood, from the head
+// first, into a low heap with a tail downwind; the rest hangs, and drifts, and thins to nothing.
+// All of it is a function of t, so that it can be run backwards.
 const falling = [];
 export function crumble(g, held = false, fine = 1){
-  const pts = [], v = new THREE.Vector3(), N = C.ash.flakes; g.updateMatrixWorld(true); let total = 0; g.traverse(o => { if(o.isMesh) total += o.geometry.attributes.position.count; }); const step = Math.max(1, total / N); let k = 0;
-  g.traverse(o => { if(!o.isMesh) return; const a = o.geometry.attributes.position; for(; k < a.count; k += step){ v.fromBufferAttribute(a, Math.floor(k)).applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); } k -= a.count; });
-  scene.remove(g); if(!pts.length) return null; const foot = g.position.y, geo = new THREE.BufferGeometry(), wild = []; for(let i = 0; i < pts.length / 3; i++) wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 3));
-  const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, foot: { value: foot }, col: { value: new THREE.Color(Number(C.ash.colour)) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 * fine } }, transparent: true,
-    vertexShader: "attribute vec3 wild; uniform float t, foot, den, px; varying float f, a; void main(){ vec3 p = position; float h = p.y - foot, at = (1.95 - h) * 1.25 + wild.x * .45, u = max(0.0, t - at); p.y = max(foot + .02 + wild.x * .05, p.y - u * u * (1.6 + wild.x * 1.8)); float g = min(1.0, u * 1.2); p.x += wild.y * g * (.5 + u * .35); p.z += wild.z * g * (.5 + u * .35); vec4 e = viewMatrix * vec4(p, 1.0); f = 1.0 - exp(-den * den * e.z * e.z); a = .55 + .45 * wild.x; gl_Position = projectionMatrix * e; gl_PointSize = max(1.5, px * .055 / -e.z); }",
-    fragmentShader: "uniform vec3 col, fog; varying float f, a; void main(){ vec2 q = gl_PointCoord - .5; float s = a * 97.0, g = atan(q.y, q.x) + s, r = .30 + .11 * sin(g * 3.0 + s) + .07 * sin(g * 5.0 + s * 1.7); if(length(q) > r) discard; float edge = .55 + .75 * smoothstep(-.3, .3, q.y * cos(s) - q.x * sin(s)); gl_FragColor = vec4(mix(col * a * a * edge, fog, f), 1.0); }" });
-  const o = new THREE.Points(geo, m); o.frustumCulled = false; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; if(!held){ falling.push(c); if(sound) sound.ash(); } return { o, c };
+  const A = C.ash, pts = [], wild = [], v = new THREE.Vector3(), n3 = new THREE.Vector3(), N = A.flakes; g.updateMatrixWorld(true); let total = 0; g.traverse(o => { if(o.isMesh) total += o.geometry.attributes.position.count; }); const step = total / N; let k = 0, i = 0;
+  g.traverse(o => { if(!o.isMesh) return; const a = o.geometry.attributes.position, b = o.geometry.attributes.normal; for(; k < a.count; k += step, i++){ const q = Math.floor(k); v.fromBufferAttribute(a, q); const lit = b ? n3.fromBufferAttribute(b, q).transformDirection(o.matrixWorld).y * .5 + .5 : .6; if(step < 1){ v.x += (hash(i, 4) - .5) * .02; v.y += (hash(i, 5) - .5) * .02; v.z += (hash(i, 6) - .5) * .02; } v.applyMatrix4(o.matrixWorld); pts.push(v.x, v.y, v.z); wild.push(hash(i, 1), hash(i, 2) - .5, hash(i, 3) - .5, i % A.haze ? lit : -1); } k -= a.count; });
+  scene.remove(g); if(!pts.length) return null; const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute("wild", new THREE.Float32BufferAttribute(wild, 4));
+  const m = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, mid: { value: g.position.clone() }, col: { value: new THREE.Color(Number(A.colour)) }, wind: { value: new THREE.Vector2(...A.wind) }, fog: { value: scene.fog.color }, den: { value: scene.fog.density }, px: { value: innerHeight * Math.min(devicePixelRatio, 2) * .5 * fine } }, transparent: true, depthWrite: false,
+    vertexShader: `attribute vec4 wild; uniform float t, den, px; uniform vec3 mid; uniform vec2 wind; varying float f, a, lit;
+      void main(){ vec3 p = position; float h = max(0.0, p.y - mid.y), at = max(0.0, 1.95 - h) * .85 + wild.x * .40, u = max(0.0, t - at), size; lit = wild.w;
+        if(wild.w < 0.0){ float s = u / 3.6; a = u > 0.0 ? .050 * smoothstep(0.0, .14, s) * (1.0 - smoothstep(.2, 1.0, s)) : 0.0; size = .22 + .85 * s;
+          p.y = max(mid.y + .10, p.y - 1.1 * h * (1.0 - exp(-u * 1.3)) * (.15 + .95 * wild.x)) + .22 * s; p.xz += wind * u * (.5 + wild.x) + wild.yz * s * 1.1; }
+        else { float v = 1.25 + wild.x * 1.1, land = h / v + .30, w = min(u, land); p.y = mid.y + max(0.0, h - v * (w - .30 * (1.0 - exp(-w / .30)))); float k = w / land, tail = wild.x * wild.x * wild.x;
+          p.xz += wind * w * (.10 + .75 * tail) + wild.yz * k * (.22 + .30 * tail) + vec2(sin(h * 9.0 + u * 5.0), cos(h * 7.0 + u * 4.0)) * .035 * k * (1.0 - k) * 4.0;
+          vec2 c = p.xz - mid.xz; float heap = .13 * exp(-dot(c, c) / .10) * (.3 + .7 * abs(wild.y) * 2.0); p.y = max(p.y, mid.y + .012 + heap * smoothstep(.6, 1.0, k)); size = mix(.034, .013 + .008 * wild.x, smoothstep(0.0, .25, u)); a = mix(1.0, .85, k); }
+        vec4 e = viewMatrix * vec4(p, 1.0); f = 1.0 - exp(-den * den * e.z * e.z); gl_Position = projectionMatrix * e; gl_PointSize = clamp(px * size * 1.7 / -e.z, 1.0, 220.0); }`,
+    fragmentShader: `uniform vec3 col, fog; varying float f, a, lit; void main(){ float r = length(gl_PointCoord - .5) * 2.0, soft = lit < 0.0 ? exp(-r * r * 3.2) - .04 : 1.0 - smoothstep(.55, 1.0, r); if(r > 1.0 || a <= 0.0) discard; vec3 c = lit < 0.0 ? col * 1.05 : col * (.62 + .42 * lit); gl_FragColor = vec4(mix(c, fog, f), a * max(0.0, soft)); }` });
+  const o = new THREE.Points(geo, m); o.frustumCulled = false; o.renderOrder = 3; scene.add(o); const c = { get t(){ return m.uniforms.t.value; }, set t(q){ m.uniforms.t.value = q; } }; if(!held){ falling.push(c); if(sound) sound.ash(); } return { o, c };
 }
 // The same thing the other way: out of the ash on the ground, feet first, and standing.
 export function gather(g, seconds, then){ g.visible = true; const p = crumble(g, true); g.visible = false; scene.add(g); if(!p){ then(); return; } p.c.t = 4.2; if(sound) sound.ash(); rising.push({ p, left: seconds, all: seconds, then }); }
@@ -203,9 +213,10 @@ export function updateTraces(dt, cam){
   for(const man of men){ if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
     man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
+    if(man.g.visible){ stir(man.g, dt, -dx, -dz); if(!man.said && d < F.groan){ man.said = true; groan(F.look || 0, d, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); } }
     if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; focus = 1; }
     // it does not hold up to being looked at: it is ash, standing the way he stood, and it goes from the top
-    if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > .2){ man.gone = true; crumble(man.g); } }
+    if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > .8){ man.gone = true; crumble(man.g); } }
   for(const c of falling) c.t += dt;
   for(let i = rising.length - 1; i >= 0; i--){ const q = rising[i]; q.left -= dt; q.p.c.t = 4.2 * Math.max(0, q.left / q.all); if(q.left <= 0){ rising.splice(i, 1); scene.remove(q.p.o); q.then(); } }
   hush = Math.max(hush, S.quiet || 0);

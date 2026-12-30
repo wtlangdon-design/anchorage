@@ -5,11 +5,12 @@
 // back eight hundred times, and there is still enough of her to lie down, and to pour two.
 //
 // config.homeward.camp says where. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=43";
-import { ask } from "../world/lamp.js?v=43";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=43";
-import { clearing, crumble, sayNow } from "./traces.js?v=43";
-import { did } from "./mirror.js?v=43";
+import { laneCentre, surface } from "../world/floor.js?v=44";
+import { ask } from "../world/lamp.js?v=44";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=44";
+import { lay } from "./camps.js?v=44";
+import { clearing, crumble, sayNow } from "./traces.js?v=44";
+import { did } from "./mirror.js?v=44";
 
 let THREE, scene, S, C, at = null, steam = null, walls = [], third = null, sound, figure, file, T, near = 0, away = 0, looked = 0, stage = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 2.7) * 43758.5453; return v - Math.floor(v); };
@@ -42,8 +43,7 @@ export function buildCamp(){
   lump(.52, .74, 18, 22, (x, z) => .13 * Math.pow(Math.max(0, 1 - Math.pow(x / .27, 4)) * Math.max(0, 1 - Math.pow(z / .38, 4)), .5) - .075 * Math.exp(-((x - .02) * (x - .02) * 40 + z * z * 34)), sheet, bx - .70, .55, bz + .02, .08);
   // the blanket, thrown back toward the wall end and hanging to the floor
   lump(1.05, 1.35, 46, 50, (x, z) => { const over = Math.max(0, z - .34); return .05 + .030 * Math.sin(x * 21 + z * 6) * Math.cos(z * 13) + .022 * Math.sin(x * 9 - z * 19) + .012 * Math.sin(x * 43 + z * 23) + .07 * Math.exp(-Math.pow((x + .38) * 5, 2)) - Math.min(.5, over * 2.3); }, blanket, bx + .46, .56, bz + .14, -.06);
-  add(g, new THREE.CylinderGeometry(.10, .11, .26, 16), K.dark, bx - .15, .16, bz + .78, 0, 0, Math.PI / 2 + .1); add(g, new THREE.CylinderGeometry(.10, .11, .26, 16), K.dark, bx + .16, .15, bz + .84, 0, .5, Math.PI / 2);      // boots
-
+  lay(g, "boot_l", bx - .16, .055, bz + .80, .25, 1.05); lay(g, "boot_r", bx + .04, .13, bz + .92, -.5, 1.05, 0, -1.45);
   const g0 = g;
   // THE TABLE. A lamp, two cups, the record, and a stool pushed back.
   const tx = 2.35, tz = -1.05, ty = .78; box(1.7, .05, .85, K.wood, tx, ty, tz); for(const [a, b] of [[-.75, -.34], [.75, -.34], [-.75, .34], [.75, .34]]) box(.05, ty, .05, K.metal, tx + a, ty / 2, tz + b);
@@ -54,6 +54,7 @@ export function buildCamp(){
   // the record: the same plate as the others, propped up where it can be found
   const d = new THREE.Group(); d.position.set(tx + .52, ty + .16, tz - .10); d.rotation.set(1.15, .35, 0); g.add(d); add(d, new THREE.CylinderGeometry(.13, .13, .010, 40), K.metal, 0, 0, 0); for(let i = 0; i < 5; i++) add(d, new THREE.TorusGeometry(.045 + i * .018, .0016, 5, 40), K.dark, 0, .0055, 0, Math.PI / 2); box(.16, .10, .06, K.wood, tx + .54, ty + .07, tz - .17, 0, .35, 0);
   for(let i = 0; i < 5; i++) add(g, new THREE.PlaneGeometry(.21, .29), sheet, tx - .62 + h(i) * .22, ty + .028 + i * .0015, tz - .14 + h(i + 9) * .24, -Math.PI / 2, 0, (h(i + 20) - .5) * 1.4);
+  lay(g, "notebook", tx - .56, ty + .034, tz + .06, .35, .95); lay(g, "jug", L / 2 - .27, 1.035, 1.42, .8, .8); lay(g, "lantern", bx - .85, .045, bz + .72, .6, 1.1);
   const stool = (x, z, r) => { add(g, new THREE.CylinderGeometry(.17, .17, .04, 24), K.wood, x, .46, z); for(let i = 0; i < 3; i++){ const a = i * 2.09 + r; add(g, new THREE.CylinderGeometry(.014, .014, .47, 6), K.metal, x + Math.cos(a) * .13, .23, z + Math.sin(a) * .13, Math.sin(a) * .16, 0, -Math.cos(a) * .16); } }; stool(tx - .55, tz + .78, 0); stool(tx + .22, tz + 1.02, 1);
 
   // over the bed, the same clearing, seven times
@@ -81,7 +82,7 @@ export function buildCamp(){
   { const x = 6.8, z = -1.4, y = gy(x, z); const t = new THREE.Group(); t.position.set(x, y, z); t.rotation.set(0, .28, .05); out.add(t); for(let i = 0; i < 6; i++) add(t, new THREE.TorusGeometry(2.1, .04, 6, 34, Math.PI * (i === 4 ? .62 : 1)), K.metal, -2.4 + i * .95, .15 - i * .04, 0, 0, Math.PI / 2, (h(i + 5) - .5) * .12); const sk = add(t, new THREE.CylinderGeometry(2.08, 2.08, 1.9, 24, 1, true, .9, 2.0), skin, -1.45, .15, 0, 0, 0, Math.PI / 2 + .02); sk.receiveShadow = true;
     for(let i = 0; i < 5; i++) creeper(t, [[-2.6 + i * 1.1, 0, 2.1], [-2.4 + i * 1.05, 1.5, 1.5], [-2.2 + i, 2.2, .2], [-2.1 + i * .95, 1.6, -1.4], [-2.2 + i, .1, -2.1]], .30, 34, 7 + i * 13); }
   { const x = 4.6, z = -4.2, y = gy(x, z); add(out, new THREE.CylinderGeometry(.06, .11, 9, 10), K.metal, x, y + 4.4, z, 0, 0, .03); const q = add(out, new THREE.SphereGeometry(1.0, 26, 12, 0, 6.3, 0, 1.05), both(K.hull), x + 1.6, y + .55, z + 1.1, 2.3, .3, .4); q.receiveShadow = true; creeper(out, [[x + 2.8, y, z + 1.6], [x + 1.9, y + .8, z + 1.5], [x + 1.1, y + 1.0, z + .8], [x + .2, y + 1.7, z + .1], [x, y + 3.2, z + .1]], .24, 32, 55); }
-  for(const [x, z, a] of [[-4.6, 2.7, .3], [-4.9, 2.2, 1.1], [4.4, 2.5, .2]]) add(out, new THREE.BoxGeometry(.8, .5, .55), K.plate, x, gy(x, z) + .24, z, 0, a, 0); add(out, new THREE.CylinderGeometry(.29, .29, .86, 20), K.orange, 4.9, gy(4.9, 1.9) + .42, 1.9);
+  for(const [x, z, a] of [[-4.6, 2.9, .3], [4.4, 2.5, .2]]) if(!lay(out, "crate", x, gy(x, z) - .02, z, a, .85)) add(out, new THREE.BoxGeometry(.8, .5, .55), K.plate, x, gy(x, z) + .24, z, 0, a, 0); add(out, new THREE.CylinderGeometry(.29, .29, .86, 20), K.orange, 4.9, gy(4.9, 1.9) + .42, 1.9);
   creeper(g, [[-3.7, -.1, 2.4], [-3.2, 1.2, 2.2], [-2.6, 2.3, 1.5], [-1.6, 2.82, .3], [-.4, 2.85, -.2], [1.0, 2.8, .3], [2.4, 2.75, .2], [3.4, 2.2, 1.2]], .30, 66, 3); creeper(g, [[3.8, -.1, -2.3], [3.2, 1.6, -2.0], [2.2, 2.5, -1.2], [.6, 2.85, 0], [-.8, 2.7, 1.0], [-1.6, 2.0, 1.75], [-1.9, .6, 2.35]], .28, 60, 91); creeper(g, [[DOOR[0] - .5, 0, R + .3], [DOOR[0] - .15, 1.2, R + .25], [DOOR[0] + .1, 2.3, R + .3], [DOOR[1] - .3, 2.5, R + .1], [DOOR[1] + .2, 2.3, R - .2]], .20, 26, 47);
   // what stops him: walls with a doorway in them, and the furniture
   const W = .30; walls = [[-L / 2 - W, L / 2 + W, -R - W, -R + .55], [-L / 2 - W, -L / 2 + W, -R, R], [L / 2 - .55, L / 2 + W, -R, R], [-L / 2 - W, DOOR[0] + .06, R - .55, R + W], [DOOR[1] - .06, L / 2 + W, R - .55, R + W], [bx - 1.2, bx + 1.2, bz - .6, bz + .62], [tx - .95, tx + 1.0, tz - .5, tz + .55], [-.9, -.2, -2, -1.2], [-7.8, -5.0, .1, 2.3]];

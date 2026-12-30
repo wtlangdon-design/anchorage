@@ -24,7 +24,7 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 
 **The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
-**The figures are what is left of the Meridian crew**, put back eight hundred times; looked at, they fall to ash. The crew saw
+**The figures are what is left of the Meridian crew**, put back eight hundred times, bent and unable to speak (`game/worn.js`); looked at, they fall to ash. Some keep near him off the trail, and no caption ever mentions it. The crew saw
 them too and said so in the logs. If the words say something is in a room, it is in the room. **And if he is told something, he must
 already have seen or read the thing it rests on**: a caption never states a fact he has no way to know (`claude/story-check.md` in the Project).
 **The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
@@ -42,6 +42,10 @@ in every direction, and then it all grows back round him in about a minute, and 
 what this player really did** (`game/mirror.js` counts it), except the turnings, and he cannot leave without reading it. When the
 world is finished his walk is kept in the browser, and next time the prints on the trail are his. Growing back only ever follows a
 burn: in camp five it is Vantaa, what is left of her, who puts down the third cup. Captions do not explain what he can see for himself.
+
+**The first stretch only lets him notice.** Nothing said before the two paths join tells him what to conclude, and his ship's name is not on a heel until then.
+Twice he stops and writes down what he makes of it (`game/notes.js`): the second page states the rule in full, and he does not see that it is about him.
+Anything the crew wrote in the world is in a hand (`world/hand.js`), never a typeface.
 
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.
@@ -124,12 +128,12 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures
+  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing mirror save clock
-  ui/     hud compass minimap chart panels opening disc touch
+  game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing worn notes mirror save clock
+  ui/     hud compass minimap chart panels opening craft disc touch
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
-assets/   textures/ and plants/ — photo-scanned, Poly Haven, CC0 (plants are cut down by tools/plants/make.py)
+assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)
 test/     climate.test.js gait.test.js manifest.test.js balance.js
 ```
 

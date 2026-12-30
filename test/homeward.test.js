@@ -11,7 +11,9 @@ for(const n of ["Kittiwake", "Erebus", "HMS Beagle", "Ox", "Q", "Star 7", "Ñand
 ok("each thing he can write has a button, an entry and a line for leaving", ["clean", "caveat", "withdraw"].every(k => T.report[k].option && T.report[k].entry && T.report[k].leaving.length));
 ok("the suits, the shelter and the ship come in that order", C.suits[0].x > config.camps.c5.x && C.suits[1].x > C.suits[0].x && config.shelter.x > C.suits[1].x && C.ship.x > config.shelter.x);
 ok("the other report is three turns of the planet old", /\{days\}/.test(T.file.subtitle) && /88 \* \(3 \+ fell\.length\)/.test(read("src/game/homeward.js")));
-const all = JSON.stringify([T, story.traces]).replace(/"_note":"[^"]*"/g, ""); ok("nobody says copy, clone or twin", !/\b(cop(y|ies)|clone|twin|duplicate)\b/i.test(all));
+const all = JSON.stringify([T, story.traces, story.notes]).replace(/"_note":"[^"]*"/g, ""); ok("nobody says copy, clone or twin", !/\b(cop(y|ies)|clone|twin|duplicate)\b/i.test(all));
 ok("and no map or compass knows where any of it is", ["src/ui/compass.js", "src/ui/chart.js", "src/ui/minimap.js"].every(f => !/config\.homeward/.test(read(f))));
 ok("nothing that is sent is sent yet", !/transmi/i.test(JSON.stringify(T)));
+ok("he only works it out once he has seen the fire put somebody back", config.notes.second > config.crossing.at && config.notes.first > config.camps.c5.x);
+ok("and he leaves out what he has not read", story.notes.second.body.filter(p => p.needs).every(p => Object.values(story.camps).some(c => c.title === p.needs)));
 process.exit(bad ? 1 : 0);
