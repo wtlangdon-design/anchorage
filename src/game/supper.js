@@ -11,10 +11,10 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head; any step gets him up. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=50";
-import { did } from "./mirror.js?v=50";
-import { elbow } from "./spoon.js?v=50";
-import { write } from "../world/hand.js?v=50";
+import { wear, stir } from "./worn.js?v=51";
+import { did } from "./mirror.js?v=51";
+import { elbow } from "./spoon.js?v=51";
+import { write } from "../world/hand.js?v=51";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, eating = false, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null, drop = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = eating = false; S.seat = null; S.sit = S.jolt = 0; }
@@ -84,6 +84,10 @@ function body(dt){
   fog = Math.max(0, fog - dt * .55); if(!mist && typeof document !== "undefined"){ mist = document.createElement("div"); mist.id = "mist"; document.body.appendChild(mist); } if(mist) mist.style.opacity = (fog * C.fog * Math.min(1, fear * 1.6)).toFixed(3);
 }
 function fright(n, k = 1){ play("hit" + n, { gain: k }); fear = 1; S.jolt = k; S.focusOn = 1.2; hold = 1.5; inhale = false; puff = 0; setTimeout(() => play("gasp"), 130); }
+// For the rest of the trail (traces.js): have his breath and his heart ready, and then a start. k is how bad.
+const HIS = ["sup_gasp", "sup_heart", "sup_in", "sup_out", "sup_shake"];
+export const brace = () => { if(sound && C) sound.need(HIS); };
+export function startle(k){ if(!C) return; fear = Math.max(fear, k); S.jolt = Math.max(S.jolt || 0, k * .8); hold = 1.3; inhale = false; puff = 0; play("gasp", { gain: .5 + k * .6 }); }
 // He shuts his eyes for a moment.
 function shut(then, long = 0){ if(typeof document === "undefined"){ then(); return; } if(!cloth){ cloth = document.createElement("div"); cloth.id = "blink"; document.body.appendChild(cloth); } if(blind) clearTimeout(blind); cloth.classList.add("on"); blind = setTimeout(() => { then(); blind = setTimeout(() => { cloth.classList.remove("on"); blind = null; }, 90 + long * 1000); }, 170); }
 

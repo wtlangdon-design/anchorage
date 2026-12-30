@@ -11,17 +11,17 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=50";
-import { cutout } from "../world/plants.js?v=50";
-import { laneCentre, surface } from "../world/floor.js?v=50";
-import { stalk } from "./gates.js?v=50";
+import { wear, stir, groan } from "./worn.js?v=51";
+import { cutout } from "../world/plants.js?v=51";
+import { laneCentre, surface } from "../world/floor.js?v=51";
+import { stalk } from "./gates.js?v=51";
 
-import { before } from "./mirror.js?v=50";
-let THREE, scene, S, C, T, sound, figure, file, list = [], el = null, queue = [], line = null;
+import { before } from "./mirror.js?v=51";
+let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
 export function initTraces(config, story, deps){
-  ({ THREE, scene, S, sound, figure, file } = deps); config_ = config; S.hush = S.focus = 0; C = config.traces; T = story.traces || {};
+  ({ THREE, scene, S, sound, figure, file, brace, startle } = deps); config_ = config; S.hush = S.focus = 0; C = config.traces; T = story.traces || {};
   list = Object.keys((C && C.places) || {}).filter(id => T[id]).map(id => Object.assign({ id, done: false }, C.places[id]));
   // a place may be given as metres off the trodden line rather than as a z
   list.forEach(p => { if(!Number.isFinite(p.z)) p.z = laneCentre(p.x) + (p.off || 0); });
@@ -140,9 +140,9 @@ export function targetTrace(){
   return null;
 }
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
-  if(t.prompt){ looking = C.look.seconds; queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
+  if(t.prompt){ for(const m of men) m.after = 0; looking = C.look.seconds; queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
   if(t.entry && S.path) S.log.push({ name: fill(t.entry.title), kind: fill(t.entry.kind), desc: fill(t.entry[S.path]), h: S.t / 60, x: p.x, z: p.z });
-  say(t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
+  say(p.id === "halt" && !(men[0] && men[0].seen > 0) ? t.lines.slice(0, 1) : t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named())).replace(/\{last\}/g, () => safe((before() || {}).ship || S.ship));
@@ -202,13 +202,14 @@ export function updateTraces(dt, cam){
   // when he does his eyes narrow on it, a little, as eyes do. Then it is not there.
   if(S.focusOn){ looking = S.focusOn; S.focusOn = 0; }
   let hush = 0, focus = looking > 0 ? 1 : 0; looking -= dt;
-  for(const man of men){ if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
+  // and he has something to say about it: he calls to them, and then they are not there to answer
+  for(const man of men){ const W = (T.figures || [])[men.indexOf(man)]; if(man.gone && man.after > 0 && (man.after -= dt) <= 0 && W) say(W.after); if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
-    man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
+    if(!man.ready && d < F.range){ man.ready = true; if(brace) brace(); } man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
     if(man.g.visible){ stir(man.g, dt, -dx, -dz); if(!man.said && d < F.groan){ man.said = true; groan(F.look || 0, d, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); } }
-    if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); man.seen += dt; focus = 1; }
+    if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); const was = man.seen; man.seen += dt; focus = 1; if(W && was < F.callsAt && man.seen >= F.callsAt){ man.called = true; sayNow(W.call); if(startle) startle(.35); } }
     // it does not hold up to being looked at: it is ash, standing the way he stood, and it goes from the top
-    if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > .8){ man.gone = true; crumble(man.g); } }
+    if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > (F.callsAt || 0) + 1.5){ man.gone = true; crumble(man.g); if(man.seen > 0){ if(startle) startle(.85); if(W){ sayNow(W.fall); man.after = F.afterSeconds; } } } }
   for(const c of falling) c.t += dt;
   for(let i = rising.length - 1; i >= 0; i--){ const q = rising[i]; q.left -= dt; q.p.c.t = 4.2 * Math.max(0, q.left / q.all); if(q.left <= 0){ rising.splice(i, 1); scene.remove(q.p.o); q.then(); } }
   hush = Math.max(hush, S.quiet || 0);

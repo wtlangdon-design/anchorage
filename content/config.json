@@ -1251,12 +1251,14 @@
         "range": 60,
         "clear": 27,
         "reach": 9,
-        "minSeconds": 2.4,
+        "minSeconds": 4.4,
         "hush": 44,
         "aim": 0.955,
         "maxSeconds": 6,
         "look": 0,
-        "groan": 24
+        "groan": 24,
+        "callsAt": 0.6,
+        "afterSeconds": 4.5
       },
       {
         "x": -748,
@@ -1266,12 +1268,14 @@
         "range": 60,
         "clear": 27,
         "reach": 9,
-        "minSeconds": 2.4,
+        "minSeconds": 3.6,
         "hush": 42,
         "aim": 0.955,
         "maxSeconds": 6,
         "look": 1,
-        "groan": 24
+        "groan": 24,
+        "callsAt": 0.6,
+        "afterSeconds": 4.5
       }
     ],
     "drawings": {
@@ -2247,7 +2251,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-30 #50 · spoon",
+  "buildStamp": "BUILD 12-30 #51 · hello?",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",

@@ -40,7 +40,7 @@ answer is the only one. While he is at one of these the burn comes slower and st
 **Camp four is a supper, not a lock** (`game/supper.js`). Six names are cut in the table, two struck out, and a place is laid at Okonkwo's, who is dead.
 In a place that is somebody's, that person comes for it, each in a different way. In the laid one the other four come, only where he is not looking. He asks them
 three things out loud; they answer by knocking. Then they count, one knock each, and wait for his. When he gets up Okonkwo is behind him, and he writes a page about it.
-Its sounds do not go through `duck` (which is nearly shut while the jungle is hushed): use `sound.play`. He speaks here, in quotation marks, and is never answered in words.
+Its sounds do not go through `duck` (which is nearly shut while the jungle is hushed): use `sound.play`. He speaks here, in quotation marks, and is never answered in words. He also speaks to the first two figures on the trail (`traces.figures`), and is frightened when they go (`supper.startle`).
 
 One of them (Vantaa, `game/spoon.js`) lifts a spoon to the glass of her helmet and taps it; it stops there when he asks who they are. Nobody is said to be eating: their helmets are on.
 
