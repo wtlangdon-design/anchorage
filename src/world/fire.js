@@ -5,8 +5,8 @@
 // number, uFire (world/floor.js), and the leaves, the bark and the ground all read it in their
 // shaders; everything here is what is IN the air: flame, smoke, sparks and the light of them.
 // Nothing is built until it is first asked for, and nothing draws from the world's random numbers.
-import { laneCentre, surface, setFire } from "./floor.js?v=44";
-import { ask } from "./lamp.js?v=44";
+import { laneCentre, surface, setFire } from "./floor.js?v=45";
+import { ask } from "./lamp.js?v=45";
 let THREE, scene, C, R, S_ = null, flames = [], smoke = [], sparks = null, light = null, wide = 1, fog0 = null, dens0 = 0;
 const h = n => { const v = Math.sin(n * 91.7 + 4.1) * 43758.5453; return v - Math.floor(v); }, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
