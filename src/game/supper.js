@@ -11,9 +11,10 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head; any step gets him up. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=49";
-import { did } from "./mirror.js?v=49";
-import { write } from "../world/hand.js?v=49";
+import { wear, stir } from "./worn.js?v=50";
+import { did } from "./mirror.js?v=50";
+import { elbow } from "./spoon.js?v=50";
+import { write } from "../world/hand.js?v=50";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, eating = false, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null, drop = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, mark, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = eating = false; S.seat = null; S.sit = S.jolt = 0; }
@@ -36,7 +37,7 @@ export const asks = () => asking && !asking.go ? { act: () => { asking.go = true
 function bring(all){ if(!figure || over) return; const four = seats.filter(s => s.comes);
   do { const f = folk.find(q => !q.stands), s = f ? f.s : four[folk.length]; if(!s) return; const g = person(s.name, f ? "stand" : "sit");
     if(f) f.stands = g; else { const q = { s, k: folk.length, name: s.name, sits: g, stands: null, g, look: "plate", nod: 0 }; folk.push(q); g.wide = 1.35; home(q); } } while(all); }
-function person(name, pose){ const P = C.people[name], g = figure({ pose, ruin: true }); g.visible = false; g.cloth.color.multiply(new THREE.Color(P.tint)); tape(g, name, pose === "sit"); scene.add(g); wear(g, P.look, THREE, paint(name, pose === "sit")); g.scale.x = g.scale.z = P.wide || 1; return g; }
+function person(name, pose){ const P = C.people[name], g = figure({ pose, ruin: true }); g.visible = false; g.cloth.color.multiply(new THREE.Color(P.tint)); tape(g, name, pose === "sit"); scene.add(g); wear(g, P.look, THREE, paint(name, pose === "sit")).then(() => { if(pose === "sit" && name === C.spoon.who){ g.arm = elbow(g, THREE, C.spoon); if(g.arm) g.arm.set(0); } }); g.scale.x = g.scale.z = P.wide || 1; return g; }
 const home = f => { const s = f.s; f.sits.position.set(s.x, surface(s.x, s.z) + C.lift, s.z); f.sits.rotation.y = s.turn; f.lean = 0; };
 // What tells them apart. Vantaa's red bands and stripe, a white band on the physician's arm, Raman black to the wrists
 // with charcoal, Ruiz gone green; and Okonkwo, who was the first, burnt down one side.
@@ -55,10 +56,20 @@ function tape(g, name, sits){
     const z = Math.max(...best); for(let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) + y0, (best[i] < 0 ? z - .02 : best[i]) + .009); m.geometry.computeVertexNormals(); g.add(m); }); }
 
 const see = (x, z) => { const dx = x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz) || 1; return { d, aim: (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d, pan: Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)) }; };
-const eyes = g => see(g.position.x, g.position.z), hide = f => { f.sits.visible = f.stands.visible = false; f.g = f.sits; f.here = f.moved = false; f.look = "plate"; f.nod = 0; home(f); };
+const eyes = g => see(g.position.x, g.position.z), hide = f => { if(f.sits.arm){ stopped = false; f.here = false; spooning(f, 0); } f.sits.visible = f.stands.visible = false; f.g = f.sits; f.here = f.moved = false; f.look = "plate"; f.nod = 0; home(f); };
 const show = (f, g = f.sits) => { f.sits.visible = f.stands.visible = false; f.g = g; g.visible = true; f.here = true; f.moved = true; };
 // bow: bent down to him, so that it is the face he meets. The feet go into the leaves a little, where he cannot see them
 const stand = (f, x, z, bow = 0) => { f.bow = bow; f.stands.position.set(x, surface(x, z) - bow, z); f.stands.rotation.y = Math.atan2(S.px - x, S.pz - z); };
+// One of them still has the spoon going: off the plate, up, against the glass, down again. When he speaks to them it
+// stops where it is. up is how far it has got; it is only put down when he asks the second thing.
+let up = 0, turnOf = 0, tapped = 0, stopped = false;
+function spooning(f, dt){
+  const Q = C.spoon, g = f.sits, A = g.arm; if(!A) return; const own = loose.find(l => l.o.userData.spoon === f.name); if(own) own.o.visible = !(f.here && f.g === g); if(!f.here || f.g !== g){ up = turnOf = tapped = 0; A.set(0); return; }
+  const [a, b, c, d] = Q.times; let want = 0, swing = 0;
+  if(eating){ const was = turnOf; turnOf += dt; const t = turnOf; if(t < a) want = sm(0, a, t); else if(t < a + b){ const k = (t - a) / b * Q.taps, n = Math.floor(k); want = 1 - Q.back * Math.sin(Math.PI * (k - n)); if(n >= tapped){ tapped = n + 1; play("tap", { pan: eyes(g).pan, rate: .97 + h(n + t) * .06 }); } } else if(t < a + b + c) want = 1 - sm(0, c, t - a - b); else { if(was < a + b + c) play("spoon0", { pan: eyes(g).pan, gain: 1.2 }); swing = Q.scrape * Math.sin((t - a - b - c) * 7) * Math.sin(Math.PI * Math.min(1, (t - a - b - c) / d)); if(t > a + b + c + d) turnOf = tapped = 0; } up = want; }
+  else if(!stopped){ up = Math.max(0, up - dt / Q.down); turnOf = tapped = 0; }
+  A.set(up, swing); const k = sm(.35, .95, up), r = g.head.rotation; r.x += (A.bow.x - r.x) * k; r.y += (A.bow.y - r.y) * k; r.z += (A.bow.z - r.z) * k; }
+const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Whoever was standing about in the trees is not there while they eat. They are five, and no more.
 const back = () => { others.forEach(o => { o.visible = true; }); others = []; };
 
@@ -108,8 +119,8 @@ function* laid(){
   { const [x, z] = on(0, -seats.find(s => s.laid).side * (C.seatAt - .04)); shut(() => { stand(va, x, z); show(va, va.stands); va.look = "him"; show(li); li.look = "him"; }); yield .33; yield till(() => see(x, z).aim > .5, 12); fright(1); yield 1.15; shut(() => { show(va); }); play("stool", { pan: eyes(va.sits).pan }); }
   if(sound) sound.drone("sup_bed", C.level.bed, 4); base = .55; yield 1.8; say(L.all); folk.forEach(f => { f.look = "plate"; }); yield 2.6; eating = true; yield 2.2; say(L.eat); yield 9;
   // he asks. All the noise stops at once
-  yield* ask(T.asks.who, L.who); eating = false; yield 1.6; for(const f of [li, ra, va, ru]){ f.look = "him"; f.g.hold = 0; play("creak", { pan: eyes(f.g).pan, gain: .5, rate: 1.5 }); yield .55; } play("whisper0"); yield 3.6;
-  yield* ask(T.asks.crew, L.crew); yield 2.7; knock(va); fear = Math.max(fear, .75); yield 2.0; say(L.yes); yield 3.4;
+  yield till(() => up > .97, 7); yield* ask(T.asks.who, L.who); yield till(() => up > .985, 7); stopped = true; eating = false; yield 1.6; for(const f of [li, ra, ru]){ f.look = "him"; f.g.hold = 0; play("creak", { pan: eyes(f.g).pan, gain: .5, rate: 1.5 }); yield .55; } play("whisper0"); yield 3.6;
+  yield* ask(T.asks.crew, L.crew); yield 1.3; stopped = false; play("creak", { pan: eyes(va.g).pan }); va.look = "him"; yield 2.3; knock(va); fear = Math.max(fear, .75); yield 2.0; say(L.yes); yield 3.4;
   // how long: and they tell him
   yield* ask(T.asks.long, L.long); yield 2.9; knock(ru); yield 1.1; knock(ra); yield .8; knock(li); yield .6; base = .85; if(sound) sound.drone("sup_bed", C.level.bed * 1.9, 5); { let gap = .46, k = 0; for(let q = 0; q < 6.4; q += gap){ knock(folk[k++ % 4]); if(gap < .13 && k % 3 === 0) knock(folk[(k * 7 + 2) % 4]); gap = Math.max(.075, gap * .93); S.jolt = Math.max(S.jolt, .12 + q * .05); yield gap; if(q < 3.4 && q + gap >= 3.4) say(L.stop); } }
   if(sound) sound.drone("sup_bed", .0001, .06); { const cup = loose.find(l => l.o.userData.cup === "OKONKWO"); if(cup) drop = { o: cup.o, t: 0, y: cup.y, z: cup.o.position.z, s: seats.find(s => s.laid).side }; loose = loose.filter(l => l !== cup); } play("cup"); hold = 2.6; base = .5; yield 4.2;
@@ -123,7 +134,7 @@ function* laid(){
   knock(null); yield 1.5; say(L.five); yield 1.4; { const p = mark(); play("score", { pan: see(p.x, p.z).pan }); } yield 1.6; folk.forEach(f => { f.look = "plate"; f.lean = 0; }); base = .3; yield 1.4; eating = true; yield 5.5; eating = false;
   // and they have gone
   stage = "after"; over = true; did("supper"); shut(() => { clear(); finish(); }, C.dark); if(sound) sound.drone("sup_bed", .0001, 3); for(const [w, p] of [[700, -.8], [1500, .7], [2300, -.3]]) setTimeout(() => sound && sound.shuffle(C.level.drag * .7, p, 3), w); base = .12; yield 1.6; say(L.gone); yield 5; her = person("OKONKWO", "stand"); her.back = true; }
-const clear = () => { folk.forEach(f => { scene.remove(f.sits); scene.remove(f.stands); }); folk = []; back(); };
+const clear = () => { loose.forEach(l => { l.o.visible = true; }); folk.forEach(f => { scene.remove(f.sits); scene.remove(f.stands); }); folk = []; back(); };
 
 /* ------------------------------------------------------------------ whose place it was --- */
 function* behind(s){
@@ -152,8 +163,8 @@ export function updateSupper(dt){
   const hush = stage === "laid" || stage === "after" || stage === "her" && co ? 1 : 0; if(hush || S.quietly){ S.quiet = Math.max(0, Math.min(1, (S.quiet || 0) + (hush ? dt * .5 : -dt * .2))); S.quietly = S.quiet > 0; if(!hush && !S.quiet) S.quietly = false; }
   if(stage === "her" && !co) stage = "";
   if(stage === "laid") for(const o of others) if(o.visible && (eyes(o).aim < C.unseen || blind)) o.visible = false;
-  body(dt); if(eating && Math.random() < dt * C.bites){ const f = folk[Math.random() * folk.length | 0]; play("spoon" + (Math.random() * 2 | 0), { pan: eyes(f.g).pan, rate: .9 + Math.random() * .2 }); f.nod = .5; }
-  for(const f of folk) if(f.here){ const g = f.g, sits = g === f.sits, him = f.look === "him"; stir(g, dt, (him ? S.px : g.position.x + Math.sin(g.rotation.y)) - g.position.x, (him ? S.pz : g.position.z + Math.cos(g.rotation.y)) - g.position.z); f.nod *= Math.exp(-dt * 9); g.rotation.x = f.nod * .06 + (sits ? (f.lean || 0) : f.bow || 0); if(him) g.head.rotation.x -= .10; else if(sits) g.head.rotation.x += .16; }
+  body(dt); if(eating && Math.random() < dt * C.bites){ const three = folk.filter(q => !q.sits.arm), f = three[Math.random() * three.length | 0]; if(f) play("spoon" + (Math.random() * 2 | 0), { pan: eyes(f.g).pan, rate: .9 + Math.random() * .2 }); if(f) f.nod = .5; }
+  for(const f of folk) if(f.here){ const g = f.g, sits = g === f.sits, him = f.look === "him"; stir(g, dt, (him ? S.px : g.position.x + Math.sin(g.rotation.y)) - g.position.x, (him ? S.pz : g.position.z + Math.cos(g.rotation.y)) - g.position.z); f.nod *= Math.exp(-dt * 9); g.rotation.x = f.nod * .06 + (sits ? (f.lean || 0) : f.bow || 0); if(him) g.head.rotation.x -= .10; else if(sits) g.head.rotation.x += .16; if(g.arm) spooning(f, dt); }
   if(her && her.visible) stir(her, dt, S.px - her.position.x, S.pz - her.position.z);
   if(hop > .01 || hop){ hop *= Math.exp(-dt * 7); if(hop < .01) hop = 0; for(const l of loose) l.o.position.y = l.y + hop * C.hop * Math.abs(Math.sin(waited * 41 + l.i * 2.3)) * (.5 + h(l.i)); }
   if(drop){ drop.t += dt; const k = Math.min(1, drop.t / .42); drop.o.position.y = drop.y * (1 - k * k) + .04 * k; drop.o.position.z = drop.z + drop.s * .42 * k; drop.o.rotation.z = k * 1.55; if(k === 1) drop = null; }

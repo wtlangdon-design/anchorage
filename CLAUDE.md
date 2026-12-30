@@ -42,6 +42,8 @@ In a place that is somebody's, that person comes for it, each in a different way
 three things out loud; they answer by knocking. Then they count, one knock each, and wait for his. When he gets up Okonkwo is behind him, and he writes a page about it.
 Its sounds do not go through `duck` (which is nearly shut while the jungle is hushed): use `sound.play`. He speaks here, in quotation marks, and is never answered in words.
 
+One of them (Vantaa, `game/spoon.js`) lifts a spoon to the glass of her helmet and taps it; it stops there when he asks who they are. Nobody is said to be eating: their helmets are on.
+
 **The crew never work it out.** Each recording has one wrong thing in it, said in passing, and they draw the wrong conclusion (a joke, no sleep, each other). Only Lindqvist
 tested it, and only the last record says so, long after the fire. No recording states the rule or wonders who is the original. If a log's words change, press the voice again (`tools/voice/crew.py`).
 **Raman's drawings** (`assets/drawings`, `tools/drawings`) are of a real place, the trail just below camp four.
@@ -140,7 +142,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper spoon surveys parting lamps crossing worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

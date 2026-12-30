@@ -2247,7 +2247,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-30 #49 · helmets on",
+  "buildStamp": "BUILD 12-30 #50 · spoon",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3406,7 +3406,8 @@
       "moan": 0.34,
       "step": 0.42,
       "drag": 0.36,
-      "count": 0.5
+      "count": 0.5,
+      "tap": 0.5
     },
     "sounds": [
       "sup_bed",
@@ -3431,7 +3432,43 @@
       "sup_spoon1",
       "sup_stool",
       "sup_whisper0",
-      "sup_whisper1"
-    ]
+      "sup_whisper1",
+      "sup_tap"
+    ],
+    "spoon": {
+      "_note": "Vantaa's spoon (game/spoon.js), in metres in her own measurements. elbow: where the arm bends; along: which way the forearm lies, up and forward; length of the spoon from her hand; plate: where the bowl of it rests; mouth: which part of the glass, from and to up its height, and how far either side of the middle; bow: how far she bends her head to it. times: seconds up, tapping, down, on the plate. taps: how many; back: how far it comes off the glass between them; scrape: how far it goes side to side on the plate; down: seconds to put it down when she is spoken to.",
+      "who": "VANTAA",
+      "elbow": [
+        0.25,
+        0.74,
+        0.1
+      ],
+      "along": [
+        0.43,
+        0.9
+      ],
+      "length": 0.19,
+      "plate": [
+        0.06,
+        0.768,
+        0.555
+      ],
+      "bow": 0.14,
+      "times": [
+        2.8,
+        2.7,
+        2.3,
+        1.5
+      ],
+      "taps": 3,
+      "back": 0.07,
+      "scrape": 0.07,
+      "down": 1.5,
+      "mouth": [
+        0.34,
+        0.5,
+        0.03
+      ]
+    }
   }
 }

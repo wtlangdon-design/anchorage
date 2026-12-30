@@ -7,14 +7,14 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=49";
-import { laneCentre, surface } from "../world/floor.js?v=49";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=49";
-import { ask } from "../world/lamp.js?v=49";
-import { thing } from "../world/plants.js?v=49";
-import { write } from "../world/hand.js?v=49";
-import * as table from "./supper.js?v=49";
-import { clearing } from "./traces.js?v=49";
+import { did } from "./mirror.js?v=50";
+import { laneCentre, surface } from "../world/floor.js?v=50";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=50";
+import { ask } from "../world/lamp.js?v=50";
+import { thing } from "../world/plants.js?v=50";
+import { write } from "../world/hand.js?v=50";
+import * as table from "./supper.js?v=50";
+import { clearing } from "./traces.js?v=50";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -129,9 +129,9 @@ function supper(t, K){
   const dish = (x, z, clean) => { const g = new THREE.Group(); g.position.set(x, top, z); t.add(g); add(g, turned([[0, .006], [.072, .006], [.092, .013], [.106, .021], [.128, .024], [.130, .021], [.106, .015], [.085, .002], [0, 0]]), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.129, .0028, 6, 48), rim, 0, .0232, 0, Math.PI / 2);
     if(!clean) for(let i = 0; i < 3; i++){ const lf = add(g, new THREE.CircleGeometry(.022 + h(i + x) * .02, 5), new THREE.MeshPhongMaterial({ color: [0x4a3318, 0x5e4a1e, 0x33250f][i], side: THREE.DoubleSide, shininess: 4 }), (h(i + x * 3) - .5) * .11, .013 + i * .002, (h(i + z * 7) - .5) * .11, -Math.PI / 2 + .15, 0, i); lf.scale.y = .5; } };
   const loose = [], cup = (x, z, a, who) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); g.userData.cup = who; loose.push(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
-  const spoon = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); loose.push(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
+  const spoon = (x, z, a, who) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); g.userData.spoon = who; loose.push(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
   lay(t, "jug", -.38, top, .02, .7, .9); lay(t, "thermos", .40, top, -.03, 2.4, .95);
-  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6, p[0]); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
+  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6, p[0]); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08, p[0]);
     const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.79 + h(i) * .05)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
   table.lay(t, P.map((p, i) => [p[0], !!p[1], !!p[2], X(i), near(i)]), loose);
   { const i = P.findIndex(p => p[0] === C.c4.hers), v = V(X(i), top + .032, near(i) * .235).applyMatrix4(t.matrixWorld); rest("c4", v.x, v.y, v.z); }

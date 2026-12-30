@@ -8,8 +8,8 @@
 // He cannot die here and nothing takes the camera from him. It waits, a while, for him to look.
 // The burn he can die of (game/clock.js) is held off until it is over. WHERE and how long is
 // config.crossing; the words are story.crossing. Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=49";
-import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=49";
+import { wear, stir, groan } from "./worn.js?v=50";
+import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=50";
 
 let S, C, T, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen, man = null, stage = 0, t = 0, front = 0, r = 0, at = [0, 0], roar = null, seen = 0, stood = 0, told = false, rang = 0;
 const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
