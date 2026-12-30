@@ -607,13 +607,24 @@
         0.075,
         0.15,
         0.02
+      ],
+      "seat": [
+        -1.42,
+        1.42,
+        0.4
       ]
     },
     "_speedNote": "Metres a second. A run is a heavy jog: he is in a suit and the gravity is 1.3. acceleration and deceleration: how quickly he gets up to speed and stops, per second. bobRate: how fast his feet go.",
     "backShare": 0.72,
     "_note_turn": "Left and right on a keyboard turn him: turnRate is how fast, radians a second (1.7 is a full circle in under four seconds); turnEase is how quickly he gets up to it and stops.",
     "turnRate": 1.7,
-    "turnEase": 9
+    "turnEase": 9,
+    "seat": {
+      "_note": "Sitting down: drop is how far his eyes come down, in metres; ease how quickly; least is how long before a step will get him up.",
+      "drop": 0.5,
+      "ease": 4.5,
+      "least": 0.8
+    }
   },
   "gait": {
     "_note": "The elbow base bend of 0.30 rad is load-bearing. A straight arm reads as a robot. gait.test.js asserts it never goes below this.",
@@ -1402,8 +1413,8 @@
       "turn": 0,
       "kind": "set",
       "locked": true,
-      "lift": 0.89,
-      "tilt": 0.02
+      "lift": 0,
+      "tilt": 0.0
     }
   },
   "deduction": {
@@ -2235,7 +2246,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-29 #46 · by hand",
+  "buildStamp": "BUILD 12-30 #47 · supper",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2929,13 +2940,8 @@
         ],
         [
           -3.9,
-          4.5,
-          2.1
-        ],
-        [
-          2.2,
-          4.2,
-          1.7
+          4.75,
+          2.4
         ],
         [
           4,
@@ -2971,17 +2977,13 @@
         ]
       ],
       "_places": "Who sat where at the table: name, 1 if still alive at camp four, and a last 1 for the struck-out name that somebody has laid a place at.",
-      "drum": [
-        -0.314,
-        1
-      ]
+      "hers": "VANTAA"
     },
     "reach": 2.9,
     "touch": 20,
     "size": {
       "c2": 0.13,
-      "c3": 0.24,
-      "c4": 0.09
+      "c3": 0.24
     },
     "_noteTouch": "Things he works by hand: reach, how near he must be; touch, the smallest target in pixels; size, metres round the middle of each kind that count as it."
   },
@@ -3318,5 +3320,37 @@
     "near": 0.13,
     "size": 0.75,
     "vague": 0.5
+  },
+  "supper": {
+    "_note": "Sitting down at camp four (game/supper.js). Metres from the middle of the table: seatAt his seat, stepsBack where he stands up to, waitsAt where they wait behind him. reach: how near a stool he must be. looks: which worn shape each of the four has (worn.js), in the order of the names. lift, back: how a seated one sits on its stool. taken: seconds until the feet, and until somebody is there. first, apart, walks: seconds to the first of them, between them, and from the feet to the seat. patience: how long one waits for him to look away before he blinks. unseen: how far from the middle of his view, as a cosine, counts as not looking. turns: seconds with all four before they look at him; stays: before they go; dark: how long his eyes are shut then; fades: the quiet, going.",
+    "seatAt": 0.72,
+    "stepsBack": 1.35,
+    "waitsAt": 1.95,
+    "reach": 1.15,
+    "ready": 26,
+    "looks": [
+      0,
+      2,
+      4,
+      1
+    ],
+    "lift": 0.0,
+    "back": 0.0,
+    "feet": 0.42,
+    "moan": 0.32,
+    "taken": [
+      2.2,
+      5.0
+    ],
+    "hintAfter": 2,
+    "first": 4,
+    "apart": 4.2,
+    "walks": 3.0,
+    "patience": 4.5,
+    "unseen": 0.6,
+    "turns": 6,
+    "stays": 17,
+    "dark": 1.1,
+    "fades": 6
   }
 }

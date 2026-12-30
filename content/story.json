@@ -771,7 +771,7 @@
         "tuneRight": "The wall has its own tune wrong. I had it right the first time.",
         "lock_c2": "I got the board at camp two wrong {times}.",
         "lock_c3": "I tripped Demir's breakers {times}.",
-        "lock_c4": "I tried Vantaa's box {times} before I went back and counted.",
+        "lock_c4": "I sat down in the wrong place {times} before I found mine.",
         "miss_soil": "I took the wrong core {times}.",
         "miss_rad": "I took the reading in the wrong place {times}.",
         "miss_bio": "I put my hand on the wrong animal {times}, and all of them stopped breathing.",
@@ -790,7 +790,8 @@
         "cup": "She poured me a cup. I did not drink it.",
         "looked": "I looked behind me {times}. There was nobody there.",
         "took": "It took me {minutes}, end to end.",
-        "lookedSeen": "I looked behind me {times}. One of those times there was somebody there."
+        "lookedSeen": "I looked behind me {times}. One of those times there was somebody there.",
+        "supper": "I sat down to supper with them. There was a place laid for me."
       }
     },
     "report": {
@@ -1090,27 +1091,33 @@
       ]
     },
     "c4": {
-      "prompt": "look at the box",
+      "_note": "Camp four (game/supper.js). promptSit is what he is offered at each place; {name} is the name cut there. taken is when he has sat in somebody's place and they are standing behind him. hint replaces it from the second time. right is when they have gone. Nothing says who came or that they were five.",
       "promptClue": "look at the tally",
       "clue": [
         "Every supper for eight weeks. One mark for each person at the table.",
         "Four marks a night. Nearly every night."
       ],
+      "clueAfter": [
+        "There is one more night on it."
+      ],
+      "across": "SUPPER. ONE MARK EACH.",
       "promptTable": "look at the table",
       "table": [
         "Six names, cut where they sat. Two of them have been scratched out.",
         "Somebody has laid a place at one of those."
       ],
-      "title": "Vantaa's box",
-      "body": "Four wheels, in two pairs, and a label in her hand: <em>The nights it came to five.</em>",
-      "button": "Try it",
-      "wrong": "It does not open.",
-      "hint": "On the tally, two nights have five marks and not four. Count along to each of them: the number of the night is two of the wheels.",
-      "right": [
-        "It opens."
+      "promptSit": "sit down at {name}'s place",
+      "promptUp": "get up",
+      "taken": [
+        "There is somebody standing behind you."
       ],
-      "across": "SUPPER. ONE MARK EACH.",
-      "label": "THE NIGHTS IT CAME TO FIVE"
+      "hint": [
+        "They are waiting for you to get up.",
+        "Every place here is somebody's, except the one that was laid."
+      ],
+      "right": [
+        "There is a disc on Vantaa's plate."
+      ]
     }
   },
   "parting": {

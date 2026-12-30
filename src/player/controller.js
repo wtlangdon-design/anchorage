@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=46";
+import * as slide from "./slide.js?v=47";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -93,6 +93,11 @@ export function updateMovement(dt){
   turning+=(turn*p.turnRate-turning)*(1-Math.exp(-dt*p.turnEase));
   if(Math.abs(turning)>.002)S.camYaw+=turning*dt;
   const mag=Math.hypot(fx,fz),spd=fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
+  // sitting down (game/supper.js): he is let down on to the seat, may look and turn, and any step gets him up again
+  if(S.seat){ const q=S.seat,k=1-Math.exp(-dt*p.seat.ease); S.speed*=Math.exp(-dt*p.deceleration);
+    if(q.up){S.px+=(q.bx-S.px)*k;S.pz+=(q.bz-S.pz)*k;if(Math.hypot(q.bx-S.px,q.bz-S.pz)<.06)S.seat=null;}
+    else{S.px+=(q.x-S.px)*k;S.pz+=(q.z-S.pz)*k;q.t=(q.t||0)+dt;if(Math.abs(fz)<.4&&Math.abs(fx)<.4)q.free=true;if(q.free&&q.t>p.seat.least&&Math.hypot(fx,fz)>.5)q.rise();}
+    return;}
   if(slide.sliding()){                         // off his feet: the slope has him, and he can only steer
     const m=Math.max(1,mag),cy=Math.cos(S.camYaw),sy=Math.sin(S.camYaw);
     slide.tickSlide(dt,(cy*fz+sy*fx)/m,(-sy*fz+cy*fx)/m); S.speed*=Math.exp(-dt*p.deceleration); return;
@@ -133,13 +138,13 @@ export function updateCamera(dt){
   const gy=heightAt(S.px,S.pz);
   getPlayer().visible=false;
   const k=Math.min(1,S.speed/config.gait.speedNormaliser);
-  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight-slide.drop()*config.player.slide.sit+Math.sin(S.bob)*.035*k,S.pz);
+  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight-slide.drop()*config.player.slide.sit-(S.sit||0)*config.player.seat.drop+Math.sin(S.bob)*.035*k,S.pz);
   // close in against a bank the ground that is drawn stands higher than the ground he is on,
   // and his eyes must never go under it
   if(drawn) cam.position.y=Math.max(cam.position.y,drawn(S.px,S.pz)+camCfg.clear);
   const tilt=Math.cos(S.camPitch),dir=new THREE.Vector3(Math.cos(S.camYaw)*tilt,-Math.sin(S.camPitch),-Math.sin(S.camYaw)*tilt);
   cam.lookAt(cam.position.clone().add(dir));
-  slide.dress(dt);
+  slide.dress(dt); S.sit=(S.sit||0)+((S.seat&&!S.seat.up?1:0)-(S.sit||0))*(1-Math.exp(-dt*config.player.seat.ease));
   // Arms rest low and out of frame; the scanner comes up while surveying.
   if(setHandPose) setHandPose(S.surveying ? 1 : 0, S.bob, k, S.camYaw);
 }

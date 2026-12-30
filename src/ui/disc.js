@@ -12,7 +12,7 @@ export function initDisc(config, st, deps){
   story = st; sound = deps.sound; root = document.getElementById("disc"); if(!root) return;
   cv = root.querySelector("canvas"); cx = cv.getContext("2d"); body = root.querySelector(".words"); head = root.querySelector(".head");
   root.querySelector("button").onclick = close;
-  fetch("assets/voice/index.json?v=46" + stamp).then(r => r.json()).then(j => { index = j; }).catch(() => { index = {}; });
+  fetch("assets/voice/index.json?v=47" + stamp).then(r => r.json()).then(j => { index = j; }).catch(() => { index = {}; });
 }
 // { voice, kicker, title, sub, paragraphs, hue, button, onClose }
 export function playDisc(o){

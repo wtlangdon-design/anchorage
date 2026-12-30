@@ -2,22 +2,23 @@
 //
 //   two    a box that opens when the board says who was in and who was out that night
 //   three  Demir's breakers: the needle has to stand where it stood, and he never labelled them
-//   four   Vantaa's box, and a tally of every supper for two months
+//   four   a table with a place laid at it, and a tally of every supper for two months (supper.js)
 //
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=46";
-import { laneCentre, surface } from "../world/floor.js?v=46";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=46";
-import { ask } from "../world/lamp.js?v=46";
-import { thing } from "../world/plants.js?v=46";
-import { write } from "../world/hand.js?v=46";
-import { clearing } from "./traces.js?v=46";
+import { did } from "./mirror.js?v=47";
+import { laneCentre, surface } from "../world/floor.js?v=47";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=47";
+import { ask } from "../world/lamp.js?v=47";
+import { thing } from "../world/plants.js?v=47";
+import { write } from "../world/hand.js?v=47";
+import * as table from "./supper.js?v=47";
+import { clearing } from "./traces.js?v=47";
 
-let THREE, scene, S, C, T, say, sound, showMsg, unlock, done = {}, spots = [], board = {}, on = [], wheels = [0, 0, 0, 0], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
+let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
-export function initCamps(config, story, deps){ ({ THREE, scene, S, say, sound, showMsg, unlock, cam } = deps); handled = []; levers = []; dial = null; C = config.camps_; T = story.camps_; done = {}; spots = []; wrong = {}; wheels = [0, 0, 0, 0]; on = C.c3.start.slice(); needle = shownNow = load(); board = {}; C.c2.names.forEach(n => { board[n[0]] = true; }); }
+export function initCamps(config, story, deps){ ({ THREE, scene, S, say, sound, showMsg, unlock, rest, waiting, cam } = deps); handled = []; levers = []; dial = null; C = config.camps_; T = story.camps_; done = {}; spots = []; wrong = {}; on = C.c3.start.slice(); needle = shownNow = load(); board = {}; C.c2.names.forEach(n => { board[n[0]] = true; }); }
 const paint = (w, hh, f, o) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; f(c.getContext("2d"), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.MeshPhongMaterial(Object.assign({ map: t, emissive: 0x1c1812, emissiveMap: t, shininess: 5, specular: 0x111111, side: THREE.DoubleSide }, o)); };
 const at = (x, off) => { const z = laneCentre(x) + off; return [x, z, surface(x, z)]; }, put = (x, off, turn = 0) => { const [a, z, y] = at(x, off), g = new THREE.Group(); g.position.set(a, y, z); g.rotation.y = turn; scene.add(g); return g; };
 const spot = (x, off, r, label, act, id) => { const [a, z] = at(x, off); spots.push({ x: a, z, r, label, act, id }); };
@@ -36,8 +37,8 @@ function tent(g, w, d, hh, m, seed){ const n = 14, k = 10, geo = new THREE.Plane
 export const lay = (g, name, x, y, z, turn = 0, s = 1, tip = 0, roll = 0) => { const o = thing(name); if(!o) return null; o.position.set(x, y, z); o.rotation.set(tip, turn, roll, "YXZ"); o.scale.setScalar(s); g.add(o); return o; };
 // boards somebody has written on: a photograph of wood, and then a hand
 const planks = (w, hh, f, o = {}) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; const q = c.getContext("2d"), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8;
-  const go = im => { q.save(); if(im){ const k = w / im.width * (o.zoom || 1); for(let y = 0; y < hh; y += im.height * k) q.drawImage(im, 0, y, im.width * k, im.height * k); q.fillStyle = o.tint || "rgba(30,26,16,.34)"; q.fillRect(0, 0, w, hh); } else wood(q, w, hh); q.restore(); f(q, w, hh); tx.needsUpdate = true; };
-  go(null); new THREE.ImageLoader().load("assets/textures/table_diff.jpg", go, undefined, () => {}); return new THREE.MeshPhongMaterial({ map: tx, emissive: 0x0e0c08, emissiveMap: tx, shininess: 5, specular: 0x111111 }); };
+  let last = null; const go = im => { last = im; q.save(); if(im){ const k = w / im.width * (o.zoom || 1); for(let y = 0; y < hh; y += im.height * k) q.drawImage(im, 0, y, im.width * k, im.height * k); q.fillStyle = o.tint || "rgba(30,26,16,.34)"; q.fillRect(0, 0, w, hh); } else wood(q, w, hh); q.restore(); f(q, w, hh); tx.needsUpdate = true; };
+  go(null); new THREE.ImageLoader().load("assets/textures/table_diff.jpg", go, undefined, () => {}); const m = new THREE.MeshPhongMaterial({ map: tx, emissive: 0x0e0c08, emissiveMap: tx, shininess: 5, specular: 0x111111 }); m.userData.again = () => go(last); return m; };
 const nail = (q, x, y, r = 5) => { q.fillStyle = "rgba(60,26,10,.45)"; q.beginPath(); q.ellipse(x + 1, y + r * 1.8, r * .9, r * 2.4, 0, 0, 7); q.fill(); q.fillStyle = "#0b0908"; q.beginPath(); q.arc(x + 1.5, y + 2, r, 0, 7); q.fill(); q.fillStyle = "#6e6a62"; q.beginPath(); q.arc(x, y, r * .8, 0, 7); q.fill(); };
 const plate = g => { add(g, new THREE.CylinderGeometry(.13, .13, .010, 40), mats().metal, 0, 0, 0); };
 
@@ -130,24 +131,24 @@ function supper(t, K){
   const cup = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
   const spoon = (x, z, a) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
   lay(t, "jug", -.38, top, .02, .7, .9); lay(t, "thermos", .40, top, -.03, 2.4, .95);
-  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1]) return; cup(x + s * .19, s * .13, h(i) * 6); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
+  P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08);
     const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.70 + h(i) * .16)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
+  table.lay(t, P.map((p, i) => [p[0], !!p[1], !!p[2], X(i), near(i)]));
+  { const i = P.findIndex(p => p[0] === C.c4.hers), v = V(X(i), top + .032, near(i) * .235).applyMatrix4(t.matrixWorld); rest("c4", v.x, v.y, v.z); }
 }
-const open4 = () => wheels.join("") === C.c4.five.map(n => String(n).padStart(2, "0")).join("");
-const drumAt = k => C.c4.drum[0] + C.c4.drum[1] * (k + .5) * Math.PI / 5; let drums = []; const drumFace = () => { const m = paint(1000, 188, (q, w, hh) => { q.fillStyle = "#3a3a36"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 160; i++){ q.fillStyle = `rgba(${i % 2 ? "90,46,20" : "130,130,120"},${h(i) * .16})`; q.fillRect(h(i + 3) * w, h(i + 5) * hh, 2 + h(i + 7) * 30, 1 + h(i) * 4); } for(let i = 0; i < 10; i++){ q.save(); q.translate((i + .5) * w / 10, hh / 2); q.rotate(Math.PI / 2); write(q, String(i), 0, 34, 68, { kind: "knife", who: 5, steady: .95, align: "center", colour: "#e6dcc0", lip: "#141412", weight: 1.1 }); q.restore(); q.fillStyle = "rgba(0,0,0,.4)"; q.fillRect(i * w / 10 - 1, 0, 3, hh); } }, { shininess: 30, specular: 0x333330 }); return m; };
 function buildFour(){
   const K = mats(), c = C.c4, g = put(c.x, 6.4, Math.PI); for(const [x, z, y] of [[-2.2, 1.0, 2.3], [2.2, 1.0, 2.3], [-2.2, -1.2, 1.5], [2.2, -1.2, 1.5]]) add(g, new THREE.CylinderGeometry(.05, .07, y, 9), K.wood, x, y / 2, z); add(g, new THREE.BoxGeometry(5.0, .05, 2.9), K.hull, 0, 2.02, -.1, -.33); creeper(g, [[-2.6, .2, 1.0], [-2.3, 1.7, 1.2], [-1.4, 2.5, .9], [.2, 2.4, .6], [1.8, 2.5, .9], [2.6, 1.2, 1.1]], .30, 60, 14); creeper(g, [[2.6, .1, -1.2], [1.8, 1.8, -1.0], [.4, 2.05, -.3], [-1.2, 2.0, -.4], [-2.4, 1.6, -1.2]], .28, 50, 24);
   // one mark for each of them, every night. Ten nights to a row, in fives; the number is the first night in it.
-  // On two of the nights there is one mark too many, and it is not in the same hand
-  add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights) break; const n = c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }), K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
-  spot(c.x, 5.6, 2.2, T.c4.promptClue, () => say(T.c4.clue)); 
-  supper(put(c.x - 3.9, 4.75, .22), K); spot(c.x - 3.9, 4.4, 1.9, T.c4.promptTable, () => say(T.c4.table));
+  // On two of the nights there is one mark too many, and it is not in the same hand. After he has sat with them there is
+  // one more night, and it has five
+  tally = planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights + (done.c4 ? 1 : 0)) break; const n = k > c.nights || c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }); add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, tally, K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
+  spot(c.x, 5.6, 2.2, T.c4.promptClue, () => say(done.c4 ? T.c4.clueAfter : T.c4.clue)); 
+  supper(put(c.x - 3.9, 4.75, .22), K); spot(c.x - 3.9, 4.4, 2.3, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places());
   for(let i = 0; i < 3; i++){ const q = put(c.x + 3.6 + i * .5, 5.4 + i * .3, Math.PI - .3), tx = new THREE.CanvasTexture(clearing(i + 7, false)); tx.encoding = THREE.sRGBEncoding; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, 0); add(q, new THREE.PlaneGeometry(.48, .37), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, emissive: 0x1c1812, emissiveMap: tx }), 0, 1.15, .03); }
-  const b = put(c.x + 1.9, 4.0, Math.PI - .15); add(b, new THREE.BoxGeometry(.9, .42, .55), K.plate, 0, .62, 0); add(b, new THREE.BoxGeometry(.94, .05, .59), K.metal, 0, .85, 0); add(b, new THREE.BoxGeometry(1.0, .40, .5), K.wood, 0, .20, 0); { const card = add(b, new THREE.BoxGeometry(.80, .115, .008), [K.wood, K.wood, K.wood, K.wood, planks(960, 138, (q, w, hh) => write(q, T.c4.label, w / 2, hh * .68, 40, { who: 3, align: "center", colour: "#d8ccaa", weight: 1 })), K.wood], 0, .755, .278); card.castShadow = false; }
-  // two pairs of wheels with the figures cut round them. Each press turns one on by one
-  drums = [0, 1, 2, 3].map(i => { const x = [-.235, -.105, .105, .235][i], o = add(b, new THREE.CylinderGeometry(.085, .085, .10, 40), [drumFace(), K.dark, K.dark], x, .60, .255, 0, 0, Math.PI / 2); handled.push({ id: "c4", o, act: () => { wheels[i] = (wheels[i] + 1) % 10; if(sound) sound.note(i % 5, .2, 0, true); setTimeout(() => { if(open4()) yes("c4", T.c4.right); }, 900); } }); return { o, k: wheels[i] }; }); add(b, new THREE.BoxGeometry(.62, .012, .03), K.metal, 0, .690, .29); add(b, new THREE.BoxGeometry(.62, .012, .03), K.metal, 0, .512, .29);
-  spot(c.x + 1.9, 4.0, 1.8, T.c4.prompt, four, "c4");
 }
+// They have gone, and it is written down.
+export function supperOver(){ if(done.c4) return; done.c4 = true; unlock("c4"); spots.forEach(q => { if(q.label === T.c4.promptTable) q.told = true; }); if(tally) tally.userData.again(); if(sound) sound.cue("find"); setTimeout(() => say(T.c4.right), 2600); }
+let tally = null;
 export function buildCamps(){ if(!C || typeof document === "undefined") return; buildTwo(); buildThree(); buildFour(); }
 
 /* ------------------------------------------------------------------- locks --- */
@@ -168,15 +169,13 @@ function three(){
     { const a = ang(c.mark); q.strokeStyle = "#1c5a68"; q.lineWidth = 5; q.beginPath(); q.moveTo(Math.cos(a) * 112, Math.sin(a) * 112); q.lineTo(Math.cos(a) * 198, Math.sin(a) * 198); q.stroke(); } { const a = ang(Math.max(0, Math.min(c.full, shown + Math.sin(performance.now() * .02) * .06))); q.strokeStyle = "#17130f"; q.lineWidth = 6; q.lineCap = "round"; q.beginPath(); q.moveTo(0, 0); q.lineTo(Math.cos(a) * 168, Math.sin(a) * 168); q.stroke(); q.beginPath(); q.arc(0, 0, 15, 0, 7); q.fillStyle = "#17130f"; q.fill(); } q.restore(); requestAnimationFrame(frame); }; needle = sum(); frame();
   document.querySelectorAll("#msheet [data-i]").forEach(b => { b.onclick = () => flick(+b.dataset.i); }); $("wk-no").onclick = () => { live = false; shut(); };
 }
-function four(){
-  showMsg(`<h1>${T.c4.title}</h1><p class="body">${T.c4.body}</p><div style="display:flex;gap:12px;margin:10px 0">${wheels.map((_, i) => `<div style="text-align:center;margin-right:${i === 1 ? 26 : 0}px"><button data-u="${i}" style="margin:0;padding:8px 18px">\u25B2</button><div data-w="${i}" style="font-family:var(--serif);font-size:40px;line-height:1.35;color:var(--dawnlight)"></div><button data-d="${i}" style="margin:0;padding:8px 18px">\u25BC</button></div>`).join("")}</div><div class="hint" id="wk"></div><button id="wk-try">${T.c4.button}</button> <button id="wk-no">${T.leave}</button>`);
-  const draw = () => document.querySelectorAll("#msheet [data-w]").forEach(e => { e.textContent = wheels[e.dataset.w]; }), turn = (i, k) => { wheels[i] = (wheels[i] + k + 10) % 10; if(sound) sound.note(i % 5, .2, 0, true); draw(); }; draw(); document.querySelectorAll("#msheet [data-u]").forEach(b => { b.onclick = () => turn(+b.dataset.u, 1); }); document.querySelectorAll("#msheet [data-d]").forEach(b => { b.onclick = () => turn(+b.dataset.d, -1); }); $("wk-no").onclick = shut;
-  $("wk-try").onclick = () => open4() ? yes("c4", T.c4.right) : no("c4", $("wk"));
-}
-export function targetCamp(){ let best = null, bd = Infinity; for(const q of spots){ if(q.id && done[q.id]) continue; const dx = q.x - S.px, dz = q.z - S.pz, d = Math.hypot(dx, dz); if(d > q.r) continue; const f = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1); if(d > .8 && f < .55) continue; const w = d - f * 1.5 - (q.id ? .6 : 0); if(w < bd){ bd = w; best = q; } } return best && { k: "work", o: best, label: best.label }; }
+export function targetCamp(){
+  // sitting at the table: nothing is offered while they are there, and afterwards what is on the plate comes first
+  if(S.seat){ if(S.seat.up || table.quietly() || waiting()) return null; return { k: "work", o: { act: table.rise, x: S.px, z: S.pz }, label: T.c4.promptUp }; }
+  let best = null, bd = Infinity; for(const q of spots){ if(q.told || q.id && done[q.id]) continue; const dx = q.x - S.px, dz = q.z - S.pz, d = Math.hypot(dx, dz); if(d > q.r) continue; const f = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1); if(d > .8 && f < .55) continue; const w = d - f * 1.5 - (q.id ? .6 : 0); if(w < bd){ bd = w; best = q; } } return best && { k: "work", o: best, label: best.label }; }
 export function doCamp(q){ q.act(); }
 export function near(){ if(!C) return null; for(const id of ID) if(!done[id] && Math.hypot(C[id].x - S.px, laneCentre(C[id].x) - S.pz) < C.hold.within) return C[id].x - C.hold.back; return null; }
 let t = 0;
-export function updateCamps(dt){ t += dt; drums.forEach((d, i) => { let a = wheels[i] - d.k; a -= Math.round(a / 10) * 10; d.k += a * Math.min(1, dt * 12); d.o.rotation.x = drumAt(d.k); }); if(dial){ shownNow += (needle - shownNow) * Math.min(1, dt * 6); dial.rotation.z = -dial.userData.ang(Math.max(0, shownNow + Math.sin(t * 19) * .05)); levers.forEach((l, i) => { l.k += ((on[i] ? 1 : 0) - l.k) * Math.min(1, dt * 11); l.arm.rotation.x = (1 - l.k) * 1.12; l.jewel.material.emissiveIntensity = l.k * .8; }); } if(dish){ const k = done.c3 ? 1 : 0; dish.rotation.x += ((k ? .62 : 1.5) - dish.rotation.x) * Math.min(1, dt * .5); dish.rotation.y += ((k ? 2.4 : .6) - dish.rotation.y) * Math.min(1, dt * .35); if(lamps[1]) lamps[1].power = done.c3 ? 1.2 : 0; } }
-export const memo = () => ({ done: Object.keys(done), board, on, wheels, wrong });
-export function recall(o){ done = {}; o.done.forEach(id => { done[id] = true; unlock(id, true); }); ({ board, on, wheels, wrong } = o); hang(); needle = load(); }
+export function updateCamps(dt){ t += dt; if(dial){ shownNow += (needle - shownNow) * Math.min(1, dt * 6); dial.rotation.z = -dial.userData.ang(Math.max(0, shownNow + Math.sin(t * 19) * .05)); levers.forEach((l, i) => { l.k += ((on[i] ? 1 : 0) - l.k) * Math.min(1, dt * 11); l.arm.rotation.x = (1 - l.k) * 1.12; l.jewel.material.emissiveIntensity = l.k * .8; }); } if(dish){ const k = done.c3 ? 1 : 0; dish.rotation.x += ((k ? .62 : 1.5) - dish.rotation.x) * Math.min(1, dt * .5); dish.rotation.y += ((k ? 2.4 : .6) - dish.rotation.y) * Math.min(1, dt * .35); if(lamps[1]) lamps[1].power = done.c3 ? 1.2 : 0; } }
+export const memo = () => ({ done: Object.keys(done), board, on, wrong });
+export function recall(o){ done = {}; o.done.forEach(id => { done[id] = true; unlock(id, true); }); ({ board, on, wrong } = o); hang(); needle = load(); if(done.c4){ table.settle(); if(tally) tally.userData.again(); } }

@@ -1,7 +1,7 @@
 // world/air.js — what hangs between the trees: low mist along the trail, water coming off the
 // leaves, and small things with wings. All of it is a function of where you are and what time it
 // is; nothing is stored, nothing draws from the world's random stream, and nothing affects play.
-import { laneCentre, baseAt } from "./floor.js?v=46";
+import { laneCentre, baseAt } from "./floor.js?v=47";
 let THREE, scene, C, mist = [], drips = null, flies = null, ash = null, thin = false;
 const h = n => { const v = Math.sin(n * 91.7 + 11.3) * 43758.5453; return v - Math.floor(v); };
 

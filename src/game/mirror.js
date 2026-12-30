@@ -7,7 +7,7 @@
 //
 // And once he has left the world, it keeps where he walked and stopped (in this browser and
 // nowhere else), so that the next time there are prints on the trail, they are his.
-import { laneCentre } from "../world/floor.js?v=46";
+import { laneCentre } from "../world/floor.js?v=47";
 const KEY = "anchorage.before"; let S, C, T, still = 0, spot = null, back = 0, was = null, before_;
 export function initMirror(config, story, deps){ S = deps.S; C = config.mirror; T = story.homeward.file.did; S.did = {}; S.stops = []; still = back = 0; spot = null; was = null; }
 export function did(what, n = 1){ if(S && S.did) S.did[what] = (S.did[what] || 0) + n; }
@@ -30,7 +30,7 @@ export function lines(){
   for(const k of ["c2", "c3", "c4"]) if(d["lock_" + k]) put("lock_" + k, d["lock_" + k]);
   for(const k of ["soil", "rad", "bio", "site", "season"]) if(d["miss_" + k]) put("miss_" + k, d["miss_" + k]);
   let best = null; for(const [id] of C.places) if((d["at_" + id] || 0) > C.stood && (!best || d["at_" + id] > d["at_" + best]) && T.stood[id]) best = id;
-  const keep = out.slice(0, C.most); if(best) keep.push(T.stood[best]); if(d.cup) keep.push(T.cup);
+  const keep = out.slice(0, C.most); if(best) keep.push(T.stood[best]); if(d.supper) keep.push(T.supper); if(d.cup) keep.push(T.cup);
   if(d.looked >= 2) keep.push((d.behind ? T.lookedSeen : T.looked).replace("{times}", many(d.looked)));
   const m = Math.max(1, Math.round((d.seconds || 0) / 60)); keep.push(T.took.replace("{minutes}", m === 1 ? T.minute : T.minutes.replace("{n}", m))); return keep;
 }

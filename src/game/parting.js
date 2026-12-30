@@ -5,11 +5,11 @@
 //   left   somebody set down a survey case, two hundred and sixty-four days ago
 //
 // He gets one of them. Of the other he gets a sound through the trees.
-import { wear, stir, groan } from "./worn.js?v=46";
-import { surface } from "../world/floor.js?v=46";
-import { pathPlan } from "../world/terrain.js?v=46";
-import { mats, add, creeper } from "./homeward.js?v=46";
-import { crumble } from "./traces.js?v=46";
+import { wear, stir, groan } from "./worn.js?v=47";
+import { surface } from "../world/floor.js?v=47";
+import { pathPlan } from "../world/terrain.js?v=47";
+import { mats, add, creeper } from "./homeward.js?v=47";
+import { crumble } from "./traces.js?v=47";
 let THREE, scene, S, C, T, say, sound, figure, file, line = [], box = null, read = {}, told = {};
 export function initParting(config, story, deps){ ({ THREE, scene, S, say, sound, figure, file } = deps); C = config.parting; T = story.parting; line = []; read = {}; told = {}; }
 const spotAt = (x, side, off) => { const z = pathPlan(x).centre + side * C.offset + off; return [x, surface(x, z), z]; };

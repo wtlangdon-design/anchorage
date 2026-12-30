@@ -15,9 +15,9 @@
 // order and one extra draw here moves every rock in the world. All the variation
 // on the suit comes from the texture library's own integer hash instead.
 
-import * as tex from "../world/textures.js?v=46";
-import { buildGlove } from "./gloves.js?v=46";
-import { grime, handled } from "./grime.js?v=46";
+import * as tex from "../world/textures.js?v=47";
+import { buildGlove } from "./gloves.js?v=47";
+import { grime, handled } from "./grime.js?v=47";
 
 let THREE, scene, cam, heightAt, S;
 let CFG = null;
@@ -643,10 +643,10 @@ export function wearSuit(file){
 /* HIS OWN BODY. From inside the helmet he has legs, and a shadow. What is above the belt is not
    drawn, because the camera is standing in it, but it still blocks the sun. */
 let bodied = null, ghost = null, suited = null; const gaitNow = { value: null }; const foot = { value: 0 };
-export function embody(on, x, y, z, yaw){
+export function embody(on, x, y, z, yaw, sit = 0){
   if(bodied === null){ ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); player.traverse(o => { if(o.isLight) o.visible = false; if(o.isMesh && !o.userData.leg){ o.userData.worn = o.material; o.userData.above = o.castShadow = true; } }); bodied = false; }
   if(on !== bodied){ bodied = on; player.traverse(o => { if(o.isMesh && o.userData.above) o.material = on ? ghost : o.userData.worn; }); }
-  player.visible = on; if(!on) return; const B = CFG.player.body; if(gaitNow.value) gaitNow.value.set(legL.rotation.x * B.swing - B.lean, legL.userData.lower.rotation.x * B.swing, legR.rotation.x * B.swing - B.lean, legR.userData.lower.rotation.x * B.swing); foot.value = y;
+  player.visible = on; if(!on) return; const B = CFG.player.body; if(gaitNow.value) gaitNow.value.set(legL.rotation.x * B.swing - B.lean, legL.userData.lower.rotation.x * B.swing, legR.rotation.x * B.swing - B.lean, legR.userData.lower.rotation.x * B.swing); if(gaitNow.value && sit > .01){ const g = gaitNow.value, m = (a, b) => a + (b - a) * sit; g.set(m(g.x, B.seat[0]), m(g.y, B.seat[1]), m(g.z, B.seat[0] + .06), m(g.w, B.seat[1] - .08)); } y -= sit * B.seat[2]; foot.value = y;
   player.position.set(x - Math.cos(yaw) * B.back, y, z + Math.sin(yaw) * B.back); player.rotation.y = Math.atan2(Math.cos(yaw), -Math.sin(yaw));
 }
 

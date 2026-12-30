@@ -4,7 +4,7 @@
 // one, not from the first. So: a back that will not straighten, an arm that has gone on growing, a
 // head on the wrong way round, a helmet with no glass in it because there is nothing behind it to look
 // out. Nobody in the game says so. Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=46";
+import { did } from "./mirror.js?v=47";
 let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); }, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -17,8 +17,10 @@ const LOOKS = [
   { stoop: .98, lean: -.06, arms: [1.46, 1.40], neck: .06, tip: .16, nod: -.75, hip: .05, knee: .12, lump: .018 },
   { stoop: .40, lean: -.30, arms: [1.24, .72], neck: .08, tip: .66, nod: .05, hip: -.20, knee: .07, lump: .030, shut: true }];
 
-function shape(L, T, stride){
-  const WAIST = .96, v = new T.Vector3(); return (x, y, z, out = v) => { const s = x < 0 ? 0 : 1, sign = s ? 1 : -1;
+// `low` is for one that is sitting down: only the back and the neck have gone, from a waist nearer the ground
+function shape(L, T, stride, low){
+  const WAIST = .96, bent = .42, v = new T.Vector3(); return (x, y, z, out = v) => { const s = x < 0 ? 0 : 1, sign = s ? 1 : -1;
+    if(low){ if(y > 1.05) y += L.neck * sm(1.08, 1.22, y); const q = cl((y - .62) / .6, 0, 1.2); if(y > .62){ const a = L.stoop * bent * q * Math.max(sm(.88, 1.04, y), 1 - sm(.10, .24, z)), dy = y - .62; y = .62 + dy * Math.cos(a) - z * Math.sin(a); z = z * Math.cos(a) + dy * Math.sin(a); } x += L.lean * q * q * .30; return out.set(x, y, z); }
     if(Math.abs(x) > .205 && y < 1.46 && y > .48){ const k = sm(1.44, 1.30, y), l = (1.44 - y) * (L.arms[s] - 1) * k; y -= l; x += sign * k * .03; z += .10 * k * (1.44 - y) * L.stoop; if(stride) z += Math.sin(stride + s * Math.PI) * (1.44 - y) * .55 * k; }
     else if(y < WAIST){ const d = (WAIST - y) / WAIST; if(stride){ const a = Math.sin(stride + (s ? Math.PI : 0)) * .85, up = Math.max(0, Math.cos(stride + (s ? Math.PI : 0))), ly = WAIST - y; z += Math.sin(a) * ly; y = WAIST - Math.cos(a) * ly + up * .30 * sm(.35, 1, d); z -= up * .22 * sm(.4, 1, d); } x += sign * L.knee * Math.sin(Math.PI * d); z += L.knee * 1.6 * Math.sin(Math.PI * d); y += L.hip * .5 * (s ? 1 - d : -(1 - d)) * .4; }
     if(y > 1.46){ y += L.neck * sm(1.46, 1.60, y); }
@@ -29,7 +31,7 @@ function shape(L, T, stride){
 // Ruin a figure for good. Works once the suit has arrived; look is which of the five.
 export function wear(g, look, T = THREE){
   const L = LOOKS[look % LOOKS.length]; return (g.ready || Promise.resolve()).then(() => {
-    if(g.worn) return g; g.worn = L; const f = shape(L, T, 0), neck = g.head.position.clone(), to = f(0, neck.y, neck.z, new T.Vector3()).clone();
+    if(g.worn) return g; g.worn = L; const f = shape(L, T, 0, g.pose === "sit"), neck = g.head.position.clone(), to = f(0, neck.y, neck.z, new T.Vector3()).clone();
     g.traverse(o => { if(!o.isMesh) return; if(L.shut && g.visor && o.material === g.visor.material) o.material = g.cloth || o.material; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, onHead = o.parent === g.head;
       for(let i = 0; i < p.count; i++){ let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const b = L.lump * Math.max(0, Math.sin(x * 23 + 1) * Math.sin(y * 17 + 2) * Math.sin(z * 19 + x * 7) + .25) * (onHead ? .5 : 1); if(n){ x += n.getX(i) * b; y += n.getY(i) * b; z += n.getZ(i) * b; }
         if(onHead) p.setXYZ(i, x - neck.x, y - neck.y + (y > neck.y ? 0 : 0), z - neck.z); else { const q = f(x, y, z); p.setXYZ(i, q.x, q.y, q.z); } } p.needsUpdate = true; o.geometry.computeBoundingSphere(); if(onHead) o.position.set(0, 0, 0); });

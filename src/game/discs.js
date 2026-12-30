@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=46";
+import { laneCentre, surface } from "../world/floor.js?v=47";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [], label = null;
 
 export function initDiscs(config, st, deps){
@@ -30,6 +30,8 @@ export function targetDisc(){
   for(const d of list){ if(d.read || d.locked) continue; const dx = d.x - S.px, dz = d.z - S.pz, r = Math.hypot(dx, dz); if(r <= d.r && (r < 1 || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / r > .45)) return { k: "disc", o: d, label: story.ui.promptScan }; }
   return null;
 }
+// to lie exactly here, whatever config says (the supper table)
+export function rest(id, x, y, z){ const d = list.find(q => q.id === id); if(d){ d.x = x; d.z = z; if(d.g) d.g.position.set(x, y - (d.lift || 0), z); } }
 // a camp has given up its record (game/camps.js)
 export function unlock(id){ const d = list.find(q => q.id === id); if(d){ d.locked = false; if(d.g) d.g.visible = true; } }
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

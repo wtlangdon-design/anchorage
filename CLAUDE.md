@@ -24,7 +24,7 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 
 **The singing wall gets the tune wrong by one note**, because it grew back. Copying it fails. The true tune
 is in the trees and on a board behind him. No puzzle here may be solved by repeating what the screen just showed.
-**The figures are what is left of the Meridian crew**, put back eight hundred times, bent and unable to speak (`game/worn.js`); looked at, they fall to ash. Some keep near him off the trail, and no caption ever mentions it. The crew saw
+**The figures are what is left of the Meridian crew**, put back eight hundred times, bent and unable to speak (`game/worn.js`); looked at, they fall to ash (except at supper, below). Some keep near him off the trail, and no caption ever mentions it. The crew saw
 them too and said so in the logs. If the words say something is in a room, it is in the room. **And if he is told something, he must
 already have seen or read the thing it rests on**: a caption never states a fact he has no way to know (`claude/story-check.md` in the Project).
 **The camera is never taken from the player.** What matters waits to be seen, the jungle hushes first, and his
@@ -36,6 +36,10 @@ exception is the way he did not take, which appears in another ink once the page
 logs locked until what is lying about in the camp has been read properly (`game/camps.js`). `puzzles.test.js` checks each
 answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
 (`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
+
+**Camp four is a supper, not a lock** (`game/supper.js`). Six names are cut in the table, two struck out, and a place is laid at a dead man's.
+He may sit anywhere. In somebody's place, they come and stand behind him; in the laid one the four who are left come and sit down with him,
+only where he is not looking, and then they are gone, Vantaa's log is on her plate, and the tally has one more night, with five. Nobody says so.
 
 **The fire goes over him once** (`game/crossing.js`), at the foot of the long drop, where he cannot die of it: a wall of flame, black
 in every direction, and then it all grows back round him in about a minute, and a person with it. **The report in the shelter says
@@ -131,7 +135,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper surveys parting lamps crossing worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

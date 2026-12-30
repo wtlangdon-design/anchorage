@@ -65,6 +65,7 @@ kbd{display:inline-block;min-width:22px;padding:3px 6px;margin-right:5px;border:
 #dock button{display:flex;align-items:center;gap:2px;padding:6px 10px 6px 7px;border:0;border-radius:5px;background:rgba(6,9,8,.42);color:#DDE4E6;font:12px var(--mono);letter-spacing:.04em;text-transform:none;opacity:.8;cursor:pointer;transition:opacity .3s,background .3s}
 #dock button:hover,#dock button:focus-visible{opacity:1;background:rgba(6,9,8,.8);color:#fff}
 #dock .new{opacity:1;color:var(--dawnlight)}#dock .new kbd{border-color:var(--dawnlight);color:var(--dawnlight);animation:keynew 1.6s ease-in-out infinite}@keyframes keynew{50%{box-shadow:0 0 12px rgba(255,233,192,.75)}}
+#blink{position:fixed;inset:0;z-index:4;background:#000;opacity:0;pointer-events:none;transition:opacity .42s ease-out}#blink.on{opacity:1;transition:opacity .14s ease-in}
 #teach{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;gap:26px;white-space:nowrap;padding:11px 18px;border-radius:6px;background:rgba(6,9,8,.62);font:14px var(--mono);color:#EDE8DC;opacity:0;transition:opacity 1s}#teach.on{opacity:1}#teach div{transition:opacity .8s}#teach .done{opacity:.25}
 .keylist{display:grid;grid-template-columns:auto 1fr;gap:11px 20px;align-items:center;margin:18px 0 24px;font-size:14px}
 #fps{position:absolute;right:14px;top:104px;font-size:10px;letter-spacing:.1em;opacity:.5;
@@ -360,6 +361,6 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   }catch(e){}
 })();
 </script>
-<script type="module" src="src/main.js?v=46"></script>
+<script type="module" src="src/main.js?v=47"></script>
 </body>
 </html>
