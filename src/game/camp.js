@@ -5,12 +5,12 @@
 // back eight hundred times, and there is still enough of her to lie down, and to pour two.
 //
 // config.homeward.camp says where. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=56";
-import { ask } from "../world/lamp.js?v=56";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=56";
-import { lay } from "./camps.js?v=56";
-import { clearing, crumble, sayNow } from "./traces.js?v=56";
-import { did } from "./mirror.js?v=56";
+import { laneCentre, surface } from "../world/floor.js?v=57";
+import { ask } from "../world/lamp.js?v=57";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=57";
+import { lay } from "./camps.js?v=57";
+import { clearing, crumble, sayNow } from "./traces.js?v=57";
+import { did } from "./mirror.js?v=57";
 
 let THREE, scene, S, C, at = null, steam = null, walls = [], third = null, sound, figure, file, T, near = 0, away = 0, looked = 0, stage = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 2.7) * 43758.5453; return v - Math.floor(v); };
@@ -88,6 +88,8 @@ export function buildCamp(){
   const W = .30; walls = [[-L / 2 - W, L / 2 + W, -R - W, -R + .55], [-L / 2 - W, -L / 2 + W, -R, R], [L / 2 - .55, L / 2 + W, -R, R], [-L / 2 - W, DOOR[0] + .06, R - .55, R + W], [DOOR[1] - .06, L / 2 + W, R - .55, R + W], [bx - 1.2, bx + 1.2, bz - .6, bz + .62], [tx - .95, tx + 1.0, tz - .5, tz + .55], [-.9, -.2, -2, -1.2], [-7.8, -5.0, .1, 2.3]];
   return light;
 }
+// a place on the table, for something to be put down on it
+export const tableAt = (u, v) => [at.x + u, at.y + .81, at.z + v];
 export function blocked(x, z){
   if(!at) return false; const u = x - at.x, v = z - at.z, u0 = S.px - at.x, v0 = S.pz - at.z;
   for(const [a, b, c, d] of walls) if(u > a && u < b && v > c && v < d){ if(!(u0 > a && u0 < b && v0 > c && v0 < d)) return true; const deep = (p, q) => Math.min(p - a, b - p, q - c, d - q); if(deep(u, v) > deep(u0, v0)) return true; }

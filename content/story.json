@@ -1332,6 +1332,10 @@
           "needs": "P. RAMAN — year 24",
           "text": "One of them sat at Raman's name. I have stood at Raman's grave."
         },
+        {
+          "needs": "A picture, camp four",
+          "text": "I have a picture of one of them in my pocket. I kept looking for that face behind the glass. There was nothing behind the glass."
+        },
         "When I turned my head it turned its head. The other three never came in. They came round to where I was looking and stood against the cloth. I do not know if they were waiting to be asked.",
         "Everybody else I have seen standing out here has gone to ash when I looked. This one did not. I was at its table, and I think that was the difference.",
         "They count themselves. One knock each. When it got to me I knew it was my turn, and nobody had told me.",
@@ -1447,5 +1451,82 @@
         "says": []
       }
     ]
+  },
+  "faces": {
+    "_note": "Six photographs (game/faces.js). back is what is written on the back, in one or another of the crew's hands: it is about whoever is in it and never says a name. intro, nobody: on the crew's page in the logbook. some: when three are right together; all: when every one is. Nothing here may say that a picture is wrong.",
+    "prompt": "look at the picture",
+    "turn": "Turn it over",
+    "turnBack": "Turn it back",
+    "keep": "Keep it",
+    "putBack": "Put it back",
+    "alt": "An old photograph of one of the crew",
+    "logKind": "A photograph",
+    "onBack": "On the back:",
+    "first": [
+      "“I'll hang on to that.”"
+    ],
+    "intro": "Pictures you have found. Nobody has written the names on them. Put a name to each.",
+    "nobody": "— who is this? —",
+    "some": "Three of those are right. They stay.",
+    "all": "That is all six of them.",
+    "prints": {
+      "ruiz": {
+        "log": "A picture, camp one",
+        "hand": 4,
+        "back": [
+          "STAND STILL.",
+          "THE ROCKS",
+          "CAN WAIT."
+        ]
+      },
+      "okonkwo": {
+        "log": "A picture, under the ground",
+        "hand": 9,
+        "back": [
+          "SO THAT IT KNOWS",
+          "WHO KEEPS",
+          "COMING DOWN."
+        ]
+      },
+      "lind": {
+        "log": "A picture, camp two",
+        "hand": 9,
+        "back": [
+          "SHE SAYS ONE",
+          "PICTURE, THEN I LIE",
+          "DOWN IN THE DARK.",
+          "DOCTOR'S ORDERS."
+        ]
+      },
+      "demir": {
+        "log": "A picture, camp three",
+        "hand": 6,
+        "back": [
+          "HE SAYS TAKE ONE",
+          "OF THE REACTOR.",
+          "IT WORKS HARDER."
+        ]
+      },
+      "raman": {
+        "log": "A picture, camp four",
+        "hand": 12,
+        "back": [
+          "SHE HAS DRAWN",
+          "EVERY ONE OF US.",
+          "NOBODY HERE",
+          "CAN DRAW HER."
+        ]
+      },
+      "vantaa": {
+        "log": "A picture, camp five",
+        "hand": 4,
+        "back": [
+          "DAY ONE.",
+          "NOBODY IS TO NAME",
+          "THE PLANET UNTIL",
+          "SHE SAYS SO."
+        ]
+      }
+    }
   }
 }

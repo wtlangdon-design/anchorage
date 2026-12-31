@@ -26,6 +26,8 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 Nobody says so and nobody in the crew works it out. The first burrow is `game/burrow.js` (a closed room built under the hole; `S.below` while he is in it). They are never dangerous.
 **The singing wall gets the tune wrong**, because it grew back, and so do the trees. Copying it fails. The true one is cut in the rock down the burrow, on three days, each a note further out than the last: he has to see that the oldest is the right one.
 **Somebody has been leaving notes** (`game/ahead.js`): he thinks two people are ahead of him, one following the other, and wants to catch them up. It is him, every time. The last note is his own, and it is already on the nail. He says it is his writing and nothing says more.
+**Six photographs** of the crew (`game/faces.js`, `assets/faces`, `tools/faces`): he puts a name to each on the crew's page in the logbook, and they are fixed three at a time. The people have to look ordinary and likeable
+(Tyler on the first ones: "why do they all look insane?"); five have come back with one thing wrong and no caption ever says so. Okonkwo's was in the burrow, and is the only true one.
 **Nothing from Tyler and Charlie's real life goes in the game.** No puzzle here may be solved by repeating what the screen just showed.
 **The figures are what is left of the Meridian crew**, put back eight hundred times, bent and unable to speak (`game/worn.js`); looked at, they fall to ash (except at supper, below). Some keep near him off the trail, and no caption ever mentions it. The crew saw
 them too and said so in the logs. If the words say something is in a room, it is in the room. **And if he is told something, he must
@@ -154,7 +156,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent burrow ahead surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent burrow ahead faces surveys parting lamps crossing worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

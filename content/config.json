@@ -2304,7 +2304,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-31 #56 · right behind you",
+  "buildStamp": "BUILD 12-31 #57 · six faces",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3672,6 +3672,73 @@
         "x": 428,
         "off": 2.0,
         "turn": 1.95
+      }
+    ]
+  },
+  "faces": {
+    "_note": "Six photographs of the crew (game/faces.js). x along the trail, off to the side, y above the ground, turn which way it faces, lean back, tilt askew. under: in the burrow, in that room's own measurements. table: on the table in camp five's hut. stake: on a stick of its own. size: how wide, in metres. aim: how squarely he must be facing it, as a cosine. atOnce: how many have to be right together before any of them is fixed.",
+    "size": 0.21,
+    "reach": 2.1,
+    "aim": 0.93,
+    "atOnce": 3,
+    "prints": [
+      {
+        "id": "ruiz",
+        "x": -1235.86,
+        "off": -3.62,
+        "y": 1.32,
+        "turn": -0.25,
+        "tilt": 0.07
+      },
+      {
+        "id": "okonkwo",
+        "under": [
+          -0.52,
+          0.15,
+          -1.3
+        ],
+        "turn": 0.25,
+        "lean": -0.35,
+        "tilt": -0.05,
+        "aim": 0.985,
+        "reach": 2.8
+      },
+      {
+        "id": "lind",
+        "x": -726.62,
+        "off": -5.05,
+        "y": 0.8,
+        "turn": 0.5,
+        "tilt": -0.09
+      },
+      {
+        "id": "demir",
+        "x": -635.86,
+        "off": 6.4,
+        "y": 1.42,
+        "turn": 3.1416,
+        "tilt": 0.06,
+        "reach": 2.6
+      },
+      {
+        "id": "raman",
+        "x": -563.2,
+        "off": 5.2,
+        "y": 1.12,
+        "turn": 3.45,
+        "tilt": -0.06,
+        "stake": true,
+        "reach": 2.4
+      },
+      {
+        "id": "vantaa",
+        "table": [
+          1.93,
+          -1.33
+        ],
+        "turn": 0.12,
+        "lean": -0.3,
+        "reach": 2.3
       }
     ]
   }

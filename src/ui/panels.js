@@ -11,6 +11,7 @@ let config, story, S, manifest, storyMod;
 // mmss and lostAtT used to be here for the old briefing's countdown listing. That
 // listing is gone — the manifest is not issued from orbit any more — so they are
 // deliberately not taken from deps. main.js still passes them; harmless.
+let faces = null;
 let toast, esc, renderManifest, rand, startAudio, opening;
 
 let bstep = 0, bs = null, pending = null;
@@ -20,7 +21,7 @@ export function initPanels(cfg, storyArg, deps){
   S = deps.S; manifest = deps.manifest; storyMod = deps.storyMod;
   toast = deps.toast; esc = deps.esc;
   renderManifest = deps.renderManifest; rand = deps.rand;
-  startAudio = deps.startAudio;
+  startAudio = deps.startAudio; faces = deps.faces || null;
   opening = deps.opening || null;   // absent in the tests: films are then simply passed over
 
   bs = document.getElementById("bsheet");
@@ -310,6 +311,7 @@ export function openLog(){
 
 function renderCrew(){
   const years = storyMod.fateOptions();
+  const pic = id => { const s = faces && faces.known(id); return s ? `<img class="mug" src="${s}" alt="">` : ""; };
   const rows = storyMod.crew().map(c => {
     const locked = storyMod.isLocked(c.id), got = storyMod.conclusionFor(c.id);
     const value = !got ? "unknown" : got.fate === "survived" ? "survived" : "died:" + got.year;
@@ -317,7 +319,7 @@ function renderCrew(){
       const said = got.fate === "survived" ? T("crewFateSurvived", "outlived the others")
         : T("crewFateDiedTemplate", "died in {label}").replace("{label}", () => yearLabel(got.year, years));
       return `<div class="crewrow locked">
-        <div><div class="cn">${esc(c.n)}</div>
+        <div>${pic(c.id)}<div class="cn">${esc(c.n)}</div>
         <div style="font-size:9px;letter-spacing:.14em;opacity:.55;text-transform:uppercase">${esc(c.r)}</div></div>
         <div class="cx"><span class="fate-locked">${esc(said)}</span></div></div>`;
     }
@@ -329,14 +331,14 @@ function renderCrew(){
         return `<option value="${v}"${value === v ? " selected" : ""}>${esc(label)}</option>`;
       }));
     return `<div class="crewrow">
-      <div><div class="cn">${esc(c.n)}</div>
+      <div>${pic(c.id)}<div class="cn">${esc(c.n)}</div>
       <div style="font-size:9px;letter-spacing:.14em;opacity:.55;text-transform:uppercase">${esc(c.r)}</div></div>
       <div class="cx"><select class="fate" data-crew="${c.id}">${opts.join("")}</select></div></div>`;
   }).join("");
 
   const need = storyMod.minConclusions();
   document.getElementById("crew-list").innerHTML =
-    `<p class="hint" style="margin-bottom:12px">${T("crewWorksheetIntro",
+    (faces ? faces.page() : "") + `<p class="hint" style="margin-bottom:12px">${T("crewWorksheetIntro",
       "The manifest gives you six names. What became of them is not on it. Set down only what the evidence will carry.")}</p>`
     + rows
     + `<div id="crew-commit"><button id="crew-ok">${esc(T("crewCommitButton", "Enter these into the record"))}</button>
@@ -345,7 +347,8 @@ function renderCrew(){
     + (years.length ? "" : `<p class="hint" style="opacity:.45">${T("crewNoYearsYet",
         "No dates yet. The markers carry them.")}</p>`);
 
-  document.querySelectorAll("#crew-list select.fate").forEach(sel =>
+  if(faces) faces.bind(renderCrew);
+  document.querySelectorAll("#crew-list select.fate[data-crew]").forEach(sel =>
     sel.addEventListener("change", () => { storyMod.setConclusion(sel.dataset.crew, sel.value); commitNote = ""; }));
   const btn = document.getElementById("crew-ok");
   if(btn) btn.onclick = () => {

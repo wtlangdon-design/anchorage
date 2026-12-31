@@ -9,13 +9,13 @@
 // The room is built under the hole, config.burrow.depth metres down, and closed all round: floor() says what he is
 // standing on while he is in it (S.below), and main.js hands that to whatever asks for the ground.
 // Words: story.burrow. Numbers: config.burrow. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=56";
-import { mats, add, halo } from "./homeward.js?v=56";
-import { ask } from "../world/lamp.js?v=56";
-import { write } from "../world/hand.js?v=56";
-import * as solid from "../world/solid.js?v=56";
-import { stalk } from "./gates.js?v=56";
-import { did } from "./mirror.js?v=56";
+import { laneCentre, surface } from "../world/floor.js?v=57";
+import { mats, add, halo } from "./homeward.js?v=57";
+import { ask } from "../world/lamp.js?v=57";
+import { write } from "../world/hand.js?v=57";
+import * as solid from "../world/solid.js?v=57";
+import { stalk } from "./gates.js?v=57";
+import { did } from "./mirror.js?v=57";
 
 let THREE, scene, S, cam, C, T, G, sound, say, file, at = null, room = null, own = null, beast = null, cloth = null, seen = {}, breath = 0, stare = 0, busy = false, clock = 0;
 const h = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 9.3) * 43758.5453; return v - Math.floor(v); };
@@ -110,4 +110,5 @@ export function updateBurrow(dt){
 }
 export const memo = () => ({ seen: Object.keys(seen) });
 export function recall(o){ (o && o.seen || []).forEach(k => { seen[k] = 1; }); }
+export const under = () => room;
 export const probe = () => ({ below: S.below, seen, open: beast && beast.open });
