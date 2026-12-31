@@ -1,8 +1,8 @@
-import { add as solid } from "./solid.js?v=57";
-import * as tex from "./textures.js?v=57";
-import * as plants from "./plants.js?v=57";
-import * as earth from "./floor.js?v=57";
-import { laneAt, baseAt as footing } from "./floor.js?v=57";
+import { add as solid } from "./solid.js?v=58";
+import * as tex from "./textures.js?v=58";
+import * as plants from "./plants.js?v=58";
+import * as earth from "./floor.js?v=58";
+import { laneAt, baseAt as footing } from "./floor.js?v=58";
 
 // world/jungle.js — what fills the trail.
 //
@@ -121,6 +121,9 @@ function collectClear(){
   const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
   const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
   const B = config.burrow; if(B){ const l = laneAt(B.x, plan(B.x)).z; out.push([B.x, l + B.off, B.bare], [B.x, l + B.off * .5, 2.2]); }
+  const W = config.sleeper; if(W){ const l = laneAt(W.x, plan(W.x)).z; out.push([W.x, l + W.off, W.bare], [W.x, l + W.off * .5, 2.2]); }
+  if(config.road) for(const q of config.road.cups) for(const k of [0, .6]) out.push([q.x - k * 2, laneAt(q.x, plan(q.x)).z + q.off * (1 - k * .5), 1.1]);
+  const Z = config.traces.places.sheet; if(Z) for(const k of [0, .6, 1.2]) out.push([Z.x + .5 - k * 2, laneAt(Z.x, plan(Z.x)).z + Z.off * (1 - k * .4), 1.2]);
   const A = config.ahead; if(A) for(const n of A.notes) for(const k of [0, .5, 1]) out.push([n.x - k * 2.4 * Math.sign(-n.turn), laneAt(n.x, plan(n.x)).z + n.off * (1 - k * .5), 1.0]);
   const H = config.homeward; if(H){ for(const p of H.suits) for(const t of [0, .5, 1]) out.push([p.x - t * 2, laneAt(p.x, plan(p.x)).z + p.off * (1 - t * .5), 1.25]); out.push([H.ship.x, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off, H.ship.clear]); out.push([H.ship.x - 6, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off * .6, H.ship.clear * .7]); }
   for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each

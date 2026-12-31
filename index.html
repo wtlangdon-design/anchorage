@@ -142,6 +142,8 @@ select.fate option{background:#0A0E15;color:var(--ink)}
 .faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;margin:0 0 26px;max-width:460px}
 .face img{display:block;width:100%;cursor:pointer;margin-bottom:7px;box-shadow:0 3px 14px rgba(0,0,0,.6)}
 .face .fate-locked{color:var(--ok)}
+.face{position:relative}.face .real{position:absolute;right:-11px;top:-12px;width:37%;transform:rotate(4deg);margin:0;cursor:default}
+.faces.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:620px;margin-bottom:8px}
 .mug{float:left;width:30px;height:40px;object-fit:cover;object-position:50% 22%;margin:0 10px 0 0}
 #crew-commit{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
 #crew-commit button{margin-top:0}
@@ -366,6 +368,6 @@ body.on-trail #bsheet input::placeholder{color:#a9b8bd;opacity:.85}body.on-trail
   }catch(e){}
 })();
 </script>
-<script type="module" src="src/main.js?v=57"></script>
+<script type="module" src="src/main.js?v=58"></script>
 </body>
 </html>

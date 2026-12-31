@@ -7,16 +7,16 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=57";
-import { laneCentre, surface } from "../world/floor.js?v=57";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=57";
-import { ask } from "../world/lamp.js?v=57";
-import { thing } from "../world/plants.js?v=57";
-import { write } from "../world/hand.js?v=57";
-import * as table from "./supper.js?v=57";
-import { buildTent } from "./tent.js?v=57";
-import { clearing } from "./traces.js?v=57";
-import * as solid from "../world/solid.js?v=57";
+import { did } from "./mirror.js?v=58";
+import { laneCentre, surface } from "../world/floor.js?v=58";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=58";
+import { ask } from "../world/lamp.js?v=58";
+import { thing } from "../world/plants.js?v=58";
+import { write } from "../world/hand.js?v=58";
+import * as table from "./supper.js?v=58";
+import { buildTent } from "./tent.js?v=58";
+import { clearing } from "./traces.js?v=58";
+import * as solid from "../world/solid.js?v=58";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -158,7 +158,7 @@ function supper(t, K){
 }
 function buildFour(){
   const K = mats(), c = C.c4, g = put(c.x, 6.4, Math.PI); for(const [x, z, y] of [[-2.2, 1.0, 2.3], [2.2, 1.0, 2.3], [-2.2, -1.2, 1.5], [2.2, -1.2, 1.5]]) add(g, new THREE.CylinderGeometry(.05, .07, y, 9), K.wood, x, y / 2, z); add(g, new THREE.BoxGeometry(5.0, .05, 2.9), K.hull, 0, 2.02, -.1, -.33); creeper(g, [[-2.6, .2, 1.0], [-2.3, 1.7, 1.2], [-1.4, 2.5, .9], [.2, 2.4, .6], [1.8, 2.5, .9], [2.6, 1.2, 1.1]], .30, 60, 14); creeper(g, [[2.6, .1, -1.2], [1.8, 1.8, -1.0], [.4, 2.05, -.3], [-1.2, 2.0, -.4], [-2.4, 1.6, -1.2]], .28, 50, 24);
-  { const t = put(c.x + c.tent[0], c.tent[1], c.tent[2]); supper(t, K); buildTent(t, K.wood); } spot(c.x + c.tent[0], c.tent[1] - .4, 2.0, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places());
+  { const t = put(c.x + c.tent[0], c.tent[1], c.tent[2]); supper(t, K); buildTent(t, K.wood); } spot(c.x + c.tent[0], c.tent[1] - .4, 2.0, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places(), table.lampPlace());
   const curl = () => { const p = new THREE.PlaneGeometry(.60, .45, 10, 6), a = p.attributes.position; for(let i = 0; i < a.count; i++) a.setZ(i, .016 * Math.sin(a.getX(i) * 7 + 1) + .05 * Math.pow(Math.max(0, -a.getY(i) / .225), 3) * (.4 + a.getX(i))); p.computeVertexNormals(); return p; };
   for(let i = 0; i < 3; i++){ const q = put(c.x + 3.45 + i * .68, 5.55 + i * .10, Math.PI + .42), tx = clearing(i + 11); q.rotation.z = (h(i + 3) - .5) * .10; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, -.02); const s = add(q, curl(), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, color: 0xa39c8c, specular: 0x050505, shininess: 2, emissive: 0x1c1a16, emissiveMap: tx }), 0, 1.18, .02); s.rotation.z = (h(i + 13) - .5) * .09; for(const d of [-.21, .20]) add(q, new THREE.CylinderGeometry(.006, .006, .02, 8), K.metal, d, 1.375, .035, Math.PI / 2); }
   spot(c.x + 4.1, 5.2, 2.2, T.c4.promptDrawings, () => say(T.c4.drawings));
@@ -188,7 +188,7 @@ function three(){
 export function targetCamp(){
   // sitting at the table: nothing is offered while they are there, and afterwards what is on the plate comes first
   if(S.seat){ if(S.seat.up) return null; { const a = table.asks(); if(a) return { k: "work", o: a, label: a.label }; } if(table.quietly() || waiting()) return null; return { k: "work", o: { act: table.rise, x: S.px, z: S.pz }, label: T.c4.promptUp }; }
-  let best = null, bd = Infinity; for(const q of spots){ if(q.told || q.id && done[q.id]) continue; const dx = q.x - S.px, dz = q.z - S.pz, d = Math.hypot(dx, dz); if(d > q.r) continue; const f = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1); if(d > .8 && f < .55) continue; const w = d - f * 1.5 - (q.id ? .6 : 0); if(w < bd){ bd = w; best = q; } } return best && { k: "work", o: best, label: best.label }; }
+  let best = null, bd = Infinity; for(const q of spots){ if(q.told || q.id && done[q.id] || q.when && !q.when()) continue; const dx = q.x - S.px, dz = q.z - S.pz, d = Math.hypot(dx, dz); if(d > q.r) continue; const f = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1); if(d > .8 && f < .55) continue; const w = d - f * 1.5 - (q.id ? .6 : 0); if(w < bd){ bd = w; best = q; } } return best && { k: "work", o: best, label: best.label }; }
 export function doCamp(q){ q.act(); }
 export function near(){ if(!C) return null; for(const id of ID) if(!done[id] && Math.hypot(C[id].x - S.px, laneCentre(C[id].x) - S.pz) < C.hold.within) return C[id].x - C.hold.back; return null; }
 let t = 0;

@@ -16,13 +16,13 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=57";
-import { did } from "./mirror.js?v=57";
-import { write } from "../world/hand.js?v=57";
-import * as tent from "./tent.js?v=57";
+import { wear, stir } from "./worn.js?v=58";
+import { did } from "./mirror.js?v=58";
+import { write } from "../world/hand.js?v=58";
+import * as tent from "./tent.js?v=58";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, may = false, entered = 0, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null;
-export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = may = false; entered = 0; S.seat = null; S.sit = S.jolt = 0; }
+export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = may = fitted = false; looks = 0; entered = 0; S.seat = null; S.sit = S.jolt = 0; }
 const nice = n => n[0] + n.slice(1).toLowerCase(), h = n => { const v = Math.sin(n * 91.7 + 3.1) * 43758.5453; return v - Math.floor(v); };
 
 /* ---------------------------------------------------------------- the table --- */
@@ -32,7 +32,10 @@ export function lay(group, places, things){
   seats = places.map(([name, comes, laid, x, side], i) => { const s = { i, name, comes, laid, lx: x, side, out: Math.sign(x) || 1 }; [s.x, s.z] = on(x, side * C.seatAt); [s.bx, s.bz] = on(x, side * C.stepsBack); const [mx, mz] = on(x, 0); s.turn = Math.atan2(mx - s.x, mz - s.z); return s; });
 }
 const on = (x, z) => { const v = new THREE.Vector3(x, 0, z).applyMatrix4(table.matrixWorld); return [v.x, v.z]; };
-export const places = () => seats.filter(s => s.comes || s.laid).map(s => ({ x: s.x, z: s.z, r: C.reach, id: "c4", label: T.promptSit.replace("{name}", () => nice(s.name)), act: () => sit(s) }));
+export const places = () => seats.filter(s => s.comes || s.laid).map(s => ({ x: s.x, z: s.z, r: C.reach, id: "c4", when: () => fitted, label: T.promptSit.replace("{name}", () => nice(s.name)), act: () => sit(s) }));
+// the lamp. Nobody sits down until it has been wound, and somebody has taken the key (sleeper.js)
+let fitted = false, looks = 0;
+export const lampPlace = () => ({ x: table.position.x, z: table.position.z, r: 1.95, get label(){ return S.key ? T.promptFit : T.promptLamp; }, when: () => !fitted && !over, act: () => { if(!S.key){ say(looks++ ? T.lampAgain : T.lamp); return; } fitted = true; tent.fit(true); lamp.held = false; tent.wind(); if(reach) reach(); setTimeout(() => { tent.wind(); lamp.held = false; }, 700); setTimeout(() => { lamp.held = true; }, 1800); say(T.fit); } });
 export const quietly = () => !may || dim();
 const { lamp, shades } = tent, dim = () => !!at && lamp.shown < C.tent.windBelow && lamp.winding <= 0;
 // What he can say, or do, just now
@@ -164,6 +167,7 @@ function* behind(s){
   if(away() || !her.worn){ scene.remove(her); her = null; met = "missed"; base = 0; S.quiet = 0; gone(); return; }
   fright(2); yield 1.9; say(T.hers); yield 3.4; crumble(her); her = null; if(sound) sound.ash(); base = .15; file(T.herLog, T.herKind, T.herBody, x, z); yield 5; met = "met"; base = 0; }
 // once it is over he writes it down (notes.js)
+export const eaten = () => over;
 export const due = () => over && !!met && met !== "old" && !S.seat;
 
 /* ------------------------------------------------------------------- sitting --- */
@@ -182,6 +186,7 @@ export function rise(){
 let guard = 0;
 function threshold(dt){
   if(over || at){ guard = 0; return; } const ins = tent.inside(), d = tent.fromDoor(); if(!ins){ entered = 0; if(tent.probe().closed && !co) tent.shut(false); return; }
+  if(!fitted) return;
   if(!entered){ if(d > C.tent.fallsAt){ entered = 1; tent.shut(true); S.jolt = Math.max(S.jolt || 0, .3); base = .15; say(T.shuts); } return; }
   const q = shades[1], way = spotOf(0), by = d < C.tent.guards && see(way[0], way[1]).aim > .3; if(by && !guard){ guard = 1; shade(1, 0, 0, 1.04); q.front = 1; q.near = 1; play("canvas", { pan: 0 }); start(.6); if(entered === 1){ entered = 2; say(T.door); } else say(T.doorAgain); }
   if(guard && !by && d > C.tent.guards + .7){ guard = 0; q.want = 0; } }
@@ -201,8 +206,8 @@ export function updateSupper(dt){
   if(her && her.visible) stir(her, dt, S.px - her.position.x, S.pz - her.position.z);
   if(hop > .01 || hop){ hop *= Math.exp(-dt * 7); if(hop < .01) hop = 0; for(const l of loose) l.o.position.y = l.y + hop * C.hop * Math.abs(Math.sin(waited * 41 + l.i * 2.3)) * (.5 + h(l.i)); }
 }
-export const memo = () => ({ over, wrong, met });
-export function recall(o){ if(!o) return; over = !!o.over; wrong = o.wrong || 0; met = o.met || (over ? "missed" : ""); if(o.over && o.met === undefined) met = "old"; }
-export const settle = () => { if(!over){ over = true; met = "old"; } };       // a save from when this was a box, already open
+export const memo = () => ({ over, wrong, met, fitted });
+export function recall(o){ if(!o) return; over = !!o.over; fitted = !!o.fitted || over; tent.fit(fitted); wrong = o.wrong || 0; met = o.met || (over ? "missed" : ""); if(o.over && o.met === undefined) met = "old"; }
+export const settle = () => { fitted = true; tent.fit(true); if(!over){ over = true; met = "old"; } };       // a save from when this was a box, already open
 export const probe = () => ({ stage, met, fear: +fear.toFixed(2), asking: asking && asking.label, lamp: +lamp.shown.toFixed(2), copying, folk: folk.map(f => [f.name, !!f.here, f.g === f.sits ? "sits" : "stands", f.look]), her: her && her.visible, waited: +waited.toFixed(1), folkRaw: folk });
 export const make = person;

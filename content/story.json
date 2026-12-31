@@ -243,7 +243,7 @@
       "crew": "okonkwo",
       "title": "A. OKONKWO",
       "label": "year 9",
-      "body": "A cairn with a plate cut from hull stock. The lettering is careful and even.<br><br><em>She stopped being able to sleep in the light.</em>",
+      "body": "A plate cut from hull stock, stood against the earth where she is lying. The lettering is careful and even.<br><br><em>She stopped being able to sleep in the light.</em><br><br>Under that, smaller, and in another hand: <em>Leave her where she sleeps.</em>",
       "reveal": "Died in year nine. The first."
     },
     "g2": {
@@ -732,6 +732,14 @@
       "lines": [
         "Nothing has grown back here."
       ]
+    },
+    "sheet": {
+      "prompt": "look at the drawing",
+      "log": "A drawing of a tent",
+      "lines": [
+        "One of the same hand's drawings. A tent, and a lamp on a table.",
+        "Somebody is sitting at it with their back to you."
+      ]
     }
   },
   "gates": {
@@ -1151,7 +1159,7 @@
       ]
     },
     "c4": {
-      "_note": "Camp four (game/supper.js, game/tent.js). shuts: as the flap falls behind him. door, doorAgain: when he tries to leave and one of them is standing at it. promptSit is offered at each place; {name} is the name cut there. wrong is for a place that is somebody's, by whose it was. laid is the supper itself, in order: he says almost nothing, on purpose. In quotation marks: he says it out loud. Nobody ever answers him. hers and herBody are for when he gets up.",
+      "_note": "Camp four (game/supper.js, game/tent.js). shuts: as the flap falls behind him. door, doorAgain: when he tries to leave and one of them is standing at it. promptSit is offered at each place; {name} is the name cut there. wrong is for a place that is somebody's, by whose it was. laid is the supper itself, in order: he says almost nothing, on purpose. In quotation marks: he says it out loud. Nobody ever answers him. hers and herBody are for when he gets up. promptLamp, lamp, lampAgain: before he has the key. promptFit: when he has.",
       "promptTable": "look at the table",
       "table": [
         "Six names, cut where they sat. Two of them have been scratched out.",
@@ -1222,6 +1230,18 @@
       ],
       "doorAgain": [
         "“No. Not that way.”"
+      ],
+      "promptLamp": "look at the lamp",
+      "lamp": [
+        "It is nearly run down. There is a square hole in the side of it, where a key goes.",
+        "Somebody has taken the key."
+      ],
+      "lampAgain": [
+        "There was another of those holes in the ground, a little way back along the trail."
+      ],
+      "promptFit": "put the key in the lamp",
+      "fit": [
+        "It fits."
       ]
     }
   },
@@ -1333,7 +1353,7 @@
           "text": "One of them sat at Raman's name. I have stood at Raman's grave."
         },
         {
-          "needs": "A picture, camp four",
+          "needs": "A picture, past camp three",
           "text": "I have a picture of one of them in my pocket. I kept looking for that face behind the glass. There was nothing behind the glass."
         },
         "When I turned my head it turned its head. The other three never came in. They came round to where I was looking and stood against the cloth. I do not know if they were waiting to be asked.",
@@ -1342,6 +1362,10 @@
         {
           "needs": "Okonkwo's place",
           "text": "The place was Okonkwo's. She had been scratched out, and somebody still lays it for her, and tonight she came. I was in it."
+        },
+        {
+          "needs": "Where she slept",
+          "text": "She was standing behind me when I got up. I had left her lying on her side in the dark, not an hour before, and I do not think she had moved in two hundred years."
         }
       ]
     }
@@ -1508,7 +1532,7 @@
         ]
       },
       "raman": {
-        "log": "A picture, camp four",
+        "log": "A picture, past camp three",
         "hand": 12,
         "back": [
           "SHE HAS DRAWN",
@@ -1527,6 +1551,102 @@
           "SHE SAYS SO."
         ]
       }
-    }
+    },
+    "truth": "as they were"
+  },
+  "sleeper": {
+    "_note": "Okonkwo, where she went to sleep (game/sleeper.js). plate is what is cut in the marker: words, how far down, how big, whose hand. her: what he sees. named: what he says if he has worked out from the pictures which of them she is; pictured: if he has her picture and has not. five: what is written on the paper round the photographs. Nobody says that she is the real one.",
+    "promptDown": "go down",
+    "promptUp": "climb out",
+    "promptHer": "look at her",
+    "promptPlate": "read the marker",
+    "promptKey": "take the key",
+    "promptFive": "take the pictures",
+    "logKind": "Trace",
+    "down": [
+      "It is dark, and it is dry. Something is breathing."
+    ],
+    "her": [
+      "She is lying on her side with her knees drawn up. One of those animals is asleep against her back.",
+      "There is no ash on her."
+    ],
+    "named": "“Adaeze.”",
+    "pictured": "“I've got your picture.”",
+    "eye": [
+      "“I'm only going to be a minute.”"
+    ],
+    "log": "Where she slept",
+    "logBody": "One of the crew, lying down there in the dark beside two of those animals. There was no ash on her. It looked as if she had gone to sleep.",
+    "key": [
+      "A small brass key on a loop of string.",
+      "“I'll bring it back.”"
+    ],
+    "keyLog": "A key",
+    "keyBody": "A brass key on a loop of string. It is the kind for winding something.",
+    "plate": [
+      [
+        "A. OKONKWO",
+        190,
+        108,
+        5
+      ],
+      [
+        "YEAR 9",
+        300,
+        64,
+        5
+      ],
+      [
+        "SHE STOPPED BEING ABLE",
+        410,
+        46,
+        5
+      ],
+      [
+        "TO SLEEP IN THE LIGHT",
+        470,
+        46,
+        5
+      ],
+      [
+        "LEAVE HER WHERE SHE SLEEPS",
+        580,
+        34,
+        8
+      ]
+    ],
+    "five": {
+      "title": "Five pictures, with a bit of paper round them",
+      "paper": [
+        "FOR WHEN I",
+        "CAN'T SLEEP."
+      ],
+      "button": "Keep them"
+    },
+    "fiveLog": "Five more pictures",
+    "fiveBody": "The other five, from under the ground. I have put them beside the ones I had."
+  },
+  "road": {
+    "_note": "On the way to the supper (game/road.js). cups: the three logs, in order. knocks: after the first four, and after the second. Nothing here says what is being counted.",
+    "prompt": "look at the cups",
+    "cups": [
+      [
+        "Six cups, turned over to dry."
+      ],
+      [
+        "Five cups."
+      ],
+      [
+        "Four cups. You could not drink out of any of them."
+      ]
+    ],
+    "knocks": [
+      [
+        "Four knocks, a long way off. Then a gap, about as long as a knock."
+      ],
+      [
+        "“Hello?”"
+      ]
+    ]
   }
 }

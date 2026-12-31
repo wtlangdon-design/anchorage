@@ -8,12 +8,12 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=57";
-import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=57";
-import { growth } from "./gates.js?v=57";
-import { ask } from "../world/lamp.js?v=57";
-import * as mirror from "./mirror.js?v=57";
-import { trail } from "./traces.js?v=57";
+import { laneCentre, surface } from "../world/floor.js?v=58";
+import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=58";
+import { growth } from "./gates.js?v=58";
+import { ask } from "../world/lamp.js?v=58";
+import * as mirror from "./mirror.js?v=58";
+import { trail } from "./traces.js?v=58";
 
 let fell = [], turn = null, finished = null, speak = null;
 let THREE, scene, S, renderer, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;

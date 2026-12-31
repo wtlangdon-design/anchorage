@@ -8,15 +8,15 @@
 // ABOVE THE GROUND THINGS COME BACK WRONG, and that goes for pictures. Each has one thing the matter with it and no
 // caption says so. Okonkwo's was left down the burrow, beside what is asleep there, and it is the only true one.
 // The pictures: assets/faces. The words: story.faces. Where they are: config.faces.
-import { laneCentre, surface } from "../world/floor.js?v=57";
-import { write, measure } from "../world/hand.js?v=57";
-import { did } from "./mirror.js?v=57";
+import { laneCentre, surface } from "../world/floor.js?v=58";
+import { write, measure } from "../world/hand.js?v=58";
+import { did } from "./mirror.js?v=58";
 
-let THREE, scene, S, C, T, crew, say, file, showMsg, sound, toast, tableAt, list = [], fixed = [];
-export function initFaces(config, story, deps){ ({ THREE, scene, S, crew, say, file, showMsg, sound, toast, tableAt } = deps); C = config.faces; T = story.faces; fixed = []; list = C ? C.prints.map(p => ({ ...p, found: false, guess: "" })) : []; }
-const src = id => `assets/faces/${id}.jpg${new URL(import.meta.url).search}`, esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function print(id){
-  const t = new THREE.TextureLoader().load(src(id)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; const geo = new THREE.PlaneGeometry(C.size, C.size * 646 / 482, 6, 8), p = geo.attributes.position; for(let i = 0; i < p.count; i++) p.setZ(i, C.size * (.05 * Math.sin(p.getX(i) / C.size * 3) + .10 * Math.pow(Math.max(0, p.getX(i) / C.size + p.getY(i) / C.size - .5), 2))); geo.computeVertexNormals();
+let truth = false, THREE, scene, S, C, T, crew, say, file, showMsg, sound, toast, tableAt, list = [], fixed = [];
+export function initFaces(config, story, deps){ ({ THREE, scene, S, crew, say, file, showMsg, sound, toast, tableAt } = deps); C = config.faces; T = story.faces; fixed = []; truth = false; list = C ? C.prints.map(p => ({ ...p, found: false, guess: "" })) : []; }
+const src = (id, real) => `assets/faces/${real ? "true/" : ""}${id}.jpg${new URL(import.meta.url).search}`, esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+export function print(id, real){
+  const t = new THREE.TextureLoader().load(src(id, real)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; const geo = new THREE.PlaneGeometry(C.size, C.size * 646 / 482, 6, 8), p = geo.attributes.position; for(let i = 0; i < p.count; i++) p.setZ(i, C.size * (.05 * Math.sin(p.getX(i) / C.size * 3) + .10 * Math.pow(Math.max(0, p.getX(i) / C.size + p.getY(i) / C.size - .5), 2))); geo.computeVertexNormals();
   const o = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, shininess: 26, specular: 0x222222, color: 0xc4c0b6, emissive: 0x14120f, emissiveMap: t })); o.castShadow = o.receiveShadow = true; return o; }
 // room: the group under the ground that the burrow is built in
 export function buildFaces(room){ if(!C || typeof document === "undefined") return;
@@ -37,9 +37,15 @@ function hold(p, button, then){
 function take(p){ const first = !list.some(q => q.found); hold(p, T.keep, () => { p.found = true; if(p.o) p.o.visible = false; did("face"); if(sound) sound.cue("find"); if(file) file(T.prints[p.id].log, T.logKind, `${T.onBack} “${T.prints[p.id].back.join(" ")}”`, S.px, S.pz); if(first) say(T.first); }); }
 
 /* ------------------------------------------------- the crew's page in the logbook --- */
-export const known = id => { const p = list.find(q => q.guess === id && fixed.includes(q.id)); return p ? src(p.id) : null; };
+export const known = id => { const p = list.find(q => q.guess === id && fixed.includes(q.id)); return p ? src(p.id, truth && p.id !== "okonkwo") : null; };
+export const has = id => list.some(p => p.id === id && p.found);
+// the other five, as they really looked (sleeper.js). In the logbook each is set beside the one he found
+export const tell = () => { truth = true; };
+export function five(order, W, then){ showMsg(`<h1>${W.title}</h1><canvas id="fc-paper" width="520" height="130" style="width:min(260px,70vw);display:block;margin:2px 0 16px"></canvas><div class="faces five">${order.map(id => `<div class="face"><img src="${src(id, true)}" alt="${esc(T.alt)}"></div>`).join("")}</div><button id="fc-five">${W.button}</button>`);
+  { const c = document.getElementById("fc-paper"), q = c.getContext("2d"); q.fillStyle = "#cdbf9f"; q.fillRect(0, 0, 520, 130); W.paper.forEach((l, i) => write(q, l, 26, 56 + i * 48, 32, { kind: "pen", who: 9, colour: "#2a2620", weight: .44 })); }
+  document.getElementById("fc-five").onclick = () => { tell(); document.getElementById("msg").classList.remove("on"); then(); }; }
 export function page(){ const got = list.filter(p => p.found); if(!got.length) return ""; const names = crew();
-  return `<p class="hint" style="margin-bottom:10px">${T.intro}</p><div class="faces">${got.map(p => { const f = fixed.includes(p.id); return `<div class="face"><img src="${src(p.id)}" alt="${esc(T.alt)}" data-face="${p.id}">${f ? `<div class="fate-locked">${esc(names.find(c => c.id === p.guess).n)}</div>` : `<select class="fate who" data-who="${p.id}"><option value="">${esc(T.nobody)}</option>${names.filter(c => !known(c.id)).map(c => `<option value="${c.id}"${p.guess === c.id ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</select>`}</div>`; }).join("")}</div>`; }
+  return `<p class="hint" style="margin-bottom:10px">${T.intro}</p><div class="faces">${got.map(p => { const f = fixed.includes(p.id); return `<div class="face"><img src="${src(p.id)}" alt="${esc(T.alt)}" data-face="${p.id}">${truth && p.id !== "okonkwo" ? `<img class="real" src="${src(p.id, true)}" alt="${esc(T.truth)}">` : ""}${f ? `<div class="fate-locked">${esc(names.find(c => c.id === p.guess).n)}</div>` : `<select class="fate who" data-who="${p.id}"><option value="">${esc(T.nobody)}</option>${names.filter(c => !known(c.id)).map(c => `<option value="${c.id}"${p.guess === c.id ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</select>`}</div>`; }).join("")}</div>`; }
 export function bind(again){
   document.querySelectorAll("#crew-list [data-face]").forEach(i => { i.onclick = () => hold(list.find(p => p.id === i.dataset.face), T.putBack); });
   document.querySelectorAll("#crew-list [data-who]").forEach(s => { s.onchange = () => { const p = list.find(q => q.id === s.dataset.who); for(const q of list) if(q !== p && q.guess && q.guess === s.value) q.guess = ""; p.guess = s.value; settle(); again(); }; }); }

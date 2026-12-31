@@ -1038,6 +1038,12 @@
         "x": -1066,
         "off": -4.0,
         "r": 4.6
+      },
+      "sheet": {
+        "x": -610.4,
+        "off": 2.75,
+        "r": 2.8,
+        "turn": -1.75
       }
     },
     "cues": {
@@ -1049,7 +1055,8 @@
       "rejoin": "unease",
       "drawings": "find",
       "suit": "unease",
-      "suit2": "grave"
+      "suit2": "grave",
+      "sheet": "unease"
     },
     "walkers": [
       {
@@ -2302,9 +2309,10 @@
       "scaleRange": 0.7,
       "inner": 0.5,
       "reach": 9
-    }
+    },
+    "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #57 · six faces",
+  "buildStamp": "BUILD 12-31 #58 · the dark",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3542,7 +3550,7 @@
       "gain": 0.8
     },
     "tent": {
-      "_note": "The mess tent (game/tent.js), in metres: wide along the trail, deep across it, eave, ridge, the door. lampAt: the flame, from the middle of the table. power, reach: its light; onCanvas: on the walls. day: how much daylight comes through the cloth. halfDark: how dark it is in there with the flap open; sunIn, skyIn: what is left of the sun and the sky with it shut. lasts: seconds a full winding burns; windRate: how fast winding fills it; windBelow: how low before he is offered it; waits: seconds in the dark before somebody else winds it. walk: how fast they go round; shade: how black they are. sees: how far is drawn with the flap shut. fallsAt: how far in he is when the flap falls. guards: how near the door he can come before somebody is standing at it; keepsBack: as near as he will go.",
+      "_note": "The mess tent (game/tent.js), in metres: wide along the trail, deep across it, eave, ridge, the door. lampAt: the flame, from the middle of the table. power, reach: its light; onCanvas: on the walls. day: how much daylight comes through the cloth. halfDark: how dark it is in there with the flap open; sunIn, skyIn: what is left of the sun and the sky with it shut. lasts: seconds a full winding burns; windRate: how fast winding fills it; windBelow: how low before he is offered it; waits: seconds in the dark before somebody else winds it. walk: how fast they go round; shade: how black they are. sees: how far is drawn with the flap shut. fallsAt: how far in he is when the flap falls. guards: how near the door he can come before somebody is standing at it; keepsBack: as near as he will go. low: how much is left in the lamp while the key is missing. canvas: how brightly the tent shows in the dark.",
       "wide": 4.7,
       "deep": 4.0,
       "eave": 2.05,
@@ -3567,9 +3575,11 @@
       "walk": 0.95,
       "shade": 0.86,
       "sees": 9,
-      "fallsAt": 1.2,
+      "fallsAt": 0.8,
       "guards": 1.2,
-      "keepsBack": 0.8
+      "keepsBack": 0.8,
+      "low": 0.4,
+      "canvas": 3.0
     },
     "guest": "RAMAN",
     "beside": 13,
@@ -3722,10 +3732,10 @@
       },
       {
         "id": "raman",
-        "x": -563.2,
-        "off": 5.2,
-        "y": 1.12,
-        "turn": 3.45,
+        "x": -609.4,
+        "off": 2.75,
+        "y": 1.02,
+        "turn": -1.75,
         "tilt": -0.06,
         "stake": true,
         "reach": 2.4
@@ -3741,5 +3751,177 @@
         "reach": 2.3
       }
     ]
+  },
+  "sleeper": {
+    "_note": "Where Okonkwo went to sleep (game/sleeper.js): a second burrow, and the same numbers as config.burrow where they have the same names. beasts: where each of them lies and which way it faces. her: where she lies, how she is turned, what colour two hundred years has left her, and where he looks to look at her. plate, key, five, rug: where those are. order: whose picture is on top. solid: what he cannot walk through, [across, along, radius]. hold: how far each side of the hole counts, while he has not got the key; back: how far off the fire stops.",
+    "x": -599,
+    "off": -5.2,
+    "bare": 3.4,
+    "depth": 14,
+    "room": [
+      2.9,
+      1.35,
+      2.7
+    ],
+    "sunk": 0.75,
+    "walk": [
+      1.8,
+      1.75
+    ],
+    "stands": 1.35,
+    "outside": 2.3,
+    "near": 2.3,
+    "beast": [
+      0.1,
+      -1.72
+    ],
+    "faces": 0.5,
+    "beasts": [
+      [
+        0.1,
+        -1.72,
+        0.5
+      ],
+      [
+        1.55,
+        -0.95,
+        -1.1
+      ]
+    ],
+    "keeps": 0.7,
+    "solid": [
+      [
+        0.1,
+        -1.72,
+        0.6
+      ],
+      [
+        1.55,
+        -0.95,
+        0.66
+      ],
+      [
+        -0.5,
+        -1.0,
+        0.5
+      ],
+      [
+        0.3,
+        -0.85,
+        0.55
+      ]
+    ],
+    "breath": 9,
+    "heard": 7,
+    "loud": 0.42,
+    "stare": [
+      2.1,
+      2.2
+    ],
+    "low": 0.42,
+    "dark": 0.35,
+    "power": 1.15,
+    "reach": 7,
+    "back": 30,
+    "her": {
+      "at": [
+        0.52,
+        0.33,
+        -0.98
+      ],
+      "turn": [
+        0,
+        0.1,
+        1.57
+      ],
+      "tint": "#a89d86",
+      "look": [
+        -0.1,
+        -0.95
+      ]
+    },
+    "plate": [
+      -1.3,
+      -1.62,
+      0.45
+    ],
+    "key": [
+      -0.22,
+      0.075,
+      -0.02
+    ],
+    "five": [
+      0.62,
+      0.06,
+      0.02
+    ],
+    "rug": [
+      -0.05,
+      -0.72,
+      0.06
+    ],
+    "order": [
+      "ruiz",
+      "lind",
+      "demir",
+      "raman",
+      "vantaa"
+    ],
+    "hold": [
+      32,
+      64
+    ]
+  },
+  "road": {
+    "_note": "What leads to the supper (game/road.js). cups: a log with cups on it; count, how bad they are (0 to 1), down if they are turned over to dry. bowls: how far outside the door of each tent at camp three. knocks: past x he hears four, every so many seconds, how loud and how muffled. dusk: where it starts to get dark and where it is dark; back: where it is light again if he walks by; falls, lifts: seconds; dark: how much of the light goes; ring: how far he can see, in metres.",
+    "reach": 2.4,
+    "bowls": 1.75,
+    "cups": [
+      {
+        "x": -979,
+        "off": 1.9,
+        "turn": 1.5,
+        "count": 6,
+        "bad": 0.04,
+        "down": true
+      },
+      {
+        "x": -702,
+        "off": 2.3,
+        "turn": 1.75,
+        "count": 5,
+        "bad": 0.45
+      },
+      {
+        "x": -588,
+        "off": 2.3,
+        "turn": 1.6,
+        "count": 4,
+        "bad": 1.0
+      }
+    ],
+    "knocks": [
+      {
+        "x": -694,
+        "every": 2.6,
+        "gain": 0.3,
+        "hz": 420
+      },
+      {
+        "x": -592,
+        "every": 2.6,
+        "gain": 0.62,
+        "hz": 900
+      }
+    ],
+    "dusk": {
+      "from": -609,
+      "to": -593,
+      "back": -556,
+      "falls": 2.2,
+      "lifts": 7,
+      "dark": 0.74,
+      "ring": 19
+    }
   }
 }

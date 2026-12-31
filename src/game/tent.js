@@ -6,7 +6,7 @@
 //
 // Places on the canvas are one number, s, in metres round the tent from the middle of the doorway. The
 // shadows are the real shapes of the crew, taken once from their bodies. Numbers: config.supper.tent.
-import { ask } from "../world/lamp.js?v=57";
+import { ask } from "../world/lamp.js?v=58";
 let THREE, S, C, scene, renderer, sound, g = null, inner = null, flap = null, glow = null, lampAt = null, light = null, key = null, sheet = null, cells = 0;
 export const lamp = { charge: .85, shown: .85, held: true, winding: 0 };
 export const shades = Array.from({ length: 5 }, () => ({ s: 0, cell: 0, front: 0, power: 0, want: 0, near: 0, go: 0, step: 0, size: 1 }));
@@ -22,7 +22,7 @@ const cloth = () => { const c = document.createElement("canvas"); c.width = c.he
   for(const x of [2, 258]){ q.fillStyle = "rgba(20,17,8,.42)"; q.fillRect(x, 0, 3, 512); q.fillStyle = "rgba(20,17,8,.18)"; q.fillRect(x + 14, 0, 2, 512); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
 export function buildTent(table, wood){
   const W = C.wide / 2, D = C.deep / 2, H = C.eave, R = C.ridge, door = C.door / 2, tex = cloth(), P = round(); g = new THREE.Group(); g.position.copy(table.position); g.rotation.y = table.rotation.y; scene.add(g);
-  const outer = new THREE.MeshPhongMaterial({ map: tex, side: THREE.DoubleSide, shininess: 4, specular: 0x0c0c0a });
+  outer = new THREE.MeshPhongMaterial({ map: tex, emissive: 0x000000, emissiveMap: tex, side: THREE.DoubleSide, shininess: 4, specular: 0x0c0c0a });
   sheet = new THREE.WebGLRenderTarget(1600, 320, { depthBuffer: true }); sheet.texture.generateMipmaps = false;
   inner = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: tex }, men: { value: sheet.texture }, lampAt: { value: new THREE.Vector3(...C.lampAt) }, lampPower: { value: 1 }, day: { value: 1 }, P: { value: P }, t: { value: 0 }, a: { value: shades.map(() => new THREE.Vector4()) }, b: { value: shades.map(() => new THREE.Vector4()) } },
     vertexShader: "attribute float s; varying float vs; varying vec3 vp, vn; varying vec2 u; void main(){ vs = s; vp = position; vn = normal; u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
@@ -53,15 +53,17 @@ export function buildTent(table, wood){
   lathe([[0, 0], [.078, 0], [.080, .012], [.066, .024], [.062, .100], [.068, .112], [.040, .124], [.034, .140], [.044, .150], [0, .150]], brass); glow = new THREE.MeshBasicMaterial({ color: 0xffb060 }); add(new THREE.CylinderGeometry(.007, .010, .040, 8), glow, 0, .200, 0, 0, 0, 0, L);
   const glass = lathe([[.040, .150], [.054, .185], [.055, .225], [.040, .270], [.030, .300]], new THREE.MeshStandardMaterial({ color: 0xffe2b8, transparent: true, opacity: .20, roughness: .1, depthWrite: false, side: THREE.DoubleSide })); glass.renderOrder = 2; lathe([[.030, .298], [.038, .302], [.036, .318], [.012, .330], [0, .330]], brass); for(let i = 0; i < 3; i++){ const a = i / 3 * 6.283 + .5; add(new THREE.CylinderGeometry(.003, .003, .16, 5), brass, Math.cos(a) * .060, .226, Math.sin(a) * .060, 0, 0, 0, L); }
   key = new THREE.Group(); key.position.set(0, .062, -.064); L.add(key); add(new THREE.CylinderGeometry(.005, .005, .034, 8), brass, 0, 0, -.015, Math.PI / 2, 0, 0, key); for(const s of [-1, 1]) add(new THREE.TorusGeometry(.012, .0038, 6, 16), brass, s * .015, 0, -.034, 0, 0, 0, key);
-  g.updateMatrixWorld(true); const v = new THREE.Vector3(...C.lampAt).applyMatrix4(g.matrixWorld); lampAt = v; light = ask({ x: v.x, y: v.y + .02, z: v.z, colour: 0xffa552, power: 0, reach: C.reach, weight: 3 }); look();
+  g.updateMatrixWorld(true); const v = new THREE.Vector3(...C.lampAt).applyMatrix4(g.matrixWorld); lampAt = v; light = ask({ x: v.x, y: v.y + .02, z: v.z, colour: 0xffa552, power: 0, reach: C.reach, weight: 3 }); fit(false); look();
 }
-let skins = [];
+let skins = [], outer = null;
 // the shape of somebody, from the side and from the front, to be a shadow. n is which of them
 export function shape(n, body){ if(!sheet || !renderer) return; const s = new THREE.Scene(), was = body.parent, vis = body.visible, p = body.position.clone(), r = body.rotation.clone(), rt = renderer.getRenderTarget(), auto = renderer.autoClear, sm = renderer.shadowMap.autoUpdate, cam = new THREE.OrthographicCamera(-.51, .51, 2.04, 0, .1, 10), c0 = renderer.getClearColor(new THREE.Color()).clone(), a0 = renderer.getClearAlpha();
   s.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }); s.add(body); body.visible = true; body.position.set(0, 0, 0); cam.position.set(0, 0, 4); renderer.setRenderTarget(sheet); renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 1); sheet.scissorTest = true;
   for(let k = 0; k < 2; k++){ const x = (n + k * 5) * 160; sheet.viewport.set(x, 0, 160, 320); sheet.scissor.set(x, 0, 160, 320); renderer.setRenderTarget(sheet); body.rotation.set(0, k ? 0 : Math.PI / 2, 0); renderer.clear(); renderer.render(s, cam); }
   renderer.setRenderTarget(rt); renderer.autoClear = auto; renderer.shadowMap.autoUpdate = sm; renderer.setClearColor(c0, a0); body.position.copy(p); body.rotation.copy(r); body.visible = vis; if(was) was.add(body); cells++; }
 export const shut = v => { if(v !== closed){ closed = v; if(sound) sound.play("sup_flap", { gain: level.flap }); } };
+// the key is not in it until he puts it there; until then it is burning on what it has left
+export function fit(v){ if(key) key.visible = v; if(!v) Object.assign(lamp, { charge: C.low, shown: C.low, held: true }); }
 export function wind(by){ lamp.held = false; lamp.winding = .75; if(sound) sound.play("sup_wind", { gain: level.wind, rate: by ? .82 : 1 }); }
 const local = (x, z) => { const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y); return [dx * c - dz * s, dx * s + dz * c]; };
 export const inside = () => { if(!g) return false; const [x, z] = local(S.px, S.pz); return Math.abs(x) < C.wide / 2 && Math.abs(z) < C.deep / 2; };
@@ -73,7 +75,7 @@ export function blocked(x, z){ if(!g || Math.hypot(x - g.position.x, z - g.posit
   return hit(u, v) && !hit(u0, v0); }
 function look(){ const k = lamp.shown, f = k > 0 ? k * (1 - (1 - cl(k * 2.4)) * .5 * Math.abs(Math.sin(performance.now() * .021) * Math.sin(performance.now() * .0137))) : 0; light.power = f * C.power; glow.color.setRGB(1.6 * f + .03, .8 * f + .01, .32 * f); inner.uniforms.lampPower.value = f * C.onCanvas; }
 export function updateTent(dt, seated, dt0){
-  if(!g) return; const here = Math.hypot(S.px - g.position.x, S.pz - g.position.z) < 45; g.visible = here; if(!here){ if(S.indoors && !S.below){ S.indoors = 0; } light.power = 0; return; }
+  if(!g) return; const here = Math.hypot(S.px - g.position.x, S.pz - g.position.z) < 45; g.visible = here; { const k = S.dusk || 0; outer.emissive.setRGB(1.0 * k * C.canvas, .47 * k * C.canvas, .13 * k * C.canvas); } if(!here){ if(S.indoors && !S.below){ S.indoors = 0; } light.power = 0; return; }
   const ins = inside(), want = ins ? (closed ? 1 : C.halfDark) : 0; dark += (want - dark) * (1 - Math.exp(-dt * (want > dark ? 1.5 : 3))); if(dark < .004) dark = 0; S.indoors = dark;
   for(const [i, o] of skins){ i.visible = ins; o.visible = true; o.material.visible = true; o.visible = !ins || !closed; if(ins && !closed) o.visible = false; }
   open += ((closed ? 0 : 1) - open) * (1 - Math.exp(-dt * 5)); flap.rotation.y = open * 1.95 + Math.sin(performance.now() * .0011) * .02 * (1 - open);

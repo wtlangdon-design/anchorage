@@ -181,6 +181,8 @@ export function unearth(id, x, z, r){
   if(GRAVES.some(g => g.id === id)) return; const sg = graveRecords[id]; if(!sg) return;
   GRAVES.push({ id, x, z, r, who: sg.crew, t: sg.title, l: sg.label, b: sg.body, rev: [sg.crew, sg.reveal], read: KEPT.includes(id) });
 }
+// one that is not on the trail: found, and read, where it is
+export function marker(id, x, z, r){ unearth(id, x, z, r); const g = GRAVES.find(q => q.id === id); if(g) readGrave(g); }
 export function crew(){ return CREW; }
 export function knowsTruth(){ return S.knowTruth; }
 

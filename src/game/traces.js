@@ -11,12 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=57";
-import { cutout } from "../world/plants.js?v=57";
-import { laneCentre, surface } from "../world/floor.js?v=57";
-import { stalk } from "./gates.js?v=57";
+import { wear, stir, groan } from "./worn.js?v=58";
+import { cutout } from "../world/plants.js?v=58";
+import { laneCentre, surface } from "../world/floor.js?v=58";
+import { stalk } from "./gates.js?v=58";
 
-import { before } from "./mirror.js?v=57";
+import { before } from "./mirror.js?v=58";
 let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -107,12 +107,13 @@ export function clearing(n){ if(sheets[n]) return sheets[n]; const t = sheets[n]
 /* ------------------------------------------------------------ the drawings ---
    Eleven of them, on stakes. The same clearing each time, and never quite. */
 function pinDrawings(){
-  const D = C.drawings; if(!D) return;
+  const D = C.drawings; if(!D) return; const P0 = C.places.sheet, all = P0 ? [[14, P0]] : [];
   const wood = new THREE.MeshPhongMaterial({ color: 0x2b2419, shininess: 6 }), stake = new THREE.CylinderGeometry(.022, .030, 1.5, 6), sheet = new THREE.PlaneGeometry(.60, .46, 6, 4);
   { const q = sheet.attributes.position; for(let i = 0; i < q.count; i++) q.setZ(i, .035 * Math.sin(q.getX(i) * 6 + 1) + .02 * Math.sin(q.getY(i) * 9)); sheet.computeVertexNormals(); }
-  for(let n = 0; n < D.count; n++){
+  for(let n = 0; n < D.count; n++) all.push([n, null]);
+  for(const [n, at] of all){
     const t = clearing(n), r = (a, b) => (hash(a + n * 17, b) - .5);
-    const x = D.x + n * D.every, z = laneCentre(x) + D.off + r(8, 8) * .3, y = surface(x, z), post = new THREE.Group(); post.position.set(x, y, z); post.rotation.set(r(5, 9) * .16, D.turn + r(6, 9) * .25, r(7, 9) * .16);
+    const x = at ? at.x : D.x + n * D.every, z = laneCentre(x) + (at ? at.off : D.off) + r(8, 8) * .3, y = surface(x, z), post = new THREE.Group(); post.position.set(x, y, z); post.rotation.set(r(5, 9) * .16, (at ? at.turn : D.turn) + r(6, 9) * .25, r(7, 9) * .16);
     const st = new THREE.Mesh(stake, wood); st.position.y = .62; st.castShadow = true; post.add(st); const sh = new THREE.Mesh(sheet, new THREE.MeshPhongMaterial({ map: t, side: THREE.DoubleSide, specular: 0x111111, shininess: 4, color: 0xb0a998, emissive: 0x1c1a16, emissiveMap: t })); sh.position.set(0, 1.16, .035); sh.castShadow = sh.receiveShadow = true; post.add(sh); scene.add(post);
   }
 }

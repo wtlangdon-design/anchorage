@@ -26,3 +26,6 @@ def print_(name,im,cx,age):
     d=np.minimum.reduce([xx[0],xx[1],h-1-xx[0],w-1-xx[1]]).astype(np.float32); P*=(1-.30*np.exp(-d/5)*(.5+.5*np.clip(noise(h,w,5),0,1)))[...,None]; P+=(noise(h,w,.7)*.010)[...,None]
     cv2.imwrite(f'{OUT}/{name}.jpg',np.clip(P*255,0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,84])
 print_('ruiz',*ruiz(),1.0); print_('okonkwo',rd('okonkwo'),285,.35); print_('lind',rd('lind_w'),284,1.0); print_('demir',rd('demir_w'),280,1.1); print_('raman',*raman(),1.2); print_('vantaa',rd('vantaa_w'),280,1.6)
+# and as they were. Okonkwo kept these under the ground (game/sleeper.js)
+import os; os.makedirs(OUT+'/true',exist_ok=True); OUT=OUT+'/true'
+for n,c in (('ruiz',258),('lind',284),('demir',280),('raman',272),('vantaa',280)): print_(n,rd(n),c,.3)
