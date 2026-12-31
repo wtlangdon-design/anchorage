@@ -6,7 +6,7 @@
 //
 // Places on the canvas are one number, s, in metres round the tent from the middle of the doorway. The
 // shadows are the real shapes of the crew, taken once from their bodies. Numbers: config.supper.tent.
-import { ask } from "../world/lamp.js?v=54";
+import { ask } from "../world/lamp.js?v=55";
 let THREE, S, C, scene, renderer, sound, g = null, inner = null, flap = null, glow = null, lampAt = null, light = null, key = null, sheet = null, cells = 0;
 export const lamp = { charge: .85, shown: .85, held: true, winding: 0 };
 export const shades = Array.from({ length: 5 }, () => ({ s: 0, cell: 0, front: 0, power: 0, want: 0, near: 0, go: 0, step: 0, size: 1 }));
@@ -65,8 +65,11 @@ export const shut = v => { if(v !== closed){ closed = v; if(sound) sound.play("s
 export function wind(by){ lamp.held = false; lamp.winding = .75; if(sound) sound.play("sup_wind", { gain: level.wind, rate: by ? .82 : 1 }); }
 const local = (x, z) => { const dx = x - g.position.x, dz = z - g.position.z, c = Math.cos(g.rotation.y), s = Math.sin(g.rotation.y); return [dx * c - dz * s, dx * s + dz * c]; };
 export const inside = () => { if(!g) return false; const [x, z] = local(S.px, S.pz); return Math.abs(x) < C.wide / 2 && Math.abs(z) < C.deep / 2; };
+// how far in from the doorway he is
+export const fromDoor = () => g ? local(S.px, S.pz)[1] + C.deep / 2 : 99;
 // what stops him: four walls with a doorway in one, and the table
-export function blocked(x, z){ if(!g || Math.hypot(x - g.position.x, z - g.position.z) > 6) return false; const [u, v] = local(x, z), [u0, v0] = local(S.px, S.pz), W = C.wide / 2, D = C.deep / 2, b = .24, door = C.door / 2 - .08, hit = (p, q) => { const ap = Math.abs(p), aq = Math.abs(q); return ap < W + b && aq < D + b && (ap > W - b || aq > D - b) && !(q < 0 && ap < door && ap < W - b) || ap < 1.30 && aq < .60; };
+export function blocked(x, z){ if(!g || Math.hypot(x - g.position.x, z - g.position.z) > 6) return false; const [u, v] = local(x, z), [u0, v0] = local(S.px, S.pz), W = C.wide / 2, D = C.deep / 2, b = .24, door = C.door / 2 - .08, hit = (p, q) => { const ap = Math.abs(p), aq = Math.abs(q); return ap < W + b && aq < D + b && (ap > W - b || aq > D - b) && !(q < 0 && ap < door && ap < W - b && !closed) || ap < 1.30 && aq < .60; };
+  if(closed && v < v0 && v > -D && v < -D + C.keepsBack && Math.abs(u) < C.door) return true;      // shut: he will not go right up to it
   return hit(u, v) && !hit(u0, v0); }
 function look(){ const k = lamp.shown, f = k > 0 ? k * (1 - (1 - cl(k * 2.4)) * .5 * Math.abs(Math.sin(performance.now() * .021) * Math.sin(performance.now() * .0137))) : 0; light.power = f * C.power; glow.color.setRGB(1.6 * f + .03, .8 * f + .01, .32 * f); inner.uniforms.lampPower.value = f * C.onCanvas; }
 export function updateTent(dt, seated, dt0){
@@ -77,6 +80,6 @@ export function updateTent(dt, seated, dt0){
   // it runs down, unless somebody is winding it
   if(lamp.winding > 0){ lamp.winding -= dt; lamp.charge = cl(lamp.charge + dt * C.windRate); key.rotation.z += dt * 9; } else if(!lamp.held) lamp.charge = cl(lamp.charge - dt / C.lasts); lamp.shown += (cl(lamp.charge * 1.5) - lamp.shown) * (1 - Math.exp(-dt * 6)); look();
   const U = inner.uniforms; U.t.value += dt; U.day.value = C.day * (1 - .55 * cl(lamp.shown * 1.2)) * (closed ? 1 : 1.4);
-  shades.forEach((q, i) => { q.power += (q.want - q.power) * (1 - Math.exp(-dt * (q.want > q.power ? 1.4 : 2.6))); if(q.power < .01 && !q.want) q.power = 0; q.s += q.go * dt; const walk = Math.abs(q.go) > .05 ? 1 : 0; if(walk) q.step += dt * 3.3; const lurch = walk * Math.sin(q.step); U.a.value[i].set(q.s + lurch * .03, 0, q.power, q.size * (1 + q.near * .16 + walk * .012 * Math.abs(lurch))); U.b.value[i].set(q.go < 0 ? -1 : 1, q.cell + (q.front ? 5 : 0), lurch * .035 + .012 * Math.sin(U.t.value * .8 + i * 2), .030 * (1 - q.near) + .006); });
+  shades.forEach((q, i) => { q.power += (q.want - q.power) * (1 - Math.exp(-dt * (q.want > q.power ? 1.4 : 2.6))); if(q.power < .01 && !q.want) q.power = 0; q.s += q.go * dt; const walk = Math.abs(q.go) > .05 ? 1 : 0; if(walk) q.step += dt * 3.3; const lurch = walk * Math.sin(q.step); U.a.value[i].set(q.s + lurch * .03, 0, q.power, q.size * (1 + q.near * .16 + walk * .012 * Math.abs(lurch))); U.b.value[i].set(q.go < 0 ? -1 : 1, q.cell + (q.front ? 5 : 0), (q.lean || 0) + lurch * .035 + .012 * Math.sin(U.t.value * .8 + i * 2), .030 * (1 - q.near) + .006); });
 }
 export const probe = () => ({ inside: g && inside(), closed, dark: +dark.toFixed(2), charge: +lamp.charge.toFixed(2), shades: shades.map(q => [+q.s.toFixed(1), +q.power.toFixed(2)]), cells });

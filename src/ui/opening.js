@@ -23,8 +23,8 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
-import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=54";
-import { grime } from "../player/grime.js?v=54";
+import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=55";
+import { grime } from "../player/grime.js?v=55";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }

@@ -172,7 +172,7 @@
     "c1": {
       "name": "Camp one",
       "title": "Camp one — Meridian, day 41",
-      "body": "Marker one, logged 41:06:22 local, all six present and well.<br><br>We are calling the planet nothing yet — Vantaa says naming it before the survey is finished is bad discipline, and she is right, and everyone has a name for it anyway.<br><br>The band is generous. We can live here. I want that in the record plainly before I start qualifying it in the report.<br><br>Somebody has been whistling on the night watch. Four notes, always the same four. I have asked, and nobody whistles.<br><br>Soil series complete and filed. Ash-derived, mineral-rich, poor in fixed nitrogen. A generation of work and then none.<br><br>— T. Ruiz, for the commander",
+      "body": "Marker one, logged 41:06:22 local, all six present and well.<br><br>We are calling the planet nothing yet — Vantaa says naming it before the survey is finished is bad discipline, and she is right, and everyone has a name for it anyway.<br><br>The dawn comes round every eighty-eight days and burns whatever is standing. It is slower than a man walking. So we pack, and we walk ahead of it, and we make camp in the green again.<br><br>The band is generous. We can live here. I want that in the record plainly before I start qualifying it in the report.<br><br>Somebody has been whistling on the night watch. Four notes, always the same four. I have asked, and nobody whistles.<br><br>Soil series complete and filed. Ash-derived, mineral-rich, poor in fixed nitrogen. A generation of work and then none.<br><br>— T. Ruiz, for the commander",
       "gift": "Ruiz's soil series, complete, two hundred years before you got here.",
       "reveals": [
         {
@@ -228,7 +228,7 @@
     "c5": {
       "name": "Camp five",
       "title": "Camp five — Meridian, final entry",
-      "body": "I am the last one and I have stopped pretending the survey continues.<br><br>Something I never put in a report: the ashwaiters do not migrate. They burrow in behind the herd and wait out the whole ninety days in the dark, and when the growth comes round again they are exactly where they were. I used to think that was a horror. I have come to think it is the only honest way to live here, and I am aware of what that says about me.<br><br>I met myself on the trail this morning, coming the other way. I stood aside to let her pass.<br><br>We found a world. It was a good world. That part we did correctly.<br><br>If you are reading this then someone came after all, and you are standing in my camp with a survey of your own to finish. Do not do what I did. Send it, and then keep walking.<br><br>— Ilse Vantaa",
+      "body": "I am the last one and I have stopped pretending the survey continues.<br><br>Something I never put in a report. There is a small animal here that does not walk with the herd. It digs itself in, and lets the fire go over, and lies in the dark for the whole ninety days, and when the green comes round again it is exactly where it was. I used to think that was a horror. I have come to think it is the only honest way to live here, and I am aware of what that says about me.<br><br>I met myself on the trail this morning, coming the other way. I stood aside to let her pass.<br><br>We found a world. It was a good world. That part we did correctly.<br><br>If you are reading this then someone came after all, and you are standing in my camp with a survey of your own to finish. Do not do what I did. Send it, and then keep walking.<br><br>— Ilse Vantaa",
       "gift": null,
       "reveals": [
         {
@@ -1153,17 +1153,7 @@
       ]
     },
     "c4": {
-      "_note": "Camp four (game/supper.js, game/tent.js). promptSit is offered at each place; {name} is the name cut there. wrong is for a place that is somebody's, by whose it was. laid is the supper itself, in order: he says almost nothing, on purpose. In quotation marks: he says it out loud. Nobody ever answers him. hers and herBody are for when he gets up.",
-      "promptClue": "look at the tally",
-      "clue": [
-        "Every supper for eight weeks. One mark for each person at the table.",
-        "Four marks a night. Nearly every night.",
-        "Tonight is on it already. Five, and the last one is still wet."
-      ],
-      "clueAfter": [
-        "It was five before you sat down."
-      ],
-      "across": "SUPPER. ONE MARK EACH.",
+      "_note": "Camp four (game/supper.js, game/tent.js). shuts: as the flap falls behind him. door, doorAgain: when he tries to leave and one of them is standing at it. promptSit is offered at each place; {name} is the name cut there. wrong is for a place that is somebody's, by whose it was. laid is the supper itself, in order: he says almost nothing, on purpose. In quotation marks: he says it out loud. Nobody ever answers him. hers and herBody are for when he gets up.",
       "promptTable": "look at the table",
       "table": [
         "Six names, cut where they sat. Two of them have been scratched out.",
@@ -1225,7 +1215,16 @@
       ],
       "herLog": "Okonkwo's place",
       "herKind": "Trace",
-      "herBody": "She was standing behind you when you got up. Her head was on the wrong way round. She was waiting for her place."
+      "herBody": "She was standing behind you when you got up. Her head was on the wrong way round. She was waiting for her place.",
+      "shuts": [
+        "“It's only the wind.”"
+      ],
+      "door": [
+        "“There's somebody standing there.”"
+      ],
+      "doorAgain": [
+        "“No. Not that way.”"
+      ]
     }
   },
   "parting": {
@@ -1297,7 +1296,7 @@
         },
         {
           "needs": "Supper",
-          "text": "I have sat at a table with four of them. Whatever puts back the trees is putting back more than trees."
+          "text": "I have sat at a table with one of them, and three more outside. Whatever puts back the trees is putting back more than trees."
         }
       ]
     },
@@ -1323,8 +1322,8 @@
           "needs": "P. RAMAN — year 24",
           "text": "One of them sat at Raman's name. I have stood at Raman's grave."
         },
-        "When I turned my head they all turned theirs. They had spoons, and leaves on their plates, and nobody took a helmet off. I do not think they remember what supper is for.",
-        "Everybody else I have seen standing out here has gone to ash when I looked. These did not. I was at their table, and I think that was the difference.",
+        "When I turned my head it turned its head. The other three never came in. They came round to where I was looking and stood against the cloth. I do not know if they were waiting to be asked.",
+        "Everybody else I have seen standing out here has gone to ash when I looked. This one did not. I was at its table, and I think that was the difference.",
         "They count themselves. One knock each. When it got to me I knew it was my turn, and nobody had told me.",
         {
           "needs": "Okonkwo's place",

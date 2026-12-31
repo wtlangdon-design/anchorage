@@ -37,14 +37,21 @@ logs locked until what is lying about in the camp has been read properly (`game/
 answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
 (`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
 
-**Camp four is a supper, not a lock** (`game/supper.js`, in the tent of `game/tent.js`). Rebuilt 30 December because the first one was "more weird than creepy":
-it is about dread, not surprises. Do not add scares, knocking or talk to it. Six names are cut in the table, two struck out, and a place is laid at Okonkwo's, who is dead.
-It is dark; there is one lamp, which runs down and has to be wound. Lamp up, he sees the table; lamp down, daylight comes through the canvas and he sees who is outside. Four shadows become
-three, and one is sitting next to him. **They copy him**: turn when he turns, breathe when he breathes, a moment late. Vantaa lifts a spoon to the glass of her helmet (`game/spoon.js`). They count, one knock each,
-stop copying, and wait for his. Then the lamp goes, they are gone, and Okonkwo's shadow is on the door behind him; when he gets up she is there. That is the only loud thing in it.
-In somebody else's place, that person's shadow comes round to it, and when the lamp is wound they are bent over him. The tally outside has five for tonight before he sits down.
+**Camp four is a supper, not a lock** (`game/supper.js`, in the tent of `game/tent.js`). It is about dread, not surprises. Do not add scares, knocking or talk to it, and nothing that could be funny:
+Tyler had the helmets line, the spoon and the tally board taken out (31 December), and **only one of them ever comes in; the other three stay outside**. Six names are cut in the table, two struck out, and a place is laid at
+Okonkwo's, who is dead. When he is well inside the flap falls shut, and there is no going out until it is over: if he walks at the door, somebody is standing on the other side of it. Once he sits **it holds him**
+(`may`); the only thing ever offered is the thing to do now (wind the lamp, knock, get up), and if nothing is offered there is only watching. Lamp up, he sees the table; lamp down, daylight comes through the canvas and he
+sees who is outside. Four shadows become three, and Raman (`supper.guest`) is sitting next to him and **does what he does**, a moment late. The lamp goes again, and the three are in front of him, close to the cloth.
+They count, one knock each, three of them from outside, and wait for his. Then the lamp goes, they are gone, and Okonkwo's shadow is on the door behind him; when he gets up she is there. That is the only loud thing in it.
+In somebody else's place, that person's shadow comes round to it, and when the lamp is wound they are bent over him; then he gets up by himself.
 Its sounds do not go through `duck` (nearly shut while the jungle is hushed): use `sound.play`. He says very little, in quotation marks, and is never answered. He also speaks to the first two figures on the trail
 (`traces.figures`) and the first one behind him, and is frightened when they go (`supper.startle`).
+
+**Words stay with the thing they are about** (build 54). `S.held` stops his feet for a scene (the first two figures, the first one behind him); `S.words` is 2 while he stands and listens to something he chose to look at
+(E moves it on: `traces.goOn`), 1 while he only slows. The first person he meets has a script of their own (`traces.figures[0].meet`). Looking about is never taken away. Ruiz counts under the ground (`tools/voice/under.py`), stops when
+he is near, and starts again from one. The number in the corner turns orange and red at `climate.feel`, and he says so at the same two marks. Boulders, logs and tents are solid (`world/solid.js`).
+
+**The tents tell it** and nothing adds it up: one for all six at camp one, a small second one at two, three with their doors turned from each other at three, then a mess tent, then a hut for one.
 
 **The crew never work it out.** Each recording has one wrong thing in it, said in passing, and they draw the wrong conclusion (a joke, no sleep, each other). Only Lindqvist
 tested it, and only the last record says so, long after the fire. No recording states the rule or wonders who is the original. If a log's words change, press the voice again (`tools/voice/crew.py`).
@@ -142,9 +149,9 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
+  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent spoon surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent surveys parting lamps crossing worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

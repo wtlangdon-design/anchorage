@@ -15,9 +15,9 @@
 // order and one extra draw here moves every rock in the world. All the variation
 // on the suit comes from the texture library's own integer hash instead.
 
-import * as tex from "../world/textures.js?v=54";
-import { buildGlove } from "./gloves.js?v=54";
-import { grime, handled } from "./grime.js?v=54";
+import * as tex from "../world/textures.js?v=55";
+import { buildGlove } from "./gloves.js?v=55";
+import { grime, handled } from "./grime.js?v=55";
 
 let THREE, scene, cam, heightAt, S;
 let CFG = null;

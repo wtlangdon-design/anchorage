@@ -14,60 +14,60 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=54";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=54";
-import * as terrain from "./world/terrain.js?v=54";
-import * as sky from "./world/sky.js?v=54";
-import * as grass from "./world/grass.js?v=54";
-import * as plants from "./world/plants.js?v=54";
-import * as jungle from "./world/jungle.js?v=54";
-import * as minimap from "./ui/minimap.js?v=54";
-import * as floor from "./world/floor.js?v=54";
-import * as lens from "./world/lens.js?v=54";
-import * as opening from "./ui/opening.js?v=54";
-import * as debug from "./ui/debug.js?v=54";
-import * as fauna from "./world/fauna.js?v=54";
-import * as props from "./world/props.js?v=54";
-import * as sound from "./world/sound.js?v=54";
-import * as traces from "./game/traces.js?v=54";
-import * as gates from "./game/gates.js?v=54";
-import * as disc from "./ui/disc.js?v=54";
-import * as air from "./world/air.js?v=54";
-import * as fire from "./world/fire.js?v=54";
-import * as discs from "./game/discs.js?v=54";
-import * as homeward from "./game/homeward.js?v=54";
-import * as save from "./game/save.js?v=54";
-import * as camp from "./game/camp.js?v=54";
-import * as soft from "./world/soft.js?v=54";
-import * as slide from "./player/slide.js?v=54";
-import * as mirror from "./game/mirror.js?v=54";
-import * as crossing from "./game/crossing.js?v=54";
-import * as worn from "./game/worn.js?v=54";
-import * as notes from "./game/notes.js?v=54";
-import * as keysUi from "./ui/keys.js?v=54";
-import * as click from "./ui/click.js?v=54";
-import * as lamps from "./game/lamps.js?v=54";
-import * as surveys from "./game/surveys.js?v=54";
-import * as camps from "./game/camps.js?v=54";
-import * as supper from "./game/supper.js?v=54";
-import * as tent from "./game/tent.js?v=54";
-import * as rocks from "./world/solid.js?v=54";
-import * as parting from "./game/parting.js?v=54";
-import * as lamp from "./world/lamp.js?v=54";
-import * as textures from "./world/textures.js?v=54";
-import { applyWorldScale } from "./world/scale.js?v=54";
-import { initGait, poseFor } from "./player/gait.js?v=54";
-import * as rig from "./player/rig.js?v=54";
-import * as controller from "./player/controller.js?v=54";
-import * as suit from "./player/suit.js?v=54";
-import * as clock from "./game/clock.js?v=54";
-import * as manifest from "./game/manifest.js?v=54";
-import * as story from "./game/story.js?v=54";
-import * as hud from "./ui/hud.js?v=54";
-import * as compass from "./ui/compass.js?v=54";
-import * as chart from "./ui/chart.js?v=54";
-import * as panels from "./ui/panels.js?v=54";
-import * as touch from "./ui/touch.js?v=54";
+import { initNoise, rand, fbm } from "./world/noise.js?v=55";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=55";
+import * as terrain from "./world/terrain.js?v=55";
+import * as sky from "./world/sky.js?v=55";
+import * as grass from "./world/grass.js?v=55";
+import * as plants from "./world/plants.js?v=55";
+import * as jungle from "./world/jungle.js?v=55";
+import * as minimap from "./ui/minimap.js?v=55";
+import * as floor from "./world/floor.js?v=55";
+import * as lens from "./world/lens.js?v=55";
+import * as opening from "./ui/opening.js?v=55";
+import * as debug from "./ui/debug.js?v=55";
+import * as fauna from "./world/fauna.js?v=55";
+import * as props from "./world/props.js?v=55";
+import * as sound from "./world/sound.js?v=55";
+import * as traces from "./game/traces.js?v=55";
+import * as gates from "./game/gates.js?v=55";
+import * as disc from "./ui/disc.js?v=55";
+import * as air from "./world/air.js?v=55";
+import * as fire from "./world/fire.js?v=55";
+import * as discs from "./game/discs.js?v=55";
+import * as homeward from "./game/homeward.js?v=55";
+import * as save from "./game/save.js?v=55";
+import * as camp from "./game/camp.js?v=55";
+import * as soft from "./world/soft.js?v=55";
+import * as slide from "./player/slide.js?v=55";
+import * as mirror from "./game/mirror.js?v=55";
+import * as crossing from "./game/crossing.js?v=55";
+import * as worn from "./game/worn.js?v=55";
+import * as notes from "./game/notes.js?v=55";
+import * as keysUi from "./ui/keys.js?v=55";
+import * as click from "./ui/click.js?v=55";
+import * as lamps from "./game/lamps.js?v=55";
+import * as surveys from "./game/surveys.js?v=55";
+import * as camps from "./game/camps.js?v=55";
+import * as supper from "./game/supper.js?v=55";
+import * as tent from "./game/tent.js?v=55";
+import * as rocks from "./world/solid.js?v=55";
+import * as parting from "./game/parting.js?v=55";
+import * as lamp from "./world/lamp.js?v=55";
+import * as textures from "./world/textures.js?v=55";
+import { applyWorldScale } from "./world/scale.js?v=55";
+import { initGait, poseFor } from "./player/gait.js?v=55";
+import * as rig from "./player/rig.js?v=55";
+import * as controller from "./player/controller.js?v=55";
+import * as suit from "./player/suit.js?v=55";
+import * as clock from "./game/clock.js?v=55";
+import * as manifest from "./game/manifest.js?v=55";
+import * as story from "./game/story.js?v=55";
+import * as hud from "./ui/hud.js?v=55";
+import * as compass from "./ui/compass.js?v=55";
+import * as chart from "./ui/chart.js?v=55";
+import * as panels from "./ui/panels.js?v=55";
+import * as touch from "./ui/touch.js?v=55";
 
 const THREE = window.THREE;
 
@@ -82,8 +82,8 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=54").then(r => r.json()),
-    fetch("content/story.json?v=54").then(r => r.json())
+    fetch("content/config.json?v=55").then(r => r.json()),
+    fetch("content/story.json?v=55").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
