@@ -4,7 +4,7 @@
 // one, not from the first. So: a back that will not straighten, an arm that has gone on growing, a
 // head on the wrong way round, a helmet with no glass in it because there is nothing behind it to look
 // out. Nobody in the game says so. Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=52";
+import { did } from "./mirror.js?v=53";
 let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, brace, startle, say, T = null, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); }, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -64,7 +64,8 @@ export function buildWorn(){
 }
 const aimAt = (x, z) => { const dx = x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz) || 1; return { d, aim: (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d, pan: cl((dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d, -1, 1) }; };
 const show = (k, x, z, yaw) => runner.forEach((g, i) => { g.visible = i === k; if(i === k){ g.position.set(x, surface(x, z), z); g.rotation.y = yaw; } });
-export function updateWorn(dt){
+export function updateWorn(dt){ if(S && (S.seat || S.indoors)) return;       // not while he is at the table
+ 
   if(probe.still) return;
   if(!C || !runner || !S.clockStarted && S.px < C.from) return; clock += dt;
   const free = S.px > C.from && S.px < C.to && !(S.quiet > .3) && !S.surveying;

@@ -1126,20 +1126,21 @@
       ]
     },
     "c4": {
-      "_note": "Camp four (game/supper.js). promptSit is offered at each place; {name} is the name cut there. behind, nobody, over and wrong are for a place that is somebody's, wrong by whose it was. laid is the supper itself, in order. asks are what he can choose to say or do, as prompts; what he then says is in laid. In quotation marks: he says it out loud. Nobody ever answers him in words. hers and herBody are for when he gets up.",
+      "_note": "Camp four (game/supper.js, game/tent.js). promptSit is offered at each place; {name} is the name cut there. wrong is for a place that is somebody's, by whose it was. laid is the supper itself, in order: he says almost nothing, on purpose. In quotation marks: he says it out loud. Nobody ever answers him. hers and herBody are for when he gets up.",
       "promptClue": "look at the tally",
       "clue": [
         "Every supper for eight weeks. One mark for each person at the table.",
-        "Four marks a night. Nearly every night."
+        "Four marks a night. Nearly every night.",
+        "Tonight is on it already. Five, and the last one is still wet."
       ],
       "clueAfter": [
-        "There is one more night on it."
+        "It was five before you sat down."
       ],
       "across": "SUPPER. ONE MARK EACH.",
       "promptTable": "look at the table",
       "table": [
         "Six names, cut where they sat. Two of them have been scratched out.",
-        "Somebody has laid a place at one of those."
+        "Somebody has laid a place at one of those, and lit the lamp."
       ],
       "promptSit": "sit down at {name}'s place",
       "promptUp": "get up",
@@ -1154,18 +1155,9 @@
         "The same clearing, three times.",
         "There is somebody in two of them."
       ],
-      "behind": [
-        "Somebody has stopped behind you."
-      ],
-      "nobody": [
-        "“There's nobody there.”"
-      ],
-      "over": [
-        "Somebody is leaning over you."
-      ],
       "wrong": {
         "RAMAN": [
-          "“All right. It's yours. I'm getting up.”"
+          "“It's yours. I'm getting up.”"
         ],
         "RUIZ": [
           "“I'm moving. Look, I'm moving.”"
@@ -1174,7 +1166,7 @@
           "“I'm sorry. I didn't know it was anybody's.”"
         ],
         "LINDQVIST": [
-          "“You were behind me. I heard you behind me.”"
+          "“All right. All right. I'm going.”"
         ]
       },
       "laid": {
@@ -1184,48 +1176,24 @@
         "hush": [
           "The insects have stopped."
         ],
-        "hello": [
-          "“Hello?”"
+        "out": [
+          "“Who's out there?”"
         ],
-        "first": [
-          "“You weren't there. There was nobody there.”"
+        "wound": [
+          "You did not wind it."
         ],
-        "second": [
-          "“How many of you are there?”"
-        ],
-        "all": [
-          "“All right. All right. I'm sitting down. I'm just sitting here.”"
-        ],
-        "eat": [
-          "Spoons, scraping. There are only leaves on the plates.",
+        "helmets": [
           "“You've still got your helmets on.”"
-        ],
-        "who": "“Who are you?”",
-        "crew": "“Are you the Meridian's crew?”",
-        "yes": [
-          "“That was two hundred years ago.”"
-        ],
-        "long": "“How long have you been sitting here?”",
-        "stop": [
-          "“Stop. Stop it. Please.”"
         ],
         "wait": [
           "They are waiting for you."
         ],
         "hand": [
           "Your hand comes down on the table. You did not lift it."
-        ],
-        "five": [
-          "“Five.”"
-        ],
-        "gone": [
-          "“Hello?”"
         ]
       },
       "asks": {
-        "who": "ask who they are",
-        "crew": "ask if they are the crew",
-        "long": "ask how long they have been here",
+        "wind": "wind the lamp",
         "knock": "knock on the table"
       },
       "hers": [
@@ -1326,11 +1294,12 @@
       "title": "Supper",
       "body": [
         "There was a table with a place laid, and I sat down. I do not know why I did that. It looked as if somebody was late.",
-        "Four people came and sat down to supper with me. I did not see one of them arrive. I looked away, and then they were there. They had spoons, and leaves on their plates, and not one of them took a helmet off. I do not think they remember what supper is for. They only remember that they come.",
+        "They walked round the outside first. I could see them on the canvas. There were four of them, and the lamp went out, and there were three. When I got it lit one of them was sitting next to me.",
         {
           "needs": "P. RAMAN — year 24",
           "text": "One of them sat at Raman's name. I have stood at Raman's grave."
         },
+        "When I turned my head they all turned theirs. They had spoons, and leaves on their plates, and nobody took a helmet off. I do not think they remember what supper is for.",
         "Everybody else I have seen standing out here has gone to ash when I looked. These did not. I was at their table, and I think that was the difference.",
         "They count themselves. One knock each. When it got to me I knew it was my turn, and nobody had told me.",
         {

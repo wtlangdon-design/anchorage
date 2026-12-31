@@ -2251,7 +2251,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-30 #52 · behind you",
+  "buildStamp": "BUILD 12-30 #53 · the tent",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -2944,9 +2944,9 @@
           3.0
         ],
         [
-          -3.9,
-          4.75,
-          2.4
+          -5.5,
+          4.55,
+          3.9
         ],
         [
           4,
@@ -2982,7 +2982,13 @@
         ]
       ],
       "_places": "Who sat where at the table: name, 1 if still alive at camp four, and a last 1 for the struck-out name that somebody has laid a place at.",
-      "hers": "VANTAA"
+      "hers": "VANTAA",
+      "tent": [
+        -5.5,
+        4.55,
+        0.12
+      ],
+      "_tent": "Where the mess tent stands: metres along from x, metres off the trail, and how far it is turned."
     },
     "reach": 2.9,
     "touch": 20,
@@ -3328,7 +3334,7 @@
     "vague": 0.5
   },
   "supper": {
-    "_note": "Sitting down at camp four (game/supper.js). Metres from the middle of the table: seatAt a seat, stepsBack where he stands up to, standsOff how far behind that she is waiting. reach: how near a stool he must be. ready: how near before they are made. people: for each of them which worn shape (worn.js), a tint for the suit, and how broad. unseen: how far from the middle of his view, as a cosine, counts as not looking. patience: seconds one waits for him to look away before he blinks. askWait, knockWait: seconds before he asks anyway, and before they count again. nearer: how far they lean in each time. comesFrom: Vantaa, metres along the table and away from it, each time he looks away. bites: spoons a second. hop: how far the cups jump. calms: how fast he gets over it. fog: his breath on the glass. dark: how long his eyes are shut as they go.",
+    "_note": "Sitting down at camp four (game/supper.js). Metres from the middle of the table: seatAt a seat, stepsBack where he stands up to, standsOff how far behind that she is waiting. reach: how near a stool he must be. ready: how near before they are made. people: for each of them which worn shape (worn.js), a tint for the suit, and how broad. unseen: how far from the middle of his view, as a cosine, counts as not looking. knockWait: seconds before they count again. nearer: how far they lean in each time. bites: spoons a second. hop: how far the cups jump. calms: how fast he gets over it. fog: his breath on the glass. dark: how long his eyes are shut.",
     "seatAt": 0.81,
     "stepsBack": 1.35,
     "standsOff": 1.05,
@@ -3363,29 +3369,9 @@
       }
     },
     "unseen": 0.62,
-    "patience": 4.5,
-    "askWait": 8,
-    "knockWait": 10,
+    "knockWait": 12,
     "nearer": 0.1,
     "hintAfter": 2,
-    "comesFrom": [
-      [
-        6.5,
-        -3.4
-      ],
-      [
-        4.2,
-        -2.2
-      ],
-      [
-        2.2,
-        -1.0
-      ],
-      [
-        1.3,
-        0.05
-      ]
-    ],
     "bites": 1.1,
     "hop": 0.022,
     "calms": 0.1,
@@ -3395,7 +3381,6 @@
     "level": {
       "bed": 0.13,
       "creak": 0.2,
-      "cup": 0.34,
       "gasp": 0.3,
       "heart": 0.34,
       "hit": 0.62,
@@ -3403,8 +3388,6 @@
       "out": 0.12,
       "shake": 0.16,
       "knock": 0.55,
-      "pencil": 0.26,
-      "score": 0.42,
       "spoon": 0.13,
       "stool": 0.26,
       "whisper": 0.2,
@@ -3412,16 +3395,17 @@
       "step": 0.42,
       "drag": 0.36,
       "count": 0.5,
-      "tap": 0.5
+      "tap": 0.5,
+      "flapin": 0.34,
+      "canvas": 0.34,
+      "flap": 0.5,
+      "wind": 0.4
     },
     "sounds": [
       "sup_bed",
       "sup_creak",
-      "sup_cup",
       "sup_gasp",
       "sup_heart",
-      "sup_hit0",
-      "sup_hit1",
       "sup_hit2",
       "sup_in",
       "sup_knock0",
@@ -3430,15 +3414,17 @@
       "sup_knock3",
       "sup_knock4",
       "sup_out",
-      "sup_pencil",
-      "sup_score",
       "sup_shake",
       "sup_spoon0",
       "sup_spoon1",
       "sup_stool",
       "sup_whisper0",
       "sup_whisper1",
-      "sup_tap"
+      "sup_tap",
+      "sup_flap",
+      "sup_flapin",
+      "sup_wind",
+      "sup_canvas"
     ],
     "spoon": {
       "_note": "Vantaa's spoon (game/spoon.js), in metres in her own measurements. elbow: where the arm bends; along: which way the forearm lies, up and forward; length of the spoon from her hand; plate: where the bowl of it rests; mouth: which part of the glass, from and to up its height, and how far either side of the middle; bow: how far she bends her head to it. times: seconds up, tapping, down, on the plate. taps: how many; back: how far it comes off the glass between them; scrape: how far it goes side to side on the plate; down: seconds to put it down when she is spoken to.",
@@ -3474,6 +3460,40 @@
         0.5,
         0.03
       ]
+    },
+    "copy": {
+      "_note": "They do what he does: late, seconds behind him, and apart, how much later each is than the one before; breath, how long after his breath they take theirs; gain, how loud.",
+      "late": 0.45,
+      "apart": 0.09,
+      "breath": 0.62,
+      "gain": 0.8
+    },
+    "tent": {
+      "_note": "The mess tent (game/tent.js), in metres: wide along the trail, deep across it, eave, ridge, the door. lampAt: the flame, from the middle of the table. power, reach: its light; onCanvas: on the walls. day: how much daylight comes through the cloth. halfDark: how dark it is in there with the flap open; sunIn, skyIn: what is left of the sun and the sky with it shut. lasts: seconds a full winding burns; windRate: how fast winding fills it; windBelow: how low before he is offered it; waits: seconds in the dark before somebody else winds it. walk: how fast they go round; shade: how black they are. sees: how far is drawn with the flap shut.",
+      "wide": 4.7,
+      "deep": 4.0,
+      "eave": 2.05,
+      "ridge": 2.75,
+      "door": 1.15,
+      "lampAt": [
+        0,
+        0.975,
+        0
+      ],
+      "power": 1.5,
+      "reach": 5.5,
+      "onCanvas": 0.55,
+      "day": 0.55,
+      "halfDark": 0.6,
+      "sunIn": 0.0,
+      "skyIn": 0.05,
+      "lasts": 26,
+      "windRate": 0.75,
+      "windBelow": 0.3,
+      "waits": 9,
+      "walk": 0.95,
+      "shade": 0.86,
+      "sees": 9
     }
   }
 }

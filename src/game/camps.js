@@ -7,14 +7,15 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=52";
-import { laneCentre, surface } from "../world/floor.js?v=52";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=52";
-import { ask } from "../world/lamp.js?v=52";
-import { thing } from "../world/plants.js?v=52";
-import { write } from "../world/hand.js?v=52";
-import * as table from "./supper.js?v=52";
-import { clearing } from "./traces.js?v=52";
+import { did } from "./mirror.js?v=53";
+import { laneCentre, surface } from "../world/floor.js?v=53";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=53";
+import { ask } from "../world/lamp.js?v=53";
+import { thing } from "../world/plants.js?v=53";
+import { write } from "../world/hand.js?v=53";
+import * as table from "./supper.js?v=53";
+import { buildTent } from "./tent.js?v=53";
+import { clearing } from "./traces.js?v=53";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -130,7 +131,7 @@ function supper(t, K){
     if(!clean) for(let i = 0; i < 3; i++){ const lf = add(g, new THREE.CircleGeometry(.022 + h(i + x) * .02, 5), new THREE.MeshPhongMaterial({ color: [0x4a3318, 0x5e4a1e, 0x33250f][i], side: THREE.DoubleSide, shininess: 4 }), (h(i + x * 3) - .5) * .11, .013 + i * .002, (h(i + z * 7) - .5) * .11, -Math.PI / 2 + .15, 0, i); lf.scale.y = .5; } };
   const loose = [], cup = (x, z, a, who) => { const g = new THREE.Group(); g.position.set(x, top, z); g.rotation.y = a; t.add(g); g.userData.cup = who; loose.push(g); add(g, turned([[0, .004], [.034, .004], [.037, .010], [.040, .078], [.043, .082], [.040, .084], [.036, .078], [.033, .012], [0, .010]], 28), pale, 0, 0, 0); add(g, new THREE.TorusGeometry(.0415, .0024, 6, 28), rim, 0, .083, 0, Math.PI / 2); add(g, new THREE.TorusGeometry(.021, .0042, 8, 18, 3.6), pale, .040, .044, 0, 0, 0, -1.8); };
   const spoon = (x, z, a, who) => { const g = new THREE.Group(); g.position.set(x, top + .005, z); g.rotation.y = a; t.add(g); g.userData.spoon = who; loose.push(g); const b = add(g, new THREE.SphereGeometry(.02, 14, 8), K.metal, 0, 0, 0); b.scale.set(.85, .22, 1.35); add(g, new THREE.BoxGeometry(.008, .003, .12), K.metal, 0, .002, .078); };
-  lay(t, "jug", -.38, top, .02, .7, .9); lay(t, "thermos", .40, top, -.03, 2.4, .95);
+  lay(t, "jug", -.98, top, .05, .7, .75); lay(t, "thermos", 1.03, top, -.05, 2.4, .85);
   P.forEach((p, i) => { const s = near(i), x = X(i), z = s * .235; if(p[1] || p[2]) dish(x, z, !p[1]); if(!p[1] && !p[2]) return; cup(x + s * .19, s * .13, h(i) * 6, p[0]); spoon(x - s * .17, z, s > 0 ? .1 : Math.PI - .08, p[0]);
     const o = thing("stool") || new THREE.Mesh(new THREE.CylinderGeometry(.18, .16, .44, 18).translate(0, .22, 0), K.wood); o.position.set(x + (h(i + 2) - .5) * .12, 0, s * (.79 + h(i) * .05)); o.rotation.y = h(i + 7) * 6; o.scale.setScalar(.98); t.add(o); });
   table.lay(t, P.map((p, i) => [p[0], !!p[1], !!p[2], X(i), near(i)]), loose);
@@ -139,20 +140,18 @@ function supper(t, K){
 function buildFour(){
   const K = mats(), c = C.c4, g = put(c.x, 6.4, Math.PI); for(const [x, z, y] of [[-2.2, 1.0, 2.3], [2.2, 1.0, 2.3], [-2.2, -1.2, 1.5], [2.2, -1.2, 1.5]]) add(g, new THREE.CylinderGeometry(.05, .07, y, 9), K.wood, x, y / 2, z); add(g, new THREE.BoxGeometry(5.0, .05, 2.9), K.hull, 0, 2.02, -.1, -.33); creeper(g, [[-2.6, .2, 1.0], [-2.3, 1.7, 1.2], [-1.4, 2.5, .9], [.2, 2.4, .6], [1.8, 2.5, .9], [2.6, 1.2, 1.1]], .30, 60, 14); creeper(g, [[2.6, .1, -1.2], [1.8, 1.8, -1.0], [.4, 2.05, -.3], [-1.2, 2.0, -.4], [-2.4, 1.6, -1.2]], .28, 50, 24);
   // one mark for each of them, every night. Ten nights to a row, in fives; the number is the first night in it.
-  // On two of the nights there is one mark too many, and it is not in the same hand. After he has sat with them there is
-  // one more night, and it has five
-  tally = planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights + (done.c4 || scored ? 1 : 0)) break; const n = k > c.nights || c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }); add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, tally, K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
+  // On two of the nights there is one mark too many, and it is not in the same hand. And there is tonight, which has five
+  // on it already, before he has sat down
+  tally = planks(1440, 725, (q, w, hh) => { write(q, T.c4.across, 40, 76, 40, { who: 9, colour: "#cfc4a4" }); let k = 0; q.lineCap = "round"; const X = i => 176 + i * 118 + (i > 4 ? 44 : 0); for(let r = 0; r < 6; r++){ const y = 118 + r * 98; write(q, String(r * 10 + 1), 40, y + 60, 44, { who: 9, colour: "#cfc4a4" }); for(let i = 0; i < 10; i++){ k++; if(k > c.nights + 1) break; const n = k > c.nights || c.five.includes(k) ? 5 : 4; for(let j = 0; j < n; j++){ const odd = j === 4, x = X(i) + j * 18 + (odd ? 3 : 0); q.strokeStyle = odd ? "rgba(176,92,52,.95)" : "rgba(222,211,182,.92)"; q.lineWidth = odd ? 7 : 5 + h(k * 5 + j) * 2; q.beginPath(); q.moveTo(x + (h(k + j * 7) - .5) * 6 + (odd ? 5 : 0), y - (odd ? 6 : 0)); q.lineTo(x + (h(k + j * 9) - .5) * 7 - (odd ? 4 : 0), y + 56 + h(k + j) * 8 + (odd ? 10 : 0)); q.stroke(); } } } }); add(g, new THREE.BoxGeometry(2.7, 1.36, .05), [K.wood, K.wood, K.wood, K.wood, tally, K.wood], .15, .96, -.42, -.10); for(const s of [-1.1, 1.4]) add(g, new THREE.CylinderGeometry(.035, .04, 1.7, 9), K.wood, s, .84, -.50);
   spot(c.x, 5.6, 2.2, T.c4.promptClue, () => say(done.c4 ? T.c4.clueAfter : T.c4.clue)); 
-  supper(put(c.x - 3.9, 4.75, .22), K); spot(c.x - 3.9, 4.4, 2.3, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places());
+  { const t = put(c.x + c.tent[0], c.tent[1], c.tent[2]); supper(t, K); buildTent(t, K.wood); } spot(c.x + c.tent[0], c.tent[1] - .4, 2.0, T.c4.promptTable, function(){ this.told = true; say(T.c4.table); }); spots.push(...table.places());
   const curl = () => { const p = new THREE.PlaneGeometry(.60, .45, 10, 6), a = p.attributes.position; for(let i = 0; i < a.count; i++) a.setZ(i, .016 * Math.sin(a.getX(i) * 7 + 1) + .05 * Math.pow(Math.max(0, -a.getY(i) / .225), 3) * (.4 + a.getX(i))); p.computeVertexNormals(); return p; };
   for(let i = 0; i < 3; i++){ const q = put(c.x + 3.45 + i * .68, 5.55 + i * .10, Math.PI + .42), tx = clearing(i + 11); q.rotation.z = (h(i + 3) - .5) * .10; add(q, new THREE.CylinderGeometry(.02, .025, 1.3, 6), K.wood, 0, .6, -.02); const s = add(q, curl(), new THREE.MeshPhongMaterial({ map: tx, side: THREE.DoubleSide, color: 0xa39c8c, specular: 0x050505, shininess: 2, emissive: 0x1c1a16, emissiveMap: tx }), 0, 1.18, .02); s.rotation.z = (h(i + 13) - .5) * .09; for(const d of [-.21, .20]) add(q, new THREE.CylinderGeometry(.006, .006, .02, 8), K.metal, d, 1.375, .035, Math.PI / 2); }
   spot(c.x + 4.1, 5.2, 2.2, T.c4.promptDrawings, () => say(T.c4.drawings));
 }
 // They have gone, and it is written down.
-export function supperOver(){ if(done.c4) return; done.c4 = true; unlock("c4"); spots.forEach(q => { if(q.label === T.c4.promptTable) q.told = true; }); if(tally) tally.userData.again(); if(sound) sound.cue("find"); setTimeout(() => say(T.c4.right), 2600); }
-let tally = null, scored = false;
-// The fifth mark goes up while they are all still sitting there. Returns where the board is.
-export function markSupper(){ scored = true; if(tally) tally.userData.again(); const [x, z] = at(C.c4.x, 6.4); return { x, z }; }
+export function supperOver(){ if(done.c4) return; done.c4 = true; unlock("c4"); spots.forEach(q => { if(q.label === T.c4.promptTable) q.told = true; }); if(sound) sound.cue("find"); setTimeout(() => say(T.c4.right), 2600); }
+let tally = null;
 export function buildCamps(){ if(!C || typeof document === "undefined") return; buildTwo(); buildThree(); buildFour(); }
 
 /* ------------------------------------------------------------------- locks --- */
@@ -182,4 +181,4 @@ export function near(){ if(!C) return null; for(const id of ID) if(!done[id] && 
 let t = 0;
 export function updateCamps(dt){ t += dt; if(dial){ shownNow += (needle - shownNow) * Math.min(1, dt * 6); dial.rotation.z = -dial.userData.ang(Math.max(0, shownNow + Math.sin(t * 19) * .05)); levers.forEach((l, i) => { l.k += ((on[i] ? 1 : 0) - l.k) * Math.min(1, dt * 11); l.arm.rotation.x = (1 - l.k) * 1.12; l.jewel.material.emissiveIntensity = l.k * .8; }); } if(dish){ const k = done.c3 ? 1 : 0; dish.rotation.x += ((k ? .62 : 1.5) - dish.rotation.x) * Math.min(1, dt * .5); dish.rotation.y += ((k ? 2.4 : .6) - dish.rotation.y) * Math.min(1, dt * .35); if(lamps[1]) lamps[1].power = done.c3 ? 1.2 : 0; } }
 export const memo = () => ({ done: Object.keys(done), board, on, wrong });
-export function recall(o){ done = {}; o.done.forEach(id => { done[id] = true; unlock(id, true); }); ({ board, on, wrong } = o); hang(); needle = load(); if(done.c4){ table.settle(); if(tally) tally.userData.again(); } }
+export function recall(o){ done = {}; o.done.forEach(id => { done[id] = true; unlock(id, true); }); ({ board, on, wrong } = o); hang(); needle = load(); if(done.c4){ table.settle(); } }

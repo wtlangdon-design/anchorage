@@ -85,3 +85,12 @@ s = 2.4; t = T(s); m = sum(np.sin(2 * np.pi * np.cumsum(f * (1 + .10 * np.exp(-t
 x = norm(read("last")[int(20 * SR):int(23 * SR)]); n = 1024; q = np.interp(np.arange(0, len(x), 2.35), np.arange(len(x)), x)[:int(1.25 * SR)]; q = np.tanh(bp(q, 500, 5200) / .12); s = 2.8; t = T(s); y = boom(s, 110, 30) * 1.4 + .55 * norm(strings(s, [740, 784, 831, 1480, 1568, 1661, 2093], 1, .75)) + .45 * hp(nz(s), 1800) * np.exp(-t / .07); put(y, q * np.interp(T(len(q) / SR), [0, .02, .7, 1.25], [0, 1, .6, 0]), 0, .5); save("hit2", room(y, 1.1, .45, 5000))
 # --- the bowl of a spoon against the glass of a helmet, with nothing breathing behind it
 y = modes(.5, [(1480, 1, .055, 0), (2210, .55, .04, 1), (3390, .5, .06, 2), (5120, .35, .035, 0), (430, .7, .07, 0), (268, .5, .09, 1)]); y[:int(.002 * SR)] += R.normal(size=int(.002 * SR)) * .8; save("tap", room(y, .35, .28, 5000))
+# --- canvas: the flap falling shut, somebody ducking in under it, and a hand going along the outside of the wall
+def canvas(s, pts, hz=1500, ripple=0): t = T(s); n = lp(nz(s), hz) * .8 + bp(nz(s), 1800, 5200) * .25; e = np.interp(t, *pts); return n * e * (1 + ripple * np.sin(2 * np.pi * 13 * t + 4 * np.sin(5 * t)))
+y = canvas(1.6, ([0, .10, .22, .30, .36, .60, 1.6], [0, .5, .25, 1.0, .55, .16, 0]), 1300, .35); t = T(1.6); y += .8 * np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, .30, .5], [90, 90, 46])) / SR) * np.exp(-np.clip(t - .30, 0, 9) / .07) * (t >= .30); save("flap", room(y, .5, .25, 2200))
+y = canvas(1.9, ([0, .2, .5, .8, 1.15, 1.5, 1.9], [0, .45, .2, .6, .25, .35, 0]), 900, .5); save("flapin", room(y, .4, .2, 1800))
+y = canvas(3.2, ([0, .4, 2.6, 3.2], [0, .6, .8, 0]), 700, .25) + .35 * bp(nz(3.2), 300, 900) * np.interp(T(3.2), [0, .4, 2.6, 3.2], [0, 1, 1, 0]) * (np.sin(2 * np.pi * 21 * T(3.2) + 6 * np.sin(1.7 * T(3.2))) > .2); save("canvas", y)
+# --- winding a lamp: a small ratchet, and the spring taking it up
+y = np.zeros(int(1.05 * SR)); at = .02
+for k in range(15): put(y, modes(.09, [(3150 * R.uniform(.98, 1.02), 1, .006, 0), (1720, .8, .010, 1), (5400, .5, .004, 2), (610, .5, .016, 0)]), at, .6 + .4 * (k % 2)); at += .056 + .008 * np.sin(k * .8)
+y += .10 * np.sin(2 * np.pi * np.cumsum(np.interp(T(1.05), [0, .9, 1.05], [210, 330, 330])) / SR) * np.interp(T(1.05), [0, .1, .85, 1.05], [0, 1, 1, 0]); save("wind", room(y, .3, .2, 5000))

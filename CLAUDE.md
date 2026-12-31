@@ -37,12 +37,14 @@ logs locked until what is lying about in the camp has been read properly (`game/
 answer is the only one. While he is at one of these the burn comes slower and stops short. The trail divides **twice**
 (`S.path`, `S.path2`; `game/parting.js` is the second). On three steep drops he slides (`player/slide.js`) and cannot climb back.
 
-**Camp four is a supper, not a lock** (`game/supper.js`). Six names are cut in the table, two struck out, and a place is laid at Okonkwo's, who is dead.
-In a place that is somebody's, that person comes for it, each in a different way. In the laid one the other four come, only where he is not looking. He asks them
-three things out loud; they answer by knocking. Then they count, one knock each, and wait for his. When he gets up Okonkwo is behind him, and he writes a page about it.
-Its sounds do not go through `duck` (which is nearly shut while the jungle is hushed): use `sound.play`. He speaks here, in quotation marks, and is never answered in words. He also speaks to the first two figures on the trail (`traces.figures`), and is frightened when they go (`supper.startle`).
-
-One of them (Vantaa, `game/spoon.js`) lifts a spoon to the glass of her helmet and taps it; it stops there when he asks who they are. Nobody is said to be eating: their helmets are on.
+**Camp four is a supper, not a lock** (`game/supper.js`, in the tent of `game/tent.js`). Rebuilt 30 December because the first one was "more weird than creepy":
+it is about dread, not surprises. Do not add scares, knocking or talk to it. Six names are cut in the table, two struck out, and a place is laid at Okonkwo's, who is dead.
+It is dark; there is one lamp, which runs down and has to be wound. Lamp up, he sees the table; lamp down, daylight comes through the canvas and he sees who is outside. Four shadows become
+three, and one is sitting next to him. **They copy him**: turn when he turns, breathe when he breathes, a moment late. Vantaa lifts a spoon to the glass of her helmet (`game/spoon.js`). They count, one knock each,
+stop copying, and wait for his. Then the lamp goes, they are gone, and Okonkwo's shadow is on the door behind him; when he gets up she is there. That is the only loud thing in it.
+In somebody else's place, that person's shadow comes round to it, and when the lamp is wound they are bent over him. The tally outside has five for tonight before he sits down.
+Its sounds do not go through `duck` (nearly shut while the jungle is hushed): use `sound.play`. He says very little, in quotation marks, and is never answered. He also speaks to the first two figures on the trail
+(`traces.figures`) and the first one behind him, and is frightened when they go (`supper.startle`).
 
 **The crew never work it out.** Each recording has one wrong thing in it, said in passing, and they draw the wrong conclusion (a joke, no sleep, each other). Only Lindqvist
 tested it, and only the last record says so, long after the fire. No recording states the rule or wonders who is the original. If a log's words change, press the voice again (`tools/voice/crew.py`).
@@ -142,7 +144,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper spoon surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent spoon surveys parting lamps crossing worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

@@ -68,7 +68,7 @@ export function draw(scene, cam, sun){
   if(sun){
     const p = sun.clone().project(cam), d = new THREE.Vector3(); cam.getWorldDirection(d);
     const facing = d.dot(sun.clone().sub(cam.position).normalize());
-    power = Math.max(0, Math.min(1, (facing - .25) / .45)) * L.rays;
+    power = Math.max(0, Math.min(1, (facing - .25) / .45)) * L.rays * (1 - (draw.indoors || 0));
     if(power > 0){ M.rays.uniforms.t.value = a.texture; M.rays.uniforms.s.value.set(p.x * .5 + .5, p.y * .5 + .5); pass(M.rays, rays); }
   }
   for(let i = 0; i < 2; i++){ const s = 1 + i * 1.6;
