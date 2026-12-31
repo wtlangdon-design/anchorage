@@ -7,19 +7,20 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=53";
-import { laneCentre, surface } from "../world/floor.js?v=53";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=53";
-import { ask } from "../world/lamp.js?v=53";
-import { thing } from "../world/plants.js?v=53";
-import { write } from "../world/hand.js?v=53";
-import * as table from "./supper.js?v=53";
-import { buildTent } from "./tent.js?v=53";
-import { clearing } from "./traces.js?v=53";
+import { did } from "./mirror.js?v=54";
+import { laneCentre, surface } from "../world/floor.js?v=54";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=54";
+import { ask } from "../world/lamp.js?v=54";
+import { thing } from "../world/plants.js?v=54";
+import { write } from "../world/hand.js?v=54";
+import * as table from "./supper.js?v=54";
+import { buildTent } from "./tent.js?v=54";
+import { clearing } from "./traces.js?v=54";
+import * as solid from "../world/solid.js?v=54";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
-export function initCamps(config, story, deps){ ({ THREE, scene, S, say, sound, showMsg, unlock, rest, waiting, cam } = deps); handled = []; levers = []; dial = null; C = config.camps_; T = story.camps_; done = {}; spots = []; wrong = {}; on = C.c3.start.slice(); needle = shownNow = load(); board = {}; C.c2.names.forEach(n => { board[n[0]] = true; }); }
+export function initCamps(config, story, deps){ ({ THREE, scene, S, say, sound, showMsg, unlock, rest, waiting, cam } = deps); cloth_ = null; handled = []; levers = []; dial = null; C = config.camps_; T = story.camps_; done = {}; spots = []; wrong = {}; on = C.c3.start.slice(); needle = shownNow = load(); board = {}; C.c2.names.forEach(n => { board[n[0]] = true; }); }
 const paint = (w, hh, f, o) => { const c = document.createElement("canvas"); c.width = w; c.height = hh; f(c.getContext("2d"), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.MeshPhongMaterial(Object.assign({ map: t, emissive: 0x1c1812, emissiveMap: t, shininess: 5, specular: 0x111111, side: THREE.DoubleSide }, o)); };
 const at = (x, off) => { const z = laneCentre(x) + off; return [x, z, surface(x, z)]; }, put = (x, off, turn = 0) => { const [a, z, y] = at(x, off), g = new THREE.Group(); g.position.set(a, y, z); g.rotation.y = turn; scene.add(g); return g; };
 const spot = (x, off, r, label, act, id) => { const [a, z] = at(x, off); spots.push({ x: a, z, r, label, act, id }); };
@@ -43,15 +44,31 @@ const planks = (w, hh, f, o = {}) => { const c = document.createElement("canvas"
 const nail = (q, x, y, r = 5) => { q.fillStyle = "rgba(60,26,10,.45)"; q.beginPath(); q.ellipse(x + 1, y + r * 1.8, r * .9, r * 2.4, 0, 0, 7); q.fill(); q.fillStyle = "#0b0908"; q.beginPath(); q.arc(x + 1.5, y + 2, r, 0, 7); q.fill(); q.fillStyle = "#6e6a62"; q.beginPath(); q.arc(x, y, r * .8, 0, 7); q.fill(); };
 const plate = g => { add(g, new THREE.CylinderGeometry(.13, .13, .010, 40), mats().metal, 0, 0, 0); };
 
+let cloth_ = null; const sailcloth = () => cloth_ || (cloth_ = paint(256, 256, (q, w, hh) => { q.fillStyle = "#6f6a50"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 5000; i++){ q.fillStyle = `rgba(${h(i) > .5 ? "255,245,210" : "0,0,0"},.05)`; q.fillRect(h(i + 1) * w, h(i + 2) * hh, 3, 1); } for(let i = 0; i < 420; i++){ const X = (h(i * 3 % 17 + 5) + (h(i + 60) - .5) * .30) * w, Y = (h(i * 3 % 17 + 6) + (h(i + 90) - .5) * .30) * hh, r = 3 + h(i) * 16, G = q.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, "rgba(30,34,18,.13)"); G.addColorStop(1, "rgba(30,34,18,0)"); q.fillStyle = G; q.fillRect(X - r, Y - r, r * 2, r * 2); } for(let i = 0; i < 9; i++){ const x = i / 9 * w; q.fillStyle = "rgba(20,18,10,.10)"; q.fillRect(x, 0, 2, hh); } }, { emissive: 0x000000 }));
+// A tent he cannot walk through the sides of. A tall one he can step into; a low one stops him.
+function pitch(x, off, turn, w, d, hh, seed){
+  const g = put(x, off, turn), c = Math.cos(turn), s = Math.sin(turn), post = (u, v, r) => solid.add(g.position.x + u * c + v * s, g.position.z - u * s + v * c, r, hh); tent(g, w, d, hh, sailcloth(), seed);
+  if(hh < 1.7) for(let v = -d / 2 + w * .4; v <= d / 2 - w * .3; v += .5) post(0, v, w * .42); else { for(let v = -d / 2; v <= d / 2 - .1; v += .45) for(const k of [-1, 1]) post(k * w * .46, v, .22); for(let u = -w * .4; u <= w * .4; u += .45) post(u, -d / 2, .22); }
+  return g;
+}
+const bed = (g, u, v, l = 1.7) => { add(g, new THREE.BoxGeometry(.52, .09, l), sailcloth(), u, .08, v); const r = add(g, new THREE.CylinderGeometry(.10, .10, .44, 14), mats().wood, u, .19, v - l / 2 + .14, 0, 0, Math.PI / 2); r.scale.y = 1; };
+// CAMP ONE, day 41, everybody well: one tent for the six of them, and the beds touching. Two has a second tent, for the
+// one who cannot sleep. At three there are three, and no door looks at another. Nothing on screen adds this up.
+function buildOne(){
+  const K = mats(), c = C.c1, t = c.tent, g = pitch(c.x + t[0], t[1], t[2], t[3], t[4], t[5], 2); for(let i = 0; i < 6; i++) bed(g, (i - 2.5) * .56, -t[4] / 2 + 1.25); lay(g, "lantern", 0, .02, .55, .4, 1.2); creeper(g, [[-t[3] / 2, 0, -1.6], [-1.2, 1.2, -1.5], [0, t[5], -1.3], [1.0, 1.2, -.3], [t[3] / 2, .1, .4]], .22, 30, 5);
+  const f = put(c.x + c.fire[0], c.fire[1]); for(let i = 0; i < 9; i++){ const a = i / 9 * 6.283, q = add(f, new THREE.DodecahedronGeometry(.13 + h(i) * .05), K.dark, Math.cos(a) * .48, .05, Math.sin(a) * .48, h(i) * 3, h(i + 4) * 3); q.scale.y = .7; } for(let i = 0; i < 4; i++) add(f, new THREE.CylinderGeometry(.045, .055, .7, 8), K.dark, 0, .09, 0, 0, i * .8, Math.PI / 2 - .12);
+  for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283 + .5; lay(f, "camp_stool", Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25, h(i) * 6, 1); }
+  spot(c.x + t[0], t[1] + t[4] / 2 + .3, 2.3, T.c1.promptTent, () => say(T.c1.tent));
+}
 function buildTwo(){
-  const K = mats(), c = C.c2, canvas = paint(256, 256, (q, w, hh) => { q.fillStyle = "#6f6a50"; q.fillRect(0, 0, w, hh); for(let i = 0; i < 5000; i++){ q.fillStyle = `rgba(${h(i) > .5 ? "255,245,210" : "0,0,0"},.05)`; q.fillRect(h(i + 1) * w, h(i + 2) * hh, 3, 1); } for(let i = 0; i < 420; i++){ const X = (h(i * 3 % 17 + 5) + (h(i + 60) - .5) * .30) * w, Y = (h(i * 3 % 17 + 6) + (h(i + 90) - .5) * .30) * hh, r = 3 + h(i) * 16, G = q.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, "rgba(30,34,18,.13)"); G.addColorStop(1, "rgba(30,34,18,0)"); q.fillStyle = G; q.fillRect(X - r, Y - r, r * 2, r * 2); } for(let i = 0; i < 9; i++){ const x = i / 9 * w; q.fillStyle = "rgba(20,18,10,.10)"; q.fillRect(x, 0, 2, hh); } }, { emissive: 0x000000 }), hide = new THREE.MeshPhongMaterial({ color: 0x1e150d, specular: 0x8a8d88, shininess: 85 });
-  const big = put(c.x + 4.2, 6.6, Math.PI - .5); tent(big, 3.6, 3.8, 2.2, canvas, 1); creeper(big, [[-1.9, 0, -1.6], [-1.0, 1.1, -1.5], [0, 2.2, -1.2], [.9, 1.2, -.2], [1.8, .1, .4]], .24, 34, 3); for(let i = 0; i < 4; i++) add(big, new THREE.BoxGeometry(.55, .10, 1.7), i % 2 ? K.wood : canvas, -1.2 + i * .78, .08, -.6);
+  const K = mats(), c = C.c2, canvas = sailcloth(), hide = new THREE.MeshPhongMaterial({ color: 0x1e150d, specular: 0x8a8d88, shininess: 85 });
+  const big = pitch(c.x + 4.2, 6.6, Math.PI - .5, 3.6, 3.8, 2.2, 1); creeper(big, [[-1.9, 0, -1.6], [-1.0, 1.1, -1.5], [0, 2.2, -1.2], [.9, 1.2, -.2], [1.8, .1, .4]], .24, 34, 3); for(let i = 0; i < 4; i++) add(big, new THREE.BoxGeometry(.55, .10, 1.7), i % 2 ? K.wood : canvas, -1.2 + i * .78, .08, -.6);
   // the boots stand on a board on two lengths of log, and everyone has cut their letters in the edge of it
   const row = put(c.x + 2.4, 3.6, Math.PI - .35), W = 2.7, X = i => (i - (c.boots.length - 1) / 2) * .64, edge = planks(1536, 96, (q, w, hh) => c.boots.forEach((n, i) => write(q, n, (X(i) / W + .5) * w, hh * .84, 66, { kind: "knife", who: 3 + i * 4, align: "center", weight: 1, lip: "#f0dcb0" })), { zoom: .7, tint: "rgba(60,50,34,.10)" });
   add(row, new THREE.BoxGeometry(W, .13, .40), [K.wood, K.wood, planks(1024, 160, () => {}), K.wood, edge, K.wood], 0, .20, 0, 0, 0, .012); for(const s of [-1, 1]) add(row, new THREE.CylinderGeometry(.075, .085, .46, 12), K.wood, s * 1.0, .07, 0, Math.PI / 2, 0, 0);
   c.boots.forEach((n, i) => { const y = .265 + X(i) * .012; lay(row, "boot_r", X(i) - .075, y, -.01 + h(i) * .03, .05 + h(i + 2) * .2, 1.08); if(i === 2) lay(row, "boot_l", X(i) + .17, y + .055, .02, 1.25, 1.08, 0, 1.5); else lay(row, "boot_l", X(i) + .07, y, h(i + 5) * .04, -.08 - h(i + 4) * .22, 1.08); });
   spot(c.x + 2.4, 3.6, 2.0, T.c2.promptClue, () => say(T.c2.clue));
-  const hers = put(c.x + .8, -6.2, .5); tent(hers, 1.9, 2.4, 1.35, canvas, 4); halo(hers, "150,190,255", 0, .55, .3, 1.7, .5); lamps.push(ask({ x: at(c.x + .8, -6.2)[0], y: at(c.x + .8, -6.2)[2] + .9, z: at(c.x + .8, -6.2)[1] + .8, colour: 0x9fc0ff, power: 1.1, reach: 7 })); spot(c.x + .8, -5.2, 2.2, T.c2.promptTent, () => say(T.c2.tent));
+  const hers = pitch(c.x + .8, -6.2, .5, 1.9, 2.4, 1.35, 4); halo(hers, "150,190,255", 0, .55, .3, 1.7, .5); lamps.push(ask({ x: at(c.x + .8, -6.2)[0], y: at(c.x + .8, -6.2)[2] + .9, z: at(c.x + .8, -6.2)[1] + .8, colour: 0x9fc0ff, power: 1.1, reach: 7 })); spot(c.x + .8, -5.2, 2.2, T.c2.promptTent, () => say(T.c2.tent));
   // where a sledge has been, and is not
   const sl = put(c.x - 5.6, 5.4, .25); for(const s of [-1, 1]) add(sl, new THREE.BoxGeometry(2.6, .10, .12), K.wood, 0, .05, s * .42); for(const x of [-1, 1]) add(sl, new THREE.BoxGeometry(.12, .22, 1.2), K.wood, x, .11, 0); add(sl, new THREE.CylinderGeometry(.02, .02, 1.3, 6), K.metal, -1.3, .6, .5, .1, 0, .2); add(sl, new THREE.TorusGeometry(.13, .02, 6, 20), K.dark, -1.28, 1.1, .5); spot(c.x - 5.6, 4.9, 2.4, T.c2.promptSledge, () => say(T.c2.sledge));
   const bx = put(c.x - .9, 4.4, Math.PI); if(!lay(bx, "crate", 0, 0, .08, 0, .98)) add(bx, new THREE.BoxGeometry(1.0, .5, .6), K.plate, 0, .25, 0); for(const s of [-.62, .62]) add(bx, new THREE.BoxGeometry(.06, 1.75, .06), K.wood, s, .87, -.26); const BW = 1.5, BH = 1.02, nx = [.735, .885], ny = i => .245 + i * .125;
@@ -104,7 +121,9 @@ function flick(i){
 }
 let tripped = false; const load = () => on.reduce((a, v, k) => a + (v ? C.c3.loads[k] : 0), 0);
 function buildThree(){
-  const K = mats(), c = C.c3; const g = put(c.x, 5.6, Math.PI + .1); add(g, new THREE.BoxGeometry(2.8, .08, 1.1), K.metal, 0, 2.12, .15, .10); for(const s of [-1.35, 1.35]) add(g, new THREE.CylinderGeometry(.04, .04, 2.14, 12), K.metal, s, 1.05, .62);
+  const K = mats(), c = C.c3; c.tents.forEach((q, i) => { const w = pitch(c.x + q[0], q[1], q[2], 2.3, 2.7, 1.55, 6 + i * 3); for(const u of [-.42, .42]) bed(w, u, -.35, 1.6); lay(w, "lantern", 0, .02, .85, i, 1.1); creeper(w, [[-1.2, 0, -.9], [-.6, .8, -.8], [0, 1.55, -.6], [.6, .8, 0], [1.2, .1, .3]], .20, 22, 20 + i * 7); });
+  spot(c.x + c.look[0], c.look[1], c.look[2], T.c3.promptTents, () => say(T.c3.tents));
+  const g = put(c.x, 5.6, Math.PI + .1); add(g, new THREE.BoxGeometry(2.8, .08, 1.1), K.metal, 0, 2.12, .15, .10); for(const s of [-1.35, 1.35]) add(g, new THREE.CylinderGeometry(.04, .04, 2.14, 12), K.metal, s, 1.05, .62);
   cabinet(g, K, c);
   if(!lay(g, "toolbox", 1.85, 0, .75, -.5, 1.15)) add(g, new THREE.BoxGeometry(.5, .34, .4), K.foil, 1.75, .18, .3); lay(g, "wrench", 1.35, .02, 1.05, .8, 1.1, Math.PI / 2); lay(g, "crate", -2.35, 0, .35, .25, .9); lay(g, "radio", -2.35, .42, .36, .25, 1.0); lay(g, "lantern", -1.55, 0, 1.0, 1.1, 1.2); creeper(g, [[-1.8, 0, .5], [-1.45, 1.1, .3], [-1.2, 2.05, .2], [0, 2.12, .3], [1.1, 2.1, .1]], .22, 30, 8);
   const m = put(c.x + 4.4, 6.8); add(m, new THREE.CylinderGeometry(.09, .16, 5.4, 12), K.metal, 0, 2.7, 0); for(let i = 0; i < 3; i++){ const a = i * 2.09 + .4, l = V(Math.cos(a) * 1.8, -3.6, Math.sin(a) * 1.8), q = add(m, new THREE.CylinderGeometry(.03, .03, l.length(), 6), K.metal, l.x / 2, 1.85, l.z / 2); q.quaternion.setFromUnitVectors(V(0, 1, 0), l.normalize()); }
@@ -152,7 +171,7 @@ function buildFour(){
 // They have gone, and it is written down.
 export function supperOver(){ if(done.c4) return; done.c4 = true; unlock("c4"); spots.forEach(q => { if(q.label === T.c4.promptTable) q.told = true; }); if(sound) sound.cue("find"); setTimeout(() => say(T.c4.right), 2600); }
 let tally = null;
-export function buildCamps(){ if(!C || typeof document === "undefined") return; buildTwo(); buildThree(); buildFour(); }
+export function buildCamps(){ if(!C || typeof document === "undefined") return; buildOne(); buildTwo(); buildThree(); buildFour(); }
 
 /* ------------------------------------------------------------------- locks --- */
 const $ = id => document.getElementById(id), shut = () => $("msg").classList.remove("on"), BTN = "margin:0;padding:9px 14px;min-width:64px";

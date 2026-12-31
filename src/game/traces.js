@@ -11,17 +11,17 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=53";
-import { cutout } from "../world/plants.js?v=53";
-import { laneCentre, surface } from "../world/floor.js?v=53";
-import { stalk } from "./gates.js?v=53";
+import { wear, stir, groan } from "./worn.js?v=54";
+import { cutout } from "../world/plants.js?v=54";
+import { laneCentre, surface } from "../world/floor.js?v=54";
+import { stalk } from "./gates.js?v=54";
 
-import { before } from "./mirror.js?v=53";
+import { before } from "./mirror.js?v=54";
 let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
 export function initTraces(config, story, deps){
-  ({ THREE, scene, S, sound, figure, file, brace, startle } = deps); config_ = config; S.hush = S.focus = 0; C = config.traces; T = story.traces || {};
+  ({ THREE, scene, S, sound, figure, file, brace, startle, tempAt } = deps); heat = { level: 0, said: [0, 0], rest: 0 }; feel = config.climate.feel; config_ = config; S.hush = S.focus = 0; S.held = false; S.words = 0; pinned = false; C = config.traces; T = story.traces || {};
   list = Object.keys((C && C.places) || {}).filter(id => T[id]).map(id => Object.assign({ id, done: false }, C.places[id]));
   // a place may be given as metres off the trodden line rather than as a z
   list.forEach(p => { if(!Number.isFinite(p.z)) p.z = laneCentre(p.x) + (p.off || 0); });
@@ -142,7 +142,7 @@ export function targetTrace(){
 export function readTrace(p){ if(p.done) return; p.done = true; const t = T[p.id];
   if(t.prompt){ for(const m of men) m.after = 0; looking = C.look.seconds; queue.length = 0; if(line) line.t = 0; wait = 0; }      // he has chosen to look: that comes first
   if(t.entry && S.path) S.log.push({ name: fill(t.entry.title), kind: fill(t.entry.kind), desc: fill(t.entry[S.path]), h: S.t / 60, x: p.x, z: p.z });
-  say(p.id === "halt" && !(men[0] && men[0].seen > 0) ? t.lines.slice(0, 1) : t.lines); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
+  say(p.id === "halt" && !(men[0] && men[0].seen > 0) ? t.lines.slice(0, 1) : t.lines); if(C.holds.includes(p.id)){ stay(); pinned = true; } else if(C.slows.includes(p.id)) stay(1); if(sound && C.cues && C.cues[p.id]) sound.cue(C.cues[p.id]); if(t.log && file) file(t.log, T.logKind || "", t.lines.filter(l => !/\{named\}/.test(l) || named()).map(fill).join(" "), p.x, p.z); }
 
 const safe = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fill = s => s.replace(/\{ship\}/g, () => safe(S.ship)).replace(/\{surveyor\}/g, () => safe(S.name)).replace(/\{planet\}/g, () => safe(S.planet)).replace(/\{named\}/g, () => safe(named())).replace(/\{last\}/g, () => safe((before() || {}).ship || S.ship));
@@ -151,6 +151,14 @@ const named = () => { const b = before(); if(b && b.named && b.named.length) ret
 // something he has just done: what it says about that does not wait its turn
 export function sayNow(lines){ queue.length = 0; if(line) line.t = 0; wait = 0; say(lines); }
 export function say(lines){ if(!lines) return; if(queue.length > 2) queue.length = 0; queue.push(...lines.map(l => /\{named\}/.test(l) && !named() ? null : l).filter(Boolean).map(fill)); }     // if he has outrun the words, let them go
+
+// WORDS STAY WITH THE THING THEY ARE ABOUT. He used to be fifty metres on by the time the last of them came up. If he has
+// chosen to look at something he stands there until it has been said (and can move it on: goOn). For a few that come to him
+// by themselves he only slows down (config.traces.slows), and at one he stops whether he likes it or not (config.traces.holds).
+let pinned = false;
+export const stay = (how = 2) => { if(queue.length && !S.seat){ S.words = how; } };
+export const goOn = () => S.words === 2 && !pinned && queue.length && line && line.age > C.goOnAfter ? { k: "go", o: { x: S.px, z: S.pz }, label: T.goOn } : null;
+export const next = () => { if(line) line.t = 0; wait = C.gapSeconds * .3; };
 
 // It comes apart into dust. Most of it is fine and heavy and runs down where it stood, from the head
 // first, into a low heap with a tail downwind; the rest hangs, and drifts, and thins to nothing.
@@ -176,11 +184,23 @@ export function crumble(g, held = false, fine = 1){
 export function gather(g, seconds, then){ g.visible = true; const p = crumble(g, true); g.visible = false; scene.add(g); if(!p){ then(); return; } p.c.t = 4.2; if(sound) sound.ash(); rising.push({ p, left: seconds, all: seconds, then }); }
 const rising = [];
 
+// THE HEAT. The first he says of it is when the number in the corner turns, and again when it turns red. The number and
+// the words use the same marks (config.climate.feel). He says it once each time it happens, not over anything else.
+let heat = { level: 0, said: [0, 0], rest: 0 }, feel = null, tempAt = null;
+function warmth(dt){
+  if(!feel || !tempAt || !T.heat) return; const c = tempAt(S.px, S.t, S.shade), now = c > feel.hot ? 2 : c > feel.warm ? 1 : c < feel.cool ? 0 : Math.min(heat.level, 1); heat.rest -= dt; if(now < heat.level){ heat.level = now; return; }
+  if(now === heat.level || heat.rest > 0 || line || queue.length || S.held || S.words || S.seat || S.quiet || S.ended) return;
+  const l = T.heat[now === 2 ? "hot" : "warm"]; say([l[heat.said[now - 1]++ % l.length]]); heat.level = now; heat.rest = feel.rest;
+}
+
+const under = { n: 0, now: null, again: false, had: false };
 let tick = 0, wait = 0, notes = 0, stillFor = 0, moved = 0;
 export function updateTraces(dt, cam){
   if(!C || !el) return;
   // one line at a time, each up for as long as it takes to read
-  if(line){ line.t -= dt; if(line.t <= 0){ el.classList.remove("on"); line = null; wait = C.gapSeconds; } }
+  if(S.words && !queue.length && (!line || line.age > (pinned ? C.settlesHeld : C.settles))){ S.words = 0; pinned = false; }
+  warmth(dt);
+  if(line){ line.t -= dt; line.age = (line.age || 0) + dt; if(line.t <= 0){ el.classList.remove("on"); line = null; wait = C.gapSeconds; } }
   else if((wait -= dt) <= 0 && queue.length){ const s = queue.shift(); line = { t: C.baseSeconds + s.replace(/<[^>]+>/g, "").length * C.secondsPerLetter }; el.innerHTML = s; el.classList.add("on"); }
   for(const p of list) if(!T[p.id].prompt && !p.done && (p.x0 === undefined ? Math.hypot(p.x - S.px, p.z - S.pz) <= p.r : S.px >= p.x0) && open(p)){ p.wait = (p.wait || 0) + dt; if(p.wait >= (p.delay || 0)) readTrace(p); }
 
@@ -194,8 +214,11 @@ export function updateTraces(dt, cam){
   // what the other one left, once there is another one
   if(S.path) for(const [im, path] of groups) im.visible = path === S.path;
 
-  // somebody counting, one a second, under the ground
-  const K = C.counting; if(K && sound && S.path === K.path){ const z = laneCentre(K.x) + K.off, d = Math.hypot(K.x - S.px, z - S.pz); tick -= dt; if(d < K.range && tick <= 0){ tick = 1; const pan = d < 2 ? 0 : ((K.x - S.px) * Math.sin(S.camYaw) + (z - S.pz) * Math.cos(S.camYaw)) / d; sound.count(K.gain * Math.pow(1 - d / K.range, 1.3), pan); } }
+  // Ruiz, counting, under the ground. One number after another. If he is stood on he stops; and then he starts again
+  const K = C.counting; if(K && sound && S.path === K.path){ const z = laneCentre(K.x) + K.off, d = Math.hypot(K.x - S.px, z - S.pz); if(d < K.range + 25 && !under.had){ under.had = true; sound.need(Array.from({ length: K.all }, (_, i) => "under_" + String(i).padStart(2, "0"))); }
+    const loud = Math.pow(Math.max(0, 1 - d / K.range), 1.5) * K.gain, pan = d < 2 ? 0 : ((K.x - S.px) * Math.sin(S.camYaw) + (z - S.pz) * Math.cos(S.camYaw)) / d; tick -= dt;
+    if(under.now){ under.now.g.gain.value += (loud - under.now.g.gain.value) * Math.min(1, dt * 4); if(d < K.stops && !under.again){ under.again = true; under.n = K.first; sound.fade(under.now, .12); under.now = null; tick = K.silence; } }
+    if(d < K.range && tick <= 0){ const p = sound.play("under_" + String(under.n).padStart(2, "0"), { gain: loud, pan }); under.now = p; if(p){ tick = p.s.buffer.duration - .55 + K.gap; under.n = under.n + 1 >= (under.again ? K.all : K.first) ? (under.again ? K.first : 0) : under.n + 1; } else tick = .5; } }
 
   // THE FIGURE WAITS TO BE SEEN. The camera is never taken from him. The jungle goes quiet first,
   // which makes people look up; it stays where it is until he has looked straight at it; and
@@ -203,10 +226,12 @@ export function updateTraces(dt, cam){
   if(S.focusOn){ looking = S.focusOn; S.focusOn = 0; }
   let hush = 0, focus = looking > 0 ? 1 : 0; looking -= dt;
   // and he has something to say about it: he calls to them, and then they are not there to answer
+  for(const man of men) if(man.holds > 0 && (man.holds -= dt) <= 0){ S.held = false; man.holds = 0; const A = (T.figures || [])[men.indexOf(man)].after; say([A[S.did && S.did.behind ? A.length - 1 : 0]]); }
   for(const man of men){ const W = (T.figures || [])[men.indexOf(man)]; if(man.gone && man.after > 0 && (man.after -= dt) <= 0 && W) say([W.after[S.did && S.did.behind ? W.after.length - 1 : 0]]); if(man.gone) continue; const F = man.F; if(F.needsPath && !S.path) continue;
     const p = man.g.position, dx = p.x - S.px, dz = p.z - S.pz, d = Math.hypot(dx, dz), aim = (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / (d || 1), ahead = aim > .45;
     if(!man.ready && d < F.range){ man.ready = true; if(brace) brace(); } man.g.visible = d < F.range; if(d < F.hush && dx > 0) hush = Math.max(hush, man.seen > 0 ? .5 : 1);
-    if(man.g.visible){ stir(man.g, dt, -dx, -dz); if(!man.said && d < F.groan){ man.said = true; groan(F.look || 0, d, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); } }
+    if(man.g.visible){ stir(man.g, dt, -dx, -dz); if(!F.meet && !man.said && d < F.groan){ man.said = true; groan(F.look || 0, d, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); } }
+    if(F.meet && W){ focusNow = 0; if(man.g.visible) meet(man, W, dt, d, aim, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / (d || 1)); focus = Math.max(focus, focusNow); continue; }
     if(man.g.visible && aim > F.aim && d < F.clear){ if(!man.seen && sound) sound.cue("figure"); const was = man.seen; man.seen += dt; focus = 1; if(W && was < F.callsAt && man.seen >= F.callsAt){ man.called = true; sayNow(W.call); if(startle) startle(.35); } }
     // it does not hold up to being looked at: it is ash, standing the way he stood, and it goes from the top
     if(d < 4 || S.px > p.x || man.seen > F.minSeconds || d < F.reach && man.seen > (F.callsAt || 0) + 1.5){ man.gone = true; crumble(man.g); if(man.seen > 0){ if(startle) startle(.85); if(W){ sayNow(W.fall); man.after = F.afterSeconds; } } } }
@@ -217,5 +242,15 @@ export function updateTraces(dt, cam){
 }
 
 // for game/save.js. The lines he has already had do not come again, and what has fallen stays fallen.
+// The first person he sees. He stops dead, whoever is playing, and it happens at its own pace: he calls, and calls again;
+// they turn round; he asks; and they go. It waits for him to be looking, though not for ever. Only his feet are held.
+function meet(man, W, dt, d, aim, pan){
+  const F = man.F, M = F.meet; if(!man.t){ if(!(d < M.stopsAt && (aim > .8 || d < M.stopsAt * .7))) return; man.t = .001; man.beat = 0; man.grace = 0; man.seen = Math.max(man.seen, .001); S.held = true; if(sound) sound.cue("figure"); }
+  const looking_ = aim > .82; if(!looking_ && !man.gone && (man.grace += dt) < M.grace) { focusNow = 0; return; } if(looking_) man.grace = 0; man.t += dt; focusNow = 1; const t = man.t, due = n => man.beat === n && t > M.at[n] && ++man.beat;
+  if(due(0)){ sayNow(W.call); if(!M.turns && sound) groan(F.look || 0, d, pan); if(startle) startle(.35); } if(due(1)) say(W.again); if(due(2) && sound && M.turns) sound.shuffle(M.drag, pan, 4);
+  if(M.turns && t > M.at[2]){ const k = Math.min(1, (t - M.at[2]) / M.turns), e = k * k * (3 - 2 * k), step = Math.floor(e * 5) + Math.min(1, (e * 5 % 1) * 2.2); man.g.rotation.y = F.turn + M.about * step / 5; }
+  if(due(3) && M.turns) groan(F.look || 0, d, pan); if(due(4)) say(W.asks);
+  if(due(5)){ man.gone = true; crumble(man.g); if(startle) startle(.9); sayNow(W.fall); man.holds = M.after; } }
+let focusNow = 0;
 export const memo = () => ({ done: list.filter(p => p.done).map(p => p.id), gone: men.map(m => m.gone) });
 export function recall(o){ list.forEach(p => { p.done = o.done.includes(p.id); }); men.forEach((m, i) => { if(o.gone[i]){ m.gone = true; scene.remove(m.g); } }); queue.length = 0; line = null; if(el) el.classList.remove("on"); }

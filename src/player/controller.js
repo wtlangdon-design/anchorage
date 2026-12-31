@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=53";
+import * as slide from "./slide.js?v=54";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -89,10 +89,12 @@ export function updateMovement(dt){
     if(keys.d||keys.arrowright)turn-=1;
     if(slide.sliding()){fx=-turn;turn=0}       // on his back he cannot turn; the same keys steer
   }
+  // he has stopped to look at somebody (traces.js): his feet stay where they are, and he can turn and look as he likes
+  if((S.held||S.words===2)&&!slide.sliding())fx=fz=0;
   // left and right turn him on the spot, or as he goes, and he walks the way he faces. A body takes a moment to start and to stop
   turning+=(turn*p.turnRate-turning)*(1-Math.exp(-dt*p.turnEase));
   if(Math.abs(turning)>.002)S.camYaw+=turning*dt;
-  const mag=Math.hypot(fx,fz),spd=fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
+  const mag=Math.hypot(fx,fz),spd=S.words===1?p.walkSpeed*p.listenShare:fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
   // sitting down (game/supper.js): he is let down on to the seat, may look and turn, and any step gets him up again
   if(S.seat){ const q=S.seat,k=1-Math.exp(-dt*p.seat.ease); S.speed*=Math.exp(-dt*p.deceleration);
     if(q.up){S.px+=(q.bx-S.px)*k;S.pz+=(q.bz-S.pz)*k;if(Math.hypot(q.bx-S.px,q.bz-S.pz)<.06)S.seat=null;}

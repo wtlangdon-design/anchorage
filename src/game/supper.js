@@ -13,11 +13,11 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head; any step gets him up. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=53";
-import { did } from "./mirror.js?v=53";
-import { elbow } from "./spoon.js?v=53";
-import { write } from "../world/hand.js?v=53";
-import * as tent from "./tent.js?v=53";
+import { wear, stir } from "./worn.js?v=54";
+import { did } from "./mirror.js?v=54";
+import { elbow } from "./spoon.js?v=54";
+import { write } from "../world/hand.js?v=54";
+import * as tent from "./tent.js?v=54";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, eating = false, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = eating = false; S.seat = null; S.sit = S.jolt = 0; }
@@ -152,7 +152,7 @@ function* laid(){
   // none
   yield* dies(1.2); yield* inside([li, va]); yield 1.4; yield* relit(); yield till(() => eyes(va.g).aim > .55, 8); start(.8); if(sound) sound.drone("sup_bed", C.level.bed, 6); base = .45; yield 9;
   // the spoon
-  eating = true; yield till(() => up > .97, 6); yield 1.2; say(L.helmets); yield 9; yield till(() => up > .985, 8); stopped = true; eating = false; yield 3.6; stopped = false; yield 2.6;
+  eating = true; yield till(() => up > .97, 6); yield 10; yield till(() => up > .985, 8); stopped = true; eating = false; yield 3.6; stopped = false; yield 2.6;
   // they count themselves, and while they do it they do not look at him
   copying = false; folk.forEach(f => { f.look = "plate"; f.cy = 0; }); lamp.held = true; if(sound) sound.drone("sup_bed", .0001, 2.5); base = .55; yield 3.0;
   for(let round = 0; ; round++){

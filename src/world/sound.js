@@ -78,7 +78,7 @@ export function initAudio(config, d) {
     filmGain = gain(A.music.filmGain); filmGain.connect(duck);
 
     for (const [n, into] of [["canopy", canopyGain], ["life", lifeLow], ["water", waterGain], ["herd", herdLow]]) bed(n, into);
-    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "note0", "note1", "note2", "note3", "note4", "count", "moan0", "moan1", "moan2", "moan3", "moan4", "moan5", "open", "calling", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
+    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "note0", "note1", "note2", "note3", "note4", "moan0", "moan1", "moan2", "moan3", "moan4", "moan5", "open", "calling", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
     sm.lifeHz = A.life.lowpassHz; sm.herdHz = A.herd.lowpassHz;
     nextCall = between(A.calls.first); rest = A.music.firstAfter;
   } catch (e) {
@@ -253,7 +253,6 @@ export function roar() { if (!live()) return null; try { const s = ctx.createBuf
 export function sprout(gain) { if (live() && gain > 0) try { burst(noise(0.5, 0.5, 0.012), 500 + Math.random() * 1500, 1.2, A.sprout * gain * (0.5 + Math.random()), [[0.02, 1], [0.12, 0.3], [0.3 + Math.random() * 0.15, 0]], Math.random() * 1.8 - 0.9); } catch (e) {} }
 export function strike(gain) { if (live()) try { burst(noise(0.9, 0.7, 0.004), 3200, 0.8, A.strike * gain, [[0.01, 1], [0.09, 0.4], [0.7, 0]]); } catch (e) {} }
 export function cup(pan) { if (live()) try { const at = ctx.currentTime, out = ctx.createGain(); out.gain.value = A.cup; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan || 0)); out.connect(p); p.connect(duck); } else out.connect(duck); for (const [t0, k] of [[0, 1], [0.11, 0.35]]) for (const [hz, v, len] of [[1180, 0.5, 0.16], [2630, 0.32, 0.10], [4210, 0.14, 0.06], [310, 0.8, 0.07]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0.0001, at + t0); g.gain.linearRampToValueAtTime(v * k, at + t0 + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + t0 + len); o.connect(g); g.connect(out); o.start(at + t0); o.stop(at + t0 + len + 0.02); } } catch (e) {} }
-export function count(gain, pan) { if (!muted) try { once("count", { gain, pan, rate: 0.96 + Math.random() * 0.08 }); } catch (e) {} }
 // What is left of somebody's voice.
 export function moan(k, gain, pan) { if (!muted) try { once("moan" + k, { gain, pan, rate: 0.93 + Math.random() * 0.12, hz: 700 + 2600 * gain }); } catch (e) {} }
 // Feet that are not lifted: a step, and the other one dragged up to it through the leaves.

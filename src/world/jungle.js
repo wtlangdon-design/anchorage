@@ -1,7 +1,8 @@
-import * as tex from "./textures.js?v=53";
-import * as plants from "./plants.js?v=53";
-import * as earth from "./floor.js?v=53";
-import { laneAt, baseAt as footing } from "./floor.js?v=53";
+import { add as solid } from "./solid.js?v=54";
+import * as tex from "./textures.js?v=54";
+import * as plants from "./plants.js?v=54";
+import * as earth from "./floor.js?v=54";
+import { laneAt, baseAt as footing } from "./floor.js?v=54";
 
 // world/jungle.js — what fills the trail.
 //
@@ -123,7 +124,7 @@ function collectClear(){
   const H = config.homeward; if(H){ for(const p of H.suits) for(const t of [0, .5, 1]) out.push([p.x - t * 2, laneAt(p.x, plan(p.x)).z + p.off * (1 - t * .5), 1.25]); out.push([H.ship.x, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off, H.ship.clear]); out.push([H.ship.x - 6, laneAt(H.ship.x, plan(H.ship.x)).z + H.ship.off * .6, H.ship.clear * .7]); }
   for(const k in config.discs || {}){ const o = config.discs[k]; if(o && Number.isFinite(o.x)) for(const t of [0, .5, 1]) out.push([o.x - t * .8, laneAt(o.x, plan(o.x)).z + o.off * (1 - t * .4), o.kind ? 1.15 : .8]); }     // and a line of sight to each
   all(config.camps, c.camp); all(config.graves, c.grave); for(const k in config.sites){ const o = config.sites[k]; if(o && Number.isFinite(o.x)) out.push([o.x, o.z, o.clear || c.site]); }
-  const M = config.camps_; if(M) for(const k of ["c2", "c3", "c4"]) for(const [dx, off, r] of M[k].clear) out.push([M[k].x + dx, laneAt(M[k].x + dx, plan(M[k].x + dx)).z + off, r]);
+  const M = config.camps_; if(M) for(const k of ["c1", "c2", "c3", "c4"]) for(const [dx, off, r] of M[k].clear) out.push([M[k].x + dx, laneAt(M[k].x + dx, plan(M[k].x + dx)).z + off, r]);
   const Q = config.parting; if(Q){ for(let i = 0; i < Q.roll.count; i++){ const x = Q.roll.x + i * Q.roll.every; out.push([x, plan(x).centre + Q.offset + Q.roll.off, 1.0]); } out.push([Q.book.x, plan(Q.book.x).centre + Q.offset + Q.book.off, 1.1], [Q.case.x, plan(Q.case.x).centre - Q.offset + Q.case.off, 1.6]); }
   const X = config.crossing; if(X) for(const [x, r] of X.clear) out.push([x, laneAt(x, plan(x)).z, r]);
   const Y = config.lamps; if(Y) for(let i = 0; i < Y.count; i++){ const x = Y.x + i * Y.every, o = i % 2 ? Y.off : -Y.off; for(const b of [0, .5, 1]) out.push([x - b * 3, laneAt(x, plan(x)).z + o * (1 - b * .5), .9]); }
@@ -668,9 +669,16 @@ function handOver(cam){
   for(const s of nearSets){ s.mesh.count = s.taken.length; s.mesh.visible = s.mesh.count > 0; s.mesh.instanceMatrix.needsUpdate = s.mesh.instanceColor.needsUpdate = true; }
 }
 // The scanned kind if it is there, the drawn kind if it is not. Either way it stands in the same places.
+// a boulder or a log is in his way as well as in the picture (solid.js)
+function solidly(name, list, kinds){
+  kinds.forEach((g, v) => { g.computeBoundingBox(); const b = g.boundingBox, w = b.max.x - b.min.x, d = b.max.z - b.min.z, up = b.max.y;
+    list.forEach((o, i) => { if(!o || i % kinds.length !== v) return; const high = o.y + up * o.sy - heightAt(o.x, o.z);
+      if(name === "stone"){ solid(o.x, o.z, (w + d) / 4 * o.sx * .86, high); return; }
+      const half = w / 2 * o.sx, r = d / 2 * o.sx * .8, n = Math.max(1, Math.ceil(half * 2 / Math.max(.3, r))); for(let k = 0; k <= n; k++){ const at = (k / n * 2 - 1) * (half - r); solid(o.x + Math.cos(o.rotY) * at, o.z - Math.sin(o.rotY) * at, r, high); } }); });
+}
 function grow(name, drawn, wind, list, opt = {}){
   const L = plants.ready() && J.scans.layers[name]; if(!L) return build(name, ...drawn(), list, opt);
-  const kinds = plants.geometries(name, L.root), far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
+  const kinds = plants.geometries(name, L.root); if(name === "stone" || name === "log") solidly(name, list.filter(Boolean), kinds.map(k => k.far)); const far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
   kinds.forEach((g, v) => { n += build(name, g.far, far, list.filter((o, i) => i % kinds.length === v), Object.assign({}, opt, { near: closeUp(g.near, near, opt.cast) })); });
   return n;
 }

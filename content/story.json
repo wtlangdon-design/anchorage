@@ -539,7 +539,7 @@
     "threeFailedToLoad": "Could not load the 3D library from the network. Try reloading."
   },
   "traces": {
-    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook. A place with an \"entry\" puts a page in the logbook that he did not write; which one depends on which path he took at the fork (left is what he reads if HE went left). figures are the two people who are standing on the trail and go to ash, in order: call is what he says when he sees them, fall when they go, after a few seconds later. In quotation marks because he says it out loud. The second one's after has two endings: the last is used if he has also turned round and seen somebody behind him.",
+    "_note": "Signs that somebody has been here. The keys match config.json's traces.places, which says where each one is. One with a \"prompt\" waits for him to look closer; one without speaks as he reaches it. Lines come up one at a time. {ship}, {surveyor} and {planet} become the names the player typed. \"log\" is the title it gets in the logbook. A place with an \"entry\" puts a page in the logbook that he did not write; which one depends on which path he took at the fork (left is what he reads if HE went left). figures are the two people who are standing on the trail and go to ash, in order: call is what he says when he sees them, fall when they go, after a few seconds later. In quotation marks because he says it out loud. The second one's after has two endings: the last is used if he has also turned round and seen somebody behind him. The first of them stops him dead: he says call, then again, they turn round, he says asks, and then they go. He cannot walk until it is over.",
     "logKind": "Trace",
     "arrive": {
       "lines": [
@@ -579,11 +579,9 @@
       ]
     },
     "halt": {
-      "prompt": "look closer",
       "log": "Where the prints stop",
       "lines": [
-        "The prints stop here, all three, side by side. They turned round, and stood, facing the way you came.",
-        "Where somebody was standing, there is a heap of ash.",
+        "A heap of ash. The prints stop beside it, all three, turned to face the way you came.",
         "“You were right here. I was looking at you.”"
       ]
     },
@@ -610,7 +608,7 @@
     "count": {
       "lines": [
         "Somebody is counting. It sounds like a man, and it is coming from under the ground.",
-        "One number every second. They are very large numbers."
+        "The numbers are very large."
       ]
     },
     "drawings": {
@@ -687,7 +685,13 @@
     "figures": [
       {
         "call": [
-          "“Hello? Hey! Over here!”"
+          "“Hello?”"
+        ],
+        "again": [
+          "“Hey! Over here!”"
+        ],
+        "asks": [
+          "“Are you all right?”"
         ],
         "fall": [
           "“No. No, no. Wait.”"
@@ -716,6 +720,19 @@
       ],
       "fall": [
         "“You could have said something.”"
+      ]
+    },
+    "goOn": "go on",
+    "heat": {
+      "_note": "What he says when the number in the corner turns orange (warm) and then red (hot). One at a time, in order, and round again.",
+      "warm": [
+        "“It's getting hot.”",
+        "“Hot again. I should keep moving.”",
+        "“I've stood here too long.”"
+      ],
+      "hot": [
+        "“That's the fire. It's right behind me.”",
+        "“Go. Go on. Move.”"
       ]
     }
   },
@@ -1073,6 +1090,12 @@
   "camps_": {
     "_note": "Camps two, three and four (game/camps.js). prompt opens the lock; the others are what there is to look at. wrong shows under the lock, hint after four tries.",
     "leave": "Leave it",
+    "c1": {
+      "promptTent": "look in the tent",
+      "tent": [
+        "One tent for all six of them. The beds are close enough to touch."
+      ]
+    },
     "c2": {
       "prompt": "look at the board",
       "promptClue": "look at the boots",
@@ -1123,6 +1146,10 @@
         "THERE, AND",
         "NOT A HAIR",
         "OVER"
+      ],
+      "promptTents": "look at the tents",
+      "tents": [
+        "Three tents now. No two of the doors face each other."
       ]
     },
     "c4": {
@@ -1181,9 +1208,6 @@
         ],
         "wound": [
           "You did not wind it."
-        ],
-        "helmets": [
-          "“You've still got your helmets on.”"
         ],
         "wait": [
           "They are waiting for you."

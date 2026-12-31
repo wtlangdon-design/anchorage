@@ -135,7 +135,7 @@ export function updateGauges(){
 export function updateReadouts(gy){
   const T = tempAt(S.px, S.t, S.shade), tv = document.getElementById("v-temp");
   tv.textContent = `${T > 0 ? "+" : ""}${T.toFixed(0)} °C`;
-  tv.style.color = T > 40 ? "var(--bad)" : T > 28 ? "var(--warn)" : T < -30 ? "#79A6D8" : "var(--ink)";   // TODO(lead): temp colour thresholds 40/28/-30 (and colours) not in config
+  tv.style.color = T > config.climate.feel.hot ? "var(--bad)" : T > config.climate.feel.warm ? "var(--warn)" : T < -30 ? "#79A6D8" : "var(--ink)";   // config.climate.feel: he says something at the same two marks
   document.getElementById("v-elev").textContent = `${gy.toFixed(0)} m`;
 }
 
