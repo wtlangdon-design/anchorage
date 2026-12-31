@@ -1004,12 +1004,6 @@
         "off": 0,
         "x0": -762
       },
-      "board": {
-        "x": -1128,
-        "off": 2.7,
-        "r": 4.2,
-        "turn": -1.35
-      },
       "again": {
         "x": -398,
         "off": 0,
@@ -1039,6 +1033,11 @@
         "x": -972,
         "off": 0,
         "x0": -973
+      },
+      "bare": {
+        "x": -1066,
+        "off": -4.0,
+        "r": 4.6
       }
     },
     "cues": {
@@ -1049,7 +1048,6 @@
       "mouth": "find",
       "rejoin": "unease",
       "drawings": "find",
-      "board": "find",
       "suit": "unease",
       "suit2": "grave"
     },
@@ -1248,7 +1246,8 @@
       "range": 46,
       "shy": 15,
       "everySeconds": 9,
-      "gain": 0.85
+      "gain": 0.5,
+      "each": 0.62
     },
     "echo": {
       "x0": -745,
@@ -1359,7 +1358,8 @@
       "capsule",
       "count",
       "entry",
-      "camp"
+      "camp",
+      "bare"
     ],
     "_words": "holds: places where he stops until it has been said. slows: places where he only walks slowly (player.listenShare) while it is. goOnAfter: seconds before he may move the words on. settles: how long the last one has been up when he can walk again.",
     "settlesHeld": 3.2
@@ -1398,13 +1398,13 @@
       "theirGain": 0.55,
       "hisGain": 0.6,
       "sings": [
-        2,
         4,
+        3,
         1,
         0
       ],
       "tellAfter": 6,
-      "_note": "phrase is the true tune, which he hears in the trees and sees on the board. sings is what the wall sings: one note wrong. hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that somebody wrote it down. fireKeepsOff: the burn will not come past this x until the wall is open, so the board can always be walked back to.",
+      "_note": "phrase is the tune as it was at first. sings is what the wall sings now, and the trees with it: one note further wrong at each step from the days cut in the stone down the burrow (config.burrow.days). hintAfter, tellAfter: how many wrong tries before he is told that the wall has it wrong, and that there was a hole in the ground. fireKeepsOff: the burn will not come past this x until the wall is open, so the burrow can always be walked back to.",
       "fireKeepsOff": -1142,
       "touch": 34,
       "bud": 0.42
@@ -2304,7 +2304,7 @@
       "reach": 9
     }
   },
-  "buildStamp": "BUILD 12-31 #55 · one of them comes in",
+  "buildStamp": "BUILD 12-31 #56 · right behind you",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3575,5 +3575,104 @@
     "beside": 13,
     "outside": 9,
     "apart": 0.86
+  },
+  "burrow": {
+    "_note": "The hole by the trail and the room under it (game/burrow.js). x along the trail, off to the side of it. bare: radius of the ground where nothing has come back. depth: how far down the room is; room: half its width, its height above sunk, half its depth; walk: how much of that he can get to. beast: where it lies, faces: which way it is turned, keeps: how near he can come. breath: seconds from one breath to the next; heard: how far off, from above; loud. stare: how near, and for how long he has to look, before it opens an eye. low: how far he has to stoop. days: the tune on three days, eighty-eight apart; each is worked from the last one with one more note wrong, the first is gates.tune.phrase, and the wall now is one further on again.",
+    "x": -1066,
+    "off": -5.4,
+    "bare": 3.6,
+    "depth": 14,
+    "room": [
+      2.7,
+      1.35,
+      2.5
+    ],
+    "sunk": 0.75,
+    "walk": [
+      1.75,
+      1.45
+    ],
+    "stands": 1.15,
+    "outside": 2.3,
+    "near": 2.3,
+    "beast": [
+      -1.3,
+      -0.55
+    ],
+    "faces": 0.75,
+    "keeps": 0.72,
+    "breath": 9,
+    "heard": 7,
+    "loud": 0.42,
+    "stare": [
+      2.1,
+      2.2
+    ],
+    "low": 0.42,
+    "dark": 0.35,
+    "power": 1.15,
+    "reach": 7,
+    "back": 30,
+    "days": [
+      [
+        41,
+        [
+          2,
+          4,
+          3,
+          0
+        ]
+      ],
+      [
+        129,
+        [
+          2,
+          4,
+          1,
+          0
+        ]
+      ],
+      [
+        217,
+        [
+          2,
+          3,
+          1,
+          0
+        ]
+      ]
+    ]
+  },
+  "ahead": {
+    "_note": "The notes somebody has been leaving (game/ahead.js). x along the trail, off to the side, turn which way the paper faces. The last one is on the far side of its post, and it is where he leaves his own. reach, write: how near.",
+    "reach": 2.6,
+    "write": 3.4,
+    "notes": [
+      {
+        "x": -1038,
+        "off": 2.3,
+        "turn": -1.95
+      },
+      {
+        "x": -723.6,
+        "off": -3.3,
+        "turn": -1.2
+      },
+      {
+        "x": -617,
+        "off": 3.0,
+        "turn": -1.95
+      },
+      {
+        "x": -300,
+        "off": 2.2,
+        "turn": -1.95
+      },
+      {
+        "x": 428,
+        "off": 2.0,
+        "turn": 1.95
+      }
+    ]
   }
 }

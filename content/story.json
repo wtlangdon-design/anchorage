@@ -172,7 +172,7 @@
     "c1": {
       "name": "Camp one",
       "title": "Camp one — Meridian, day 41",
-      "body": "Marker one, logged 41:06:22 local, all six present and well.<br><br>We are calling the planet nothing yet — Vantaa says naming it before the survey is finished is bad discipline, and she is right, and everyone has a name for it anyway.<br><br>The dawn comes round every eighty-eight days and burns whatever is standing. It is slower than a man walking. So we pack, and we walk ahead of it, and we make camp in the green again.<br><br>The band is generous. We can live here. I want that in the record plainly before I start qualifying it in the report.<br><br>Somebody has been whistling on the night watch. Four notes, always the same four. I have asked, and nobody whistles.<br><br>Soil series complete and filed. Ash-derived, mineral-rich, poor in fixed nitrogen. A generation of work and then none.<br><br>— T. Ruiz, for the commander",
+      "body": "Marker one, logged 41:06:22 local, all six present and well.<br><br>We are calling the planet nothing yet — Vantaa says naming it before the survey is finished is bad discipline, and she is right, and everyone has a name for it anyway.<br><br>The dawn comes round every eighty-eight days and burns whatever is standing. It is slower than a man walking. So we pack, and we walk ahead of it, and we make camp in the green again.<br><br>The band is generous. We can live here. I want that in the record plainly before I start qualifying it in the report.<br><br>Okonkwo has found something asleep under the ash, the size of a dog, in a hole you can stand up in. The fire went straight over it. She calls them ashwaiters. She goes down to look at it more often than she needs to.<br><br>Somebody has been whistling on the night watch. Four notes, always the same four. I have asked, and nobody whistles. I have cut them in the rock down there, so that we can settle it.<br><br>Soil series complete and filed. Ash-derived, mineral-rich, poor in fixed nitrogen. A generation of work and then none.<br><br>— T. Ruiz, for the commander",
       "gift": "Ruiz's soil series, complete, two hundred years before you got here.",
       "reveals": [
         {
@@ -228,7 +228,7 @@
     "c5": {
       "name": "Camp five",
       "title": "Camp five — Meridian, final entry",
-      "body": "I am the last one and I have stopped pretending the survey continues.<br><br>Something I never put in a report. There is a small animal here that does not walk with the herd. It digs itself in, and lets the fire go over, and lies in the dark for the whole ninety days, and when the green comes round again it is exactly where it was. I used to think that was a horror. I have come to think it is the only honest way to live here, and I am aware of what that says about me.<br><br>I met myself on the trail this morning, coming the other way. I stood aside to let her pass.<br><br>We found a world. It was a good world. That part we did correctly.<br><br>If you are reading this then someone came after all, and you are standing in my camp with a survey of your own to finish. Do not do what I did. Send it, and then keep walking.<br><br>— Ilse Vantaa",
+      "body": "I am the last one and I have stopped pretending the survey continues.<br><br>Something I never put in a report. The ashwaiters do not walk with the herd. They dig in, and let the fire go over, and lie in the dark for the whole ninety days, and when the green comes round again they are exactly where they were. I used to think that was a horror. I have come to think it is the only honest way to live here, and I am aware of what that says about me.<br><br>I met myself on the trail this morning, coming the other way. I stood aside to let her pass.<br><br>We found a world. It was a good world. That part we did correctly.<br><br>If you are reading this then someone came after all, and you are standing in my camp with a survey of your own to finish. Do not do what I did. Send it, and then keep walking.<br><br>— Ilse Vantaa",
       "gift": null,
       "reveals": [
         {
@@ -640,13 +640,6 @@
         "right": "Took the left-hand path. Ruiz is buried there, year thirty-one, and somebody under the ground is counting seconds. I counted with him for a while. I waited for you at the end and you did not come, so I have gone on ahead."
       }
     },
-    "board": {
-      "prompt": "look at the board",
-      "log": "Four stalks",
-      "lines": [
-        "Five lines scored in the wood, and four stalks cut across them. No two the same height."
-      ]
-    },
     "again": {
       "lines": []
     },
@@ -734,10 +727,15 @@
         "“That's the fire. It's right behind me.”",
         "“Go. Go on. Move.”"
       ]
+    },
+    "bare": {
+      "lines": [
+        "Nothing has grown back here."
+      ]
     }
   },
   "gates": {
-    "_note": "The wall of growth that has to be sung to. It sings the tune with one note wrong. meet: as he comes up to it. answer: once it has sung. copied: the first time he gives it back exactly what it sang. hint, tell: after a few wrong tries, then a few more. opened: when it gives way.",
+    "_note": "The wall of growth that has to be sung to. It sings the tune wrong. meet: as he comes up to it. answer: once it has sung. copied: the first time he gives it back exactly what it sang. hint, tell: after a few wrong tries, then a few more. opened: when it gives way.",
     "meet": [
       "The trail is grown shut."
     ],
@@ -752,12 +750,12 @@
     ],
     "log": "Four notes",
     "logKind": "What it sings",
-    "logBody": "It sang the tune with one note wrong, and waited. Sung right, the growth opens.",
+    "logBody": "It had the tune wrong, and waited. Sung the way it went at first, the growth opens.",
     "copied": [
       "Note for note. Nothing opens."
     ],
     "tell": [
-      "Somebody cut the right one into a board, back along the trail."
+      "Whatever is above the ground burns. There was a hole in it, back along the trail."
     ]
   },
   "homeward": {
@@ -1288,7 +1286,11 @@
       "title": "What I have so far",
       "body": [
         "All of this was ash yesterday. It came up overnight, and there are fresh prints on it.",
-        "It comes back a little wrong. The wall had its own tune, and had one note of it wrong.",
+        "It comes back a little wrong. The wall had its own tune, and had it wrong, and it had been getting it wrong for a long time.",
+        {
+          "needs": "Under the ground",
+          "text": "What was cut in the rock down that hole was still right. And whatever that animal is, it has been asleep through more than one fire."
+        },
         "The people who built that camp landed two hundred years ago. The lamp is lit and somebody has slept in the bed.",
         {
           "unless": "Supper",
@@ -1297,6 +1299,10 @@
         {
           "needs": "Supper",
           "text": "I have sat at a table with one of them, and three more outside. Whatever puts back the trees is putting back more than trees."
+        },
+        {
+          "needs": "A note on a post",
+          "text": "Two people have been along here ahead of me, one following the other. I would like to catch them up."
         }
       ]
     },
@@ -1308,6 +1314,10 @@
         {
           "needs": "Camp two — Meridian, day 1,205",
           "text": "It leaves you alone if you keep ahead of the fire. That must be how Okonkwo passed herself on the trail. She had walked on, and it had kept one."
+        },
+        {
+          "needs": "A note",
+          "text": "The note on that post was in my handwriting. I expect anybody's looks like that, in pencil, with these gloves on."
         },
         "I have been wondering what would happen if one of them got off the ground before the fire came round. Nothing, I suppose. It would just go on.",
         "I do not think it would know."
@@ -1331,5 +1341,111 @@
         }
       ]
     }
+  },
+  "burrow": {
+    "_note": "The hole in the ground (game/burrow.js). down: when he is first in it. stone, beast: what he looks at. eye: if he stands and looks at it for long enough. cut: what is scratched under the three tunes. It is never dangerous. Nobody says that it is the only thing here that has not been put back.",
+    "promptDown": "go down",
+    "promptUp": "climb out",
+    "promptStone": "look at the stone",
+    "promptBeast": "look closer",
+    "logKind": "Trace",
+    "day": "DAY",
+    "down": [
+      "It is dry down here, and dark, and nothing is burnt."
+    ],
+    "stone": [
+      "The four notes, cut in the rock. Three times, on three different days."
+    ],
+    "beast": [
+      "Something the size of a dog, curled up asleep.",
+      "There is ash on its back as thick as a hand. It has not moved in a very long time."
+    ],
+    "eye": [
+      "“All right. I'm not touching you.”"
+    ],
+    "cut": [
+      "ONE OF US CANNOT HOLD A TUNE. T. RUIZ"
+    ],
+    "log": "Under the ground",
+    "logBody": "A hole, and something asleep in it. Ruiz cut the four notes in the rock down there on three different days: 41, 129 and 217. They are not the same four."
+  },
+  "ahead": {
+    "_note": "The notes (game/ahead.js), in one hand. lines is what is on the paper; says is what he says when he has read it. The last one is his own, and it is also what is on the nail when he goes to hang it up: the same words, and they have to stay the same as the first. Nothing explains it.",
+    "prompt": "read the note",
+    "promptWrite": "leave them a note",
+    "promptHang": "hang it on the nail",
+    "logKind": "Trace",
+    "log": "A note",
+    "logBody": "I wrote them a note and went to hang it up. There was one on the nail already. It says what mine says.",
+    "pageTitle": "You write:",
+    "pageButton": "Go and hang it up",
+    "round": [
+      "The nail is on the other side of the post."
+    ],
+    "there": [
+      "There is one on the nail already.",
+      "“That's my writing.”"
+    ],
+    "notes": [
+      {
+        "log": "A note on a post",
+        "lines": [
+          "IF YOU CAN READ THIS,",
+          "STOP WHERE YOU ARE.",
+          "I AM RIGHT",
+          "BEHIND YOU."
+        ],
+        "says": [
+          "“Then there are two of them.”",
+          "“Hello? I'm coming up behind you.”"
+        ]
+      },
+      {
+        "log": "A note at camp two",
+        "lines": [
+          "YOU LEFT A LAMP ON.",
+          "I PUT IT OUT FOR YOU.",
+          "WAIT FOR ME AT",
+          "THE NEXT ONE."
+        ],
+        "says": [
+          "“It's on.”"
+        ]
+      },
+      {
+        "log": "A note at camp three",
+        "lines": [
+          "I HEAR YOU AT NIGHT.",
+          "WHY DON'T YOU",
+          "ANSWER? I'M NOT",
+          "ANGRY. I HAVE A SHIP."
+        ],
+        "says": [
+          "“So have I.”"
+        ]
+      },
+      {
+        "log": "A note past camp five",
+        "lines": [
+          "YOU MUST BE TIRED TOO.",
+          "I AM GOING TO SIT DOWN",
+          "FOR A MINUTE.",
+          "DON'T GO FAR."
+        ],
+        "says": [
+          "“No. Don't sit down. Keep walking.”"
+        ]
+      },
+      {
+        "log": "",
+        "lines": [
+          "IF YOU CAN READ THIS,",
+          "STOP WHERE YOU ARE.",
+          "I AM RIGHT",
+          "BEHIND YOU."
+        ],
+        "says": []
+      }
+    ]
   }
 }

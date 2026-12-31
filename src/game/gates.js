@@ -2,20 +2,21 @@
 //
 // THE TUNE. A wall of growth across the trail, and five things in front of it that sing. They
 // sing four notes and wait. They came up overnight like everything else here, and like
-// everything else they came up a little wrong: ONE OF THE FOUR IS NOT RIGHT. Copy them and
-// nothing happens. The true tune is behind him: it was in the trees as he walked (the notes in
-// traces), and the crew cut it into a board as four stalks of four heights, the way these
-// stand. So it can be worked out with the sound off. He is judged on all four at once, so he
-// cannot feel his way along it one note at a time.
+// everything else they came up a little wrong: IT IS NOT THE TUNE IT WAS. Copy them and
+// nothing happens. The trees sing it wrong as well. It was cut in the rock under the ground
+// (burrow.js), where the fire does not go, on three days, and it had changed each time: the
+// first is what it was. It is cut as four stalks of four heights, the way these stand, so it
+// can be worked out with the sound off. He is judged on all four at once, so he cannot feel
+// his way along it one note at a time.
 //
 // THE FORK. The trail divides round an island. Whichever side he takes, the other grows shut
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=55";
-import { did } from "./mirror.js?v=55";
-import { laneCentre, surface } from "../world/floor.js?v=55";
-import { pathPlan } from "../world/terrain.js?v=55";
+import { cutout } from "../world/plants.js?v=56";
+import { did } from "./mirror.js?v=56";
+import { laneCentre, surface } from "../world/floor.js?v=56";
+import { pathPlan } from "../world/terrain.js?v=56";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 
@@ -117,7 +118,7 @@ function press(i){
     if(copied && !tune.copied){ tune.copied = true; say(T.copied); } else if(tune.wrong === C.tune.hintAfter) say(T.hint); else if(tune.wrong === C.tune.tellAfter) say(T.tell); return; }
   { tune.open = true; tune.wall.shut = false; tune.opening = true; did("opened"); if(sound) sound.cue("open"); if(ui) ui.classList.remove("on"); setTimeout(() => { say(T.opened); if(file && T.log) file(T.log, T.logKind, T.logBody, C.tune.x, laneCentre(C.tune.x)); }, 2600); }
 }
-// The true tune is on a board a good way back. While the wall is shut the fire keeps off it, so
+// The true tune is down a hole a good way back. While the wall is shut the fire keeps off it, so
 // that he can always go and look.
 // The last four he sang, whatever came before them. A slip never spoils the right four after it.
 export const sungRight = (said, want) => said.length >= want.length && want.every((n, q) => n === said[said.length - want.length + q]);

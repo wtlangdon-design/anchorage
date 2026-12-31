@@ -19,7 +19,10 @@ ok("whichever way he goes, somebody went the other", ["left", "right"].every(p =
 const G = config.gates.tune; ok("the tune can be sung on the five notes there are", G.phrase.length === 4 && G.phrase.every(i => i >= 0 && i < G.scale.length));
 { const { sungRight } = await import("../src/game/gates.js"); const w = G.phrase, near = [w[0], w[1], w[2], (w[3] + 1) % 5];
   ok("the right four notes in a row open it whatever was sung before them", [[], [1], [1, 1], [w[0]], [w[0], w[1]], w.slice(0, 3), near, G.sings].every(b => sungRight([...b, ...w], w)) && !sungRight(near, w) && !sungRight(w.slice(0, 3), w)); }
-ok("the wall sings it wrong, by one note, and the board is somewhere behind it", G.sings.length === 4 && G.sings.filter((n, i) => n !== G.phrase[i]).length === 1 && C.places.board.x < G.x);
+const off = (a, b) => a.filter((n, i) => n !== b[i]).length, B = config.burrow, chain = [...B.days.map(d => d[1]), G.sings];
+ok("under the ground, the first day is the tune, and each time after it is one note further out, down to what the wall sings now", String(chain[0]) === String(G.phrase) && chain.every((t, i) => !i || off(t, chain[i - 1]) === 1 && off(t, G.phrase) === i) && B.days.every((d, i) => !i || d[0] - B.days[i - 1][0] === 88));
+ok("the hole is behind the wall, and the fire never gets as far", B.x < G.x && B.x > G.fireKeepsOff + 40);
+{ const A = config.ahead.notes, W = story.ahead.notes; ok("every note has a place, and his own says what the first one said", A.length === W.length && String(W[0].lines) === String(W[W.length - 1].lines) && A.every((n, i) => !i || n.x > A[i - 1].x)); }
 const { existsSync } = await import("fs"), index = JSON.parse(read("assets/voice/index.json"));
 for(const [id, d] of Object.entries(config.discs)) if(d && d.camp) ok(`disc ${id} has a voice, and a time for every paragraph`, existsSync(join(here, `../assets/voice/${d.camp}.mp3`)) && index[d.camp].at.length === story.camps[d.camp].body.split("<br><br>").length);
 for(const k of ["c5", "last"]) ok(`${k} is read aloud too`, index[k].at.length === (k === "last" ? story.shelter.confession.body : story.camps[k].body).split("<br><br>").length);

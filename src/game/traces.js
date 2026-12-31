@@ -11,12 +11,12 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=55";
-import { cutout } from "../world/plants.js?v=55";
-import { laneCentre, surface } from "../world/floor.js?v=55";
-import { stalk } from "./gates.js?v=55";
+import { wear, stir, groan } from "./worn.js?v=56";
+import { cutout } from "../world/plants.js?v=56";
+import { laneCentre, surface } from "../world/floor.js?v=56";
+import { stalk } from "./gates.js?v=56";
 
-import { before } from "./mirror.js?v=55";
+import { before } from "./mirror.js?v=56";
 let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -94,23 +94,8 @@ function layCutting(){
 
 export function buildTraces(){
   if(!C || typeof document === "undefined") return;
-  el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings(); cutBoard(config_);
+  el = document.getElementById("voice"); layPrints(); layCutting(); pinDrawings();
   if(figure) for(const F of C.figures || []){ const m = { F, g: figure({ pose: "stand", ruin: true }), seen: 0, gone: false }, z = laneCentre(F.x) + F.off; m.g.position.set(F.x, surface(F.x, z), z); m.g.rotation.y = F.turn; m.g.visible = false; scene.add(m.g); wear(m.g, F.look || 0, THREE); men.push(m); }
-}
-
-// A board with four stalks cut into it, tall and short, in the order they are sung.
-function cutBoard(config){
-  const p = C.places.board, G = config.gates && config.gates.tune; if(!p || !G) return;
-  const c = document.createElement("canvas"); c.width = 512; c.height = 320; const g = c.getContext("2d"); g.fillStyle = "#6b5a45"; g.fillRect(0, 0, 512, 320);
-  for(let i = 0; i < 150; i++){ const y = hash(i, 1) * 320; g.strokeStyle = `rgba(${hash(i, 2) > .5 ? "30,22,14" : "150,130,104"},${.08 + hash(i, 3) * .16})`; g.lineWidth = 1 + hash(i, 4) * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(170, y + (hash(i, 5) - .5) * 14, 340, y + (hash(i, 6) - .5) * 14, 512, y + (hash(i, 7) - .5) * 10); g.stroke(); }
-  // five lines, one for each of the things that sing, so that a height can be read off and not guessed
-  for(const [d, col, w] of [[2, "rgba(208,180,134,.6)", 2], [0, "rgba(24,16,9,.85)", 3]]){ g.strokeStyle = col; g.lineWidth = w; G.scale.forEach((_, n) => { const y = 286 - stalk(n) * 92 + 20 + d; g.beginPath(); g.moveTo(22, y + (hash(n, 9) - .5) * 5); g.lineTo(260, y + (hash(n, 10) - .5) * 4); g.lineTo(492, y + (hash(n, 11) - .5) * 5); g.stroke(); }); }
-  g.lineCap = "round"; const cut = (dx, dy, col) => { g.strokeStyle = g.fillStyle = col; G.phrase.forEach((n, i) => { const x = 86 + i * 113 + dx, h = stalk(n) * 92, top = 286 - h + dy; g.lineWidth = 9; g.beginPath(); g.moveTo(x, 286 + dy); g.quadraticCurveTo(x + 9, 286 - h * .5 + dy, x - 3, top + 34); g.stroke(); g.beginPath(); g.ellipse(x - 5, top + 20, 15, 25, .15, 0, 7); g.fill(); }); };
-  cut(3, 3, "#c9ad80"); cut(0, 0, "#120c07");
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
-  const wood = new THREE.MeshPhongMaterial({ color: 0x3a3022, shininess: 6 }), o = new THREE.Group(), z = laneCentre(p.x) + p.off; o.position.set(p.x, surface(p.x, z), z); o.rotation.set(.05, p.turn, -.05); o.scale.setScalar(1.4);
-  for(const s of [-1, 1]){ const st = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, 1.6, 7), wood); st.position.set(s * .36, .6, -.03); st.castShadow = true; o.add(st); }
-  const face = new THREE.MeshPhongMaterial({ map: t, specular: 0x181410, shininess: 10, emissive: 0x2c241a, emissiveMap: t }), b = new THREE.Mesh(new THREE.BoxGeometry(.98, .61, .035), [wood, wood, wood, wood, face, wood]); b.position.y = 1.12; b.castShadow = b.receiveShadow = true; o.add(b); scene.add(o);
 }
 
 // Raman's clearing, the nth time (assets/drawings, made by tools/drawings/draw.py). It is a real place: the trail just
@@ -206,7 +191,7 @@ export function updateTraces(dt, cam){
 
   // four notes, off in the growth. They stop when he comes near them.
   const N = C.notes; if(N && sound){ const z = laneCentre(N.x) + N.off, dx = N.x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz);
-    notes -= dt; if(d < N.range && d > N.shy && notes <= 0){ notes = N.everySeconds; const pan = Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)); sound.phrase(N.gain * Math.min(1, 16 / d), pan); } }
+    notes -= dt; if(d < N.range && d > N.shy && notes <= 0){ notes = N.everySeconds; const pan = Math.max(-1, Math.min(1, (dx * Math.sin(S.camYaw) + dz * Math.cos(S.camYaw)) / d)); sound.phrase(N.gain * Math.min(1, 16 / d), pan, config_.gates.tune.sings, N.each); } }
 
   // his own steps, a little late. Only in one stretch, and only when he stops.
   const E = C.echo; if(E && sound){ if(S.speed > 1){ moved += dt; stillFor = 0; } else { stillFor += dt; if(moved > E.afterWalking && stillFor > .12 && S.px > E.x0 && S.px < E.x1){ moved = 0; for(let i = 0; i < E.steps; i++) sound.stepBehind((.42 + i * .56), E.gain * (1 - i * .18)); const p = list.find(q => q.id === "echo"); if(p && !p.done){ p.wait = 0; setTimeout(() => readTrace(p), 2600); } } } }

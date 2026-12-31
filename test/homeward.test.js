@@ -15,5 +15,5 @@ const all = JSON.stringify([T, story.traces, story.notes]).replace(/"_note":"[^"
 ok("and no map or compass knows where any of it is", ["src/ui/compass.js", "src/ui/chart.js", "src/ui/minimap.js"].every(f => !/config\.homeward/.test(read(f))));
 ok("nothing that is sent is sent yet", !/transmi/i.test(JSON.stringify(T)));
 ok("he only works it out once he has seen the fire put somebody back", config.notes.second > config.crossing.at && config.notes.first > config.camps.c5.x);
-ok("and he leaves out what he has not read", story.notes.second.body.filter(p => p.needs).every(p => Object.values(story.camps).some(c => c.title === p.needs)));
+ok("and he leaves out what he has not read", story.notes.second.body.filter(p => p.needs).every(p => Object.values(story.camps).some(c => c.title === p.needs) || p.needs === story.ahead.log));
 process.exit(bad ? 1 : 0);

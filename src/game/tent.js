@@ -6,7 +6,7 @@
 //
 // Places on the canvas are one number, s, in metres round the tent from the middle of the doorway. The
 // shadows are the real shapes of the crew, taken once from their bodies. Numbers: config.supper.tent.
-import { ask } from "../world/lamp.js?v=55";
+import { ask } from "../world/lamp.js?v=56";
 let THREE, S, C, scene, renderer, sound, g = null, inner = null, flap = null, glow = null, lampAt = null, light = null, key = null, sheet = null, cells = 0;
 export const lamp = { charge: .85, shown: .85, held: true, winding: 0 };
 export const shades = Array.from({ length: 5 }, () => ({ s: 0, cell: 0, front: 0, power: 0, want: 0, near: 0, go: 0, step: 0, size: 1 }));
@@ -73,7 +73,7 @@ export function blocked(x, z){ if(!g || Math.hypot(x - g.position.x, z - g.posit
   return hit(u, v) && !hit(u0, v0); }
 function look(){ const k = lamp.shown, f = k > 0 ? k * (1 - (1 - cl(k * 2.4)) * .5 * Math.abs(Math.sin(performance.now() * .021) * Math.sin(performance.now() * .0137))) : 0; light.power = f * C.power; glow.color.setRGB(1.6 * f + .03, .8 * f + .01, .32 * f); inner.uniforms.lampPower.value = f * C.onCanvas; }
 export function updateTent(dt, seated, dt0){
-  if(!g) return; const here = Math.hypot(S.px - g.position.x, S.pz - g.position.z) < 45; g.visible = here; if(!here){ if(S.indoors){ S.indoors = 0; } light.power = 0; return; }
+  if(!g) return; const here = Math.hypot(S.px - g.position.x, S.pz - g.position.z) < 45; g.visible = here; if(!here){ if(S.indoors && !S.below){ S.indoors = 0; } light.power = 0; return; }
   const ins = inside(), want = ins ? (closed ? 1 : C.halfDark) : 0; dark += (want - dark) * (1 - Math.exp(-dt * (want > dark ? 1.5 : 3))); if(dark < .004) dark = 0; S.indoors = dark;
   for(const [i, o] of skins){ i.visible = ins; o.visible = true; o.material.visible = true; o.visible = !ins || !closed; if(ins && !closed) o.visible = false; }
   open += ((closed ? 0 : 1) - open) * (1 - Math.exp(-dt * 5)); flap.rotation.y = open * 1.95 + Math.sin(performance.now() * .0011) * .02 * (1 - open);

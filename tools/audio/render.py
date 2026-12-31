@@ -131,7 +131,6 @@ def find():
     m=Mix(8); play(m,[(.02,'D4',.40),(.62,'Eb4',.30)],.40,1.1,0); m.put(sub(36.7,6,.5,4),0,.14); m.put(glass(N['A5'],5),.7,.012,.4,1.6); return m.out(FAR)*env(len(m.a),.005,2)[:,None]
 def figure():                        # comes up to nothing
     m=Mix(9); b=air(6.2,60,700,6,.05)*.06; m.put(b,0,1,0,.3); m.put(sub(38.9,6.2,5.5,.06),0,.36); chord(m,['D3','Eb3','A3','Bb3'],0,6.2,.065,5.8,.06,.5,1.5); m.put(voice(N['D4'],6.2,5.4,.06,1,.3),0,.035,-.3,1.5); m.put(voice(N['Eb4'],6.2,5.6,.06,1,.3),0,.03,.3,1.5); return m.out(FAR)*env(len(m.a),.005,.5)[:,None]
-def calling(): m=Mix(6.5); m.put(call(.62,0,0,.22),.02,.5,0,2.4); return m.out(WOODS)*env(len(m.a),.005,1.2)[:,None]
 SCALE=['A3','C4','D4','E4','F4']
 def note(i):                         # one of the five, singing by itself
     m=Mix(3.4); m.put(voice(N[SCALE[i]],1.15,.07,.75,1,.14),.01,.5,0,1.1); m.put(glass(N[SCALE[i]]*2,2.2),.01,.05,0,1.); return m.out(WOODS)*env(len(m.a),.004,.8)[:,None]
@@ -197,7 +196,7 @@ def save(n,x,lufs,kb,mono=False):
     y=norm(x,lufs); y=y.mean(1,keepdims=True) if mono else y; wav(y,'/tmp/snd/_o.wav'); subprocess.run(['ffmpeg','-v','error','-y','-i','/tmp/snd/_o.wav','-b:a',f'{kb}k','-map_metadata','-1',OUT+n+'.mp3'],check=True); print(f'{n:9s}{len(y)/SR:7.2f}s peak {np.abs(y).max():.2f} {os.path.getsize(OUT+n+".mp3")//1024}KB',flush=True)
 if __name__=='__main__':
     want=sys.argv[1:]; W=lambda n: not want or n in want
-    for n,f,l,k in (('film',film,-17,128),('walk',walk,-20,96),('unease',unease,-21,96),('camp',camp,-20,96),('grave',grave,-20,96),('find',find,-22,80),('figure',figure,-18,96),('calling',calling,-22,80),('open',opening,-19,96),('count',count,-22,64)):
+    for n,f,l,k in (('film',film,-17,128),('walk',walk,-20,96),('unease',unease,-21,96),('camp',camp,-20,96),('grave',grave,-20,96),('find',find,-22,80),('figure',figure,-18,96),('open',opening,-19,96),('count',count,-22,64)):
         if W(n): save(n,f(),l,k)
     for n,f,l,k in (('life',life,-24,88),('canopy',canopy,-24,72),('water',water,-25,72),('herd',herd,-22,72)):
         if W(n): save(n,loop(f()),l,k)

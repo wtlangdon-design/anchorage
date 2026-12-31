@@ -78,7 +78,7 @@ export function initAudio(config, d) {
     filmGain = gain(A.music.filmGain); filmGain.connect(duck);
 
     for (const [n, into] of [["canopy", canopyGain], ["life", lifeLow], ["water", waterGain], ["herd", herdLow]]) bed(n, into);
-    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "note0", "note1", "note2", "note3", "note4", "moan0", "moan1", "moan2", "moan3", "moan4", "moan5", "open", "calling", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
+    for (const n of [...A.foot.samples, ...A.calls.far, ...A.calls.near, "note0", "note1", "note2", "note3", "note4", "moan0", "moan1", "moan2", "moan3", "moan4", "moan5", "open", "find", "figure", "grave", "walk", "unease", "camp"]) load(n).catch(() => {});
     sm.lifeHz = A.life.lowpassHz; sm.herdHz = A.herd.lowpassHz;
     nextCall = between(A.calls.first); rest = A.music.firstAfter;
   } catch (e) {
@@ -236,7 +236,8 @@ function call() {
 
 /* ---------- for the traces ---------- */
 // The four notes, sung by nothing he can see.
-export function phrase(gain, pan) { if (!muted) try { once("calling", { gain, pan }); } catch (e) {} }
+// the four notes, a long way off in the trees
+export function phrase(gain, pan, notes, each) { if (!muted) try { notes.forEach((n, i) => once("note" + n, { gain, pan, delay: i * each, hz: 1500 })); } catch (e) {} }
 // One note of the five. His own are plainer and closer than theirs.
 export function note(i, gain, pan, his) { if (!muted) try { once("note" + i, { gain, pan, hz: his ? 2600 : 0 }); } catch (e) {} }
 // Somebody counting, under the ground.

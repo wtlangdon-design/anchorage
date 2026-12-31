@@ -106,7 +106,7 @@ console.log("\nEVERY BED IS TUNABLE FROM content/config.json");
 
 {
   const { existsSync } = await import("fs"), A = config.audio, has = n => existsSync(new URL(`../assets/audio/${n}.mp3`, import.meta.url));
-  const all = ["film", "walk", "unease", "camp", "grave", "calling", "canopy", "life", "water", "herd", ...A.music.stings, ...A.foot.samples, ...A.calls.far, ...A.calls.near, ...Object.entries(config.traces.cues).filter(([k]) => k !== "_note").map(([, v]) => v)];
+  const all = ["film", "walk", "unease", "camp", "grave", "canopy", "life", "water", "herd", ...A.music.stings, ...A.foot.samples, ...A.calls.far, ...A.calls.near, ...Object.entries(config.traces.cues).filter(([k]) => k !== "_note").map(([, v]) => v)];
   ok("every sound the game can ask for is there", all.every(has), all.filter(n => !has(n)).join(", "));
   const film = JSON.parse(readFileSync(new URL("../content/story.json", import.meta.url), "utf8")).briefing.beats.find(b => b.kind === "film").shots;
   let t = 0; const at = film.map(s => { const x = t; t += s.seconds; return x; });
