@@ -25,6 +25,9 @@ later he opens his eyes in the same place beside an empty suit, and one more let
 **Above the ground everything comes back wrong; under it, things stay true** (31 December 2026). The ashwaiters dig in and let the fire go over, so they are never put back: the only thing here that is not a copy.
 Nobody says so and nobody in the crew works it out. The first burrow is `game/burrow.js` (a closed room built under the hole; `S.below` while he is in it). They are never dangerous.
 **The singing wall gets the tune wrong**, because it grew back, and so do the trees. Copying it fails. The true one is cut in the rock down the burrow, on three days, each a note further out than the last: he has to see that the oldest is the right one.
+**What Ruiz was counting** (`game/pit.js`, a dug-out just before camp two, the fourth den): fires. Each leaves a line of ash in the ground, and he drove a peg for each, short or long to match: fourteen lines, thirteen pegs, and he could not find which he had missed.
+The wall only goes back ten; the rest is in a glass tube of earth down the first burrow, and the pegs are in a tin at camp two. The fire he has no peg for is the one he was in (the second, between day 41 when he had the tune right and day 129 when he did not), and his
+name is in the ash of it. Once it is right he counts all fourteen, the tune is heard once as it should be, and he stops for good. He never knew, and no caption says what it means. If `pit.fires` changes, `puzzles.test.js` says whether it can still be solved one way only.
 **Somebody has been leaving notes** (`game/ahead.js`): he thinks two people are ahead of him, one following the other, and wants to catch them up. It is him, every time. The last note is his own, and it is already on the nail. He says it is his writing and nothing says more.
 **Six photographs** of the crew (`game/faces.js`, `assets/faces`, `tools/faces`): he puts a name to each on the crew's page in the logbook, and they are fixed three at a time. The people have to look ordinary and likeable
 (Tyler on the first ones: "why do they all look insane?"); five have come back with one thing wrong and no caption ever says so. Okonkwo's was in the burrow, and is the only true one.
@@ -163,7 +166,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper road ahead faces surveys parting lamps crossing last worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper pit road ahead faces surveys parting lamps crossing last worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

@@ -9,7 +9,7 @@
 // The reference read a global S.t inside dawnX()/tempAt(); climate.js now takes
 // an explicit t, so callers here pass S.t.
 
-import { shadeLeft } from "../world/climate.js?v=60";
+import { shadeLeft } from "../world/climate.js?v=61";
 let config, story, S, manifest, storyMod, dawnX, tempAt, lostAtT;
 let fpsEl = null;
 

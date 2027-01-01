@@ -849,7 +849,9 @@
         "looked": "I looked behind me {times}. There was nobody there.",
         "took": "It took me {minutes}, end to end.",
         "lookedSeen": "I looked behind me {times}. One of those times there was somebody there.",
-        "supper": "I sat down to supper with them. There was a place laid for me, and when it was my turn I knocked."
+        "supper": "I sat down to supper with them. There was a place laid for me, and when it was my turn I knocked.",
+        "miss_peg": "I put the wrong peg in Ruiz's wall {times}.",
+        "pit": "I found the fire Ruiz had missed, and he stopped counting."
       }
     },
     "report": {
@@ -1382,6 +1384,10 @@
         "The fire takes everything, and then the ground puts it back. I had been thinking of that as trees. It is whatever was standing there. A lamp, a table, a person.",
         "It keeps one of each. The next fire burns that one, and it makes another, and it works from the last one and not from the first. So every mistake stays in. They have been burned and put back for two hundred years, and there is not much left of them.",
         {
+          "needs": "Fourteen fires",
+          "text": "Ruiz was in the second one. He cut his name on that board a thousand days later and could not think which fire he had missed. So they do not know it has happened."
+        },
+        {
           "needs": "Camp two — Meridian, day 1,205",
           "text": "It leaves you alone if you keep ahead of the fire. That must be how Okonkwo passed herself on the trail. She had walked on, and it had kept one."
         },
@@ -1446,6 +1452,106 @@
     ],
     "log": "Under the ground",
     "logBody": "A hole, and something asleep in it. Ruiz cut the four notes in the rock down there on three different days: 41, 129 and 217. They are not the same four."
+  },
+  "pit": {
+    "_note": "Ruiz's dug-out (game/pit.js). hear: the first he hears of it, if he took the right-hand path; again: if he took the left, where he has heard the counting already. board is what Ruiz painted: words, how far down, how big; said is the same read out. sizes are on the lid of the tin, short to long. after: looking at the wall when it is finished. tag is what is in the glass. Nobody says what it means, and nothing here may say which fire it is before he has found it.",
+    "promptDown": "climb down",
+    "promptUp": "climb out",
+    "logKind": "Trace",
+    "down": [
+      "Somebody dug this. The sides are cut square, and one of them has been cut clean.",
+      "He is behind the wall."
+    ],
+    "hear": [
+      "Somebody is counting. It sounds like a man, and it is coming from under the ground."
+    ],
+    "again": [
+      "That is the same man. The numbers are small ones now."
+    ],
+    "promptTube": "take the glass tube",
+    "tube": [
+      "A glass tube, as long as an arm, packed with earth. One end of it is green.",
+      "There is a strip of tape on it. “Camp one. T.R.”"
+    ],
+    "tubeLog": "A tube of earth",
+    "tubeBody": "A glass tube packed with earth, in layers. One end of it is green glass. The tape says camp one, and T.R. I have it with me.",
+    "promptTin": "look in the tin",
+    "tin": [
+      "Wooden pegs, in three lengths. It says THIN, FAIR and BAD inside the lid.",
+      "You take a few of each."
+    ],
+    "tinLog": "A tin of pegs",
+    "tinBody": "Short pegs, middling ones and long ones. It says THIN, FAIR and BAD in the lid. I took some of each.",
+    "sizes": [
+      "THIN",
+      "FAIR",
+      "BAD"
+    ],
+    "promptBoard": "read the board",
+    "board": [
+      [
+        "FOURTEEN FIRES",
+        105,
+        70
+      ],
+      [
+        "THIRTEEN PEGS",
+        205,
+        70
+      ],
+      [
+        "I HAVE DUG IT TWICE",
+        325,
+        50
+      ],
+      [
+        "I WAS HERE FOR ALL OF THEM",
+        400,
+        40
+      ],
+      [
+        "T. RUIZ. DAY 1204",
+        545,
+        40
+      ]
+    ],
+    "said": [
+      "“Fourteen fires. Thirteen pegs. I have dug it twice.”",
+      "“I was here for all of them. T. Ruiz, day 1204.”"
+    ],
+    "promptSet": "put the tube in the clamp",
+    "set": [
+      "It was made for it."
+    ],
+    "promptWall": "look at the wall",
+    "title": "Ruiz's wall",
+    "body": "Lines of ash in the earth, one above another, down to the rock. Under them, a row of pegs in a beam. Each one moves a little when he gets to it.",
+    "up": "Raise it",
+    "down_": "Lower it",
+    "over": "Turn it over",
+    "drive": "Drive the peg in",
+    "leave": "Leave it",
+    "noPegs": "There is an empty clamp next to the wall, and there are no pegs to spare.",
+    "noTube": "There is an empty clamp next to the wall.",
+    "noSpare": "There are no pegs to spare down here.",
+    "loose": [
+      "He has stopped.",
+      "Something has come loose in the glass."
+    ],
+    "promptGlass": "look in the glass",
+    "promptAfter": "look at the pegs",
+    "after": [
+      "Fourteen."
+    ],
+    "tagName": "T. RUIZ",
+    "tag": [
+      "A name, off a suit. It has been through a fire.",
+      "It is in the second line from the bottom. He dug this up himself, and stood it here, and wrote on that board."
+    ],
+    "keep": "Leave it where it is",
+    "log": "Fourteen fires",
+    "logBody": "Ruiz had a peg for every fire but one, and he could not find which. It was the second. There was a name off a suit in the ash of it, and the name was his. He was still counting three years afterwards.",
+    "hint": "Pick a peg, and a place for it along the beam."
   },
   "ahead": {
     "_note": "The notes (game/ahead.js), in one hand. lines is what is on the paper; says is what he says when he has read it. The last one is his own, and it is also what is on the nail when he goes to hang it up: the same words, and they have to stay the same as the first. Nothing explains it.",

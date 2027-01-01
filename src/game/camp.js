@@ -5,12 +5,12 @@
 // back eight hundred times, and there is still enough of her to lie down, and to pour two.
 //
 // config.homeward.camp says where. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=60";
-import { ask } from "../world/lamp.js?v=60";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=60";
-import { lay } from "./camps.js?v=60";
-import { clearing, crumble, sayNow } from "./traces.js?v=60";
-import { did } from "./mirror.js?v=60";
+import { laneCentre, surface } from "../world/floor.js?v=61";
+import { ask } from "../world/lamp.js?v=61";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=61";
+import { lay } from "./camps.js?v=61";
+import { clearing, crumble, sayNow } from "./traces.js?v=61";
+import { did } from "./mirror.js?v=61";
 
 let THREE, scene, S, C, at = null, steam = null, walls = [], third = null, sound, figure, file, T, near = 0, away = 0, looked = 0, stage = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 2.7) * 43758.5453; return v - Math.floor(v); };

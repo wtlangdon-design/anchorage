@@ -2317,7 +2317,7 @@
     },
     "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #60 · somewhere with weather",
+  "buildStamp": "BUILD 12-31 #61 · one short",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3975,5 +3975,108 @@
     "behind": 92,
     "speed": 4.6,
     "rest": 45
+  },
+  "pit": {
+    "_note": "Ruiz's dug-out (game/pit.js), just before camp two: the numbers it shares with config.burrow mean the same there. fires: how bad each fire was, oldest first (1 thin, 2 fair, 3 bad). missed: which one he has no peg for, counting from 0. wall: how many of the newest show in the wall; tube: how many of the oldest are in the glass tube. puzzles.test.js checks there is one way to fit them and one right peg: change these and run it. slide: how low and high the tube goes. lies: where the tube is, down the first burrow. tin: where the pegs are, at camp two: along, off, turned; tinReach: how near. range: how far the counting carries; says: how near he says something about it; gain: how loud; silence, gap: seconds after the last number, and between two; one: which recording is the number one. ends: once it is right, seconds of nothing before the tune, seconds until it is over, and how loud the tune is. tune is the true one. face, rail, clamp, board: where those are in the room.",
+    "x": -760,
+    "off": -6.3,
+    "nth": 4,
+    "bare": 0,
+    "depth": 14,
+    "room": [
+      2.75,
+      1.45,
+      2.6
+    ],
+    "sunk": 0.78,
+    "walk": [
+      1.55,
+      1.35
+    ],
+    "stands": 0.75,
+    "outside": 2.2,
+    "near": 2.9,
+    "solid": [
+      [
+        -1.35,
+        0.55,
+        0.25
+      ]
+    ],
+    "low": 0.12,
+    "dark": 0.35,
+    "power": 1.25,
+    "reach": 7,
+    "back": 30,
+    "fires": [
+      1,
+      3,
+      1,
+      1,
+      3,
+      2,
+      2,
+      1,
+      2,
+      1,
+      2,
+      3,
+      3,
+      1
+    ],
+    "missed": 1,
+    "wall": 10,
+    "tube": 8,
+    "slide": [
+      2,
+      9
+    ],
+    "lies": [
+      1.25,
+      0.5,
+      -1.0
+    ],
+    "tin": [
+      -737,
+      2.7,
+      3.5
+    ],
+    "range": 34,
+    "says": 12,
+    "gain": 0.62,
+    "silence": 5,
+    "gap": 0.12,
+    "one": 12,
+    "ends": [
+      2.6,
+      8.5,
+      0.55
+    ],
+    "tune": [
+      2,
+      4,
+      3,
+      0
+    ],
+    "face": {
+      "x": -0.12,
+      "z": -1.72,
+      "low": 0.72
+    },
+    "rail": [
+      0.31,
+      0.3
+    ],
+    "clamp": [
+      0.98,
+      0.16
+    ],
+    "board": [
+      -1.55,
+      1.12,
+      -1.0,
+      0.85
+    ],
+    "tinReach": 3.0
   }
 }

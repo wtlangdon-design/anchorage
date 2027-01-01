@@ -11,10 +11,10 @@
 // the fourth thing to write (homeward.js): S.did.waited.
 //
 // Words: story.last. Numbers: config.last. Nothing here draws from the world's random numbers.
-import { laneCentre } from "../world/floor.js?v=60";
-import { did } from "./mirror.js?v=60";
-import { trail } from "./traces.js?v=60";
-import { rush, fresh } from "./clock.js?v=60";
+import { laneCentre } from "../world/floor.js?v=61";
+import { did } from "./mirror.js?v=61";
+import { trail } from "./traces.js?v=61";
+import { rush, fresh } from "./clock.js?v=61";
 
 let S, C, T, sound, say, file, story, crossing, home, stage = 0, t = 0, rest = 0, roar = null, said = {}, printed = false;
 const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };

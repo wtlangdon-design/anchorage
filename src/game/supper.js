@@ -16,10 +16,10 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=60";
-import { did } from "./mirror.js?v=60";
-import { write } from "../world/hand.js?v=60";
-import * as tent from "./tent.js?v=60";
+import { wear, stir } from "./worn.js?v=61";
+import { did } from "./mirror.js?v=61";
+import { write } from "../world/hand.js?v=61";
+import * as tent from "./tent.js?v=61";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, may = false, entered = 0, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = may = fitted = false; looks = 0; entered = 0; S.seat = null; S.sit = S.jolt = 0; }

@@ -7,7 +7,7 @@ import json,sys,os,subprocess,wave
 import numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 T='/tmp/tts/'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/audio/'); SR=24000
-A='Four hundred and twelve thousand, six hundred and '; UP=[A+n+'.' for n in ['eight','nine','ten','eleven','twelve','twelve','thirteen','fourteen','sixteen','seventeen','eighteen','nineteen']]; NEW=['One.','Two.','Three.','Four.','Five.','Six.','Seven.','Eight.']
+A='Four hundred and twelve thousand, six hundred and '; UP=[A+n+'.' for n in ['eight','nine','ten','eleven','twelve','twelve','thirteen','fourteen','sixteen','seventeen','eighteen','nineteen']]; NEW=['One.','Two.','Three.','Four.','Five.','Six.','Seven.','Eight.','Nine.','Ten.','Eleven.','Twelve.','Thirteen.','Fourteen.']
 ALL=UP+NEW
 if sys.argv[1]=='lines': json.dump([dict(out=T+f'u_{i:02d}',voice='am_michael',speed=.80,parts=[[p,.1]]) for i,p in enumerate(ALL)],open(T+'lines.json','w'))
 else:
