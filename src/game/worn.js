@@ -4,7 +4,7 @@
 // one, not from the first. So: a back that will not straighten, an arm that has gone on growing, a
 // head on the wrong way round, a helmet with no glass in it because there is nothing behind it to look
 // out. Nobody in the game says so. Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=59";
+import { did } from "./mirror.js?v=60";
 let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, brace, startle, say, T = null, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); }, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 

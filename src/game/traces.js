@@ -11,12 +11,13 @@
 // None of it is on the chart, the compass or the map. He has to notice.
 //
 // Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=59";
-import { cutout } from "../world/plants.js?v=59";
-import { laneCentre, surface } from "../world/floor.js?v=59";
-import { stalk } from "./gates.js?v=59";
+import { shadeLeft } from "../world/climate.js?v=60";
+import { wear, stir, groan } from "./worn.js?v=60";
+import { cutout } from "../world/plants.js?v=60";
+import { laneCentre, surface } from "../world/floor.js?v=60";
+import { stalk } from "./gates.js?v=60";
 
-import { before } from "./mirror.js?v=59";
+import { before } from "./mirror.js?v=60";
 let THREE, scene, S, C, T, sound, figure, brace, startle, file, list = [], el = null, queue = [], line = null;
 let men = [], groups = [], config_ = null, looking = 0;
 
@@ -174,7 +175,7 @@ const rising = [];
 // the words use the same marks (config.climate.feel). He says it once each time it happens, not over anything else.
 let heat = { level: 0, said: [0, 0], rest: 0 }, feel = null, tempAt = null;
 function warmth(dt){
-  if(!feel || !tempAt || !T.heat) return; const c = tempAt(S.px, S.t, S.shade), now = c > feel.hot ? 2 : c > feel.warm ? 1 : c < feel.cool ? 0 : Math.min(heat.level, 1); heat.rest -= dt; if(now < heat.level){ heat.level = now; return; }
+  if(!feel || !tempAt || !T.heat) return; const c = tempAt(S.px, S.t, shadeLeft(S.shade, S.px - S.front)), now = c > feel.hot ? 2 : c > feel.warm ? 1 : c < feel.cool ? 0 : Math.min(heat.level, 1); heat.rest -= dt; if(now < heat.level){ heat.level = now; return; }
   if(now === heat.level || heat.rest > 0 || line || queue.length || S.held || S.words || S.seat || S.quiet || S.ended) return;
   const l = T.heat[now === 2 ? "hot" : "warm"]; say([l[heat.said[now - 1]++ % l.length]]); heat.level = now; heat.rest = feel.rest;
 }

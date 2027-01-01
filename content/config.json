@@ -481,6 +481,11 @@
       "hot": 40,
       "cool": 24,
       "rest": 9
+    },
+    "flame": {
+      "_note": "Shade stops counting as the fire comes up: all of it at far metres from the flames, none at near.",
+      "near": 8,
+      "far": 70
     }
   },
   "player": {
@@ -2312,7 +2317,7 @@
     },
     "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #59 · somewhere with weather",
+  "buildStamp": "BUILD 12-31 #60 · somewhere with weather",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",

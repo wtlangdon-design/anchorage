@@ -9,6 +9,7 @@
 // The reference read a global S.t inside dawnX()/tempAt(); climate.js now takes
 // an explicit t, so callers here pass S.t.
 
+import { shadeLeft } from "../world/climate.js?v=60";
 let config, story, S, manifest, storyMod, dawnX, tempAt, lostAtT;
 let fpsEl = null;
 
@@ -133,7 +134,7 @@ export function updateGauges(){
 
 /* ---------- readouts ---------- */
 export function updateReadouts(gy){
-  const T = tempAt(S.px, S.t, S.shade), tv = document.getElementById("v-temp");
+  const T = tempAt(S.px, S.t, shadeLeft(S.shade, S.px - S.front)), tv = document.getElementById("v-temp");
   tv.textContent = `${T > 0 ? "+" : ""}${T.toFixed(0)} °C`;
   tv.style.color = T > config.climate.feel.hot ? "var(--bad)" : T > config.climate.feel.warm ? "var(--warn)" : T < -30 ? "#79A6D8" : "var(--ink)";   // config.climate.feel: he says something at the same two marks
   document.getElementById("v-elev").textContent = `${gy.toFixed(0)} m`;
@@ -141,7 +142,7 @@ export function updateReadouts(gy){
 
 /* ---------- heat overlay ---------- */
 export function updateHeat(){
-  const T = tempAt(S.px, S.t, S.shade);
+  const T = tempAt(S.px, S.t, shadeLeft(S.shade, S.px - S.front));
   document.getElementById("heat").style.opacity = T > 42 ? Math.min(.9, (T - 42) / 20) : 0;   // TODO(lead): heat overlay 42/.9/20 not in config
 }
 

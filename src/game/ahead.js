@@ -7,9 +7,9 @@
 // there already. NOTHING SAYS WHAT THAT MEANS. He says only whose writing it is.
 //
 // config.ahead says where, story.ahead what is on them. The last of the places is his own.
-import { laneCentre, surface } from "../world/floor.js?v=59";
-import { write } from "../world/hand.js?v=59";
-import { did } from "./mirror.js?v=59";
+import { laneCentre, surface } from "../world/floor.js?v=60";
+import { write } from "../world/hand.js?v=60";
+import { did } from "./mirror.js?v=60";
 
 let THREE, scene, S, C, T, say, file, showMsg, startle, sound, list = [], mine = 0, hung = null;
 export function initAhead(config, story, deps){ ({ THREE, scene, S, say, file, showMsg, startle, sound } = deps); C = config.ahead; T = story.ahead; mine = 0; hung = null; list = C ? C.notes.map((n, i) => ({ ...n, i, z: laneCentre(n.x) + n.off, read: false })) : []; }

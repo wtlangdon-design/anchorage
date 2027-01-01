@@ -1,8 +1,8 @@
-import { add as solid } from "./solid.js?v=59";
-import * as tex from "./textures.js?v=59";
-import * as plants from "./plants.js?v=59";
-import * as earth from "./floor.js?v=59";
-import { laneAt, baseAt as footing } from "./floor.js?v=59";
+import { add as solid } from "./solid.js?v=60";
+import * as tex from "./textures.js?v=60";
+import * as plants from "./plants.js?v=60";
+import * as earth from "./floor.js?v=60";
+import { laneAt, baseAt as footing } from "./floor.js?v=60";
 
 // world/jungle.js — what fills the trail.
 //

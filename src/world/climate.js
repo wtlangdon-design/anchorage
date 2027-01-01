@@ -12,7 +12,8 @@ export let LETHAL = 0, K = 0, DAWN_V = 0, DAWN0 = 0;
 let baseTemp = 0, nightSlope = 0, minTemp = 0, maxTemp = 0, lethalMargin = 0;
 let shadeRelief = 0;
 
-export function initClimate(c){
+let flame = null;
+export function initClimate(c){ flame = c.flame || null;
   LETHAL = c.lethal; K = c.k; DAWN_V = c.dawnVelocity; DAWN0 = c.dawn0;
   baseTemp = c.baseTemp; nightSlope = c.nightSlope;
   minTemp = c.minTemp; maxTemp = c.maxTemp; lethalMargin = c.lethalMargin;
@@ -34,6 +35,12 @@ export function tempAt(x, t, shade){
   const b = dawnX(t) - x;
   return b < 0 ? Math.max(minTemp, baseTemp + b * nightSlope)
                : Math.min(maxTemp, baseTemp + b * K * shaded(shade));
+}
+
+// Shade keeps the sun off. It does nothing about a fire, so the nearer the flames are the less of it is left
+// (behind: metres from him back to where they stand).
+export function shadeLeft(shade, behind){
+  return flame && Number.isFinite(behind) ? shade * Math.max(0, Math.min(1, (behind - flame.near) / (flame.far - flame.near))) : shade;
 }
 
 // When ground at x becomes lethal. Shaded ground heats more slowly, so it is lost
