@@ -28,6 +28,9 @@ Nobody says so and nobody in the crew works it out. The first burrow is `game/bu
 **What Ruiz was counting** (`game/pit.js`, a dug-out just before camp two, the fourth den): fires. Each leaves a line of ash in the ground, and he drove a peg for each, short or long to match: fourteen lines, thirteen pegs, and he could not find which he had missed.
 The wall only goes back ten; the rest is in a glass tube of earth down the first burrow, and the pegs are in a tin at camp two. The fire he has no peg for is the one he was in (the second, between day 41 when he had the tune right and day 129 when he did not), and his
 name is in the ash of it. Once it is right he counts all fourteen, the tune is heard once as it should be, and he stops for good. He never knew, and no caption says what it means. If `pit.fires` changes, `puzzles.test.js` says whether it can still be solved one way only.
+**Demir's chairs** (`game/chair.js`, behind a door in the bank at camp three, the fifth den): his notch kept moving because the chair was left above ground and burned. He thought one of the others was doing it, kept ten wrong chairs as evidence with a tag on each saying
+how many of four things were wrong, and shut an eleventh behind a second door that opens to whoever can tell it what his chair was like. It never changed, because it was under the ground, and he took that as proof. **That conclusion is wrong and nobody in the room says so.**
+None of the ten is right, and going with what most of them have does not open it (`puzzles.test.js`). Then he can leave the good chair in the dark or carry it up, where it will burn: nothing tells him it is a choice. If he carries it up somebody sits down in it while he is not looking, and the shelter's report says which he did.
 **Somebody has been leaving notes** (`game/ahead.js`): he thinks two people are ahead of him, one following the other, and wants to catch them up. It is him, every time. The last note is his own, and it is already on the nail. He says it is his writing and nothing says more.
 **Six photographs** of the crew (`game/faces.js`, `assets/faces`, `tools/faces`): he puts a name to each on the crew's page in the logbook, and they are fixed three at a time. The people have to look ordinary and likeable
 (Tyler on the first ones: "why do they all look insane?"); five have come back with one thing wrong and no caption ever says so. Okonkwo's was in the burrow, and is the only true one.
@@ -166,7 +169,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper pit road ahead faces surveys parting lamps crossing last worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper pit chair road ahead faces surveys parting lamps crossing last worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

@@ -2317,7 +2317,7 @@
     },
     "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #61 · one short",
+  "buildStamp": "BUILD 12-31 #62 · ten chairs",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -4078,5 +4078,236 @@
       0.85
     ],
     "tinReach": 3.0
+  },
+  "chair": {
+    "_note": "Demir's chairs (game/chair.js), behind a door in the bank at camp three: the numbers it shares with config.burrow mean the same there. right, chairs: a chair is four numbers: which leg the cuts are on (0 front left, 1 front right, 2 back left, 3 back right, looking at it), how many cuts less one, how many slats less two, and the top rail (0 flat, 1 round). The tags are worked out from these. puzzles.test.js checks there is one answer: change them and run it. dial: how he finds the dials. ring: where each chair stands. wall, board, behind, doorway: how far back things are. swings, opens: how far the door goes, and seconds. now: his chair as it is today, by the breakers (along, off, turned); puts: where the good one goes. reachNow: how near. carry: where it is while he has it (ahead, right, up, turned, tipped). waits, away, turned: seconds, metres, and how far he has to have turned away before anybody sits in it. sees, stays: how near he has to look from, and how many seconds it lasts. lift, look, tint: the one who sits. far: how far he can walk off with it before he puts it down, and drop: how far to the side.",
+    "x": -634,
+    "off": -4.5,
+    "nth": 5,
+    "bare": 0,
+    "depth": 14,
+    "room": [
+      3.55,
+      1.6,
+      3.6
+    ],
+    "sunk": 0.78,
+    "walk": [
+      1.95,
+      1.7
+    ],
+    "stands": 1.05,
+    "outside": 2.5,
+    "near": 2.9,
+    "solid": [
+      [
+        -2.35,
+        0.35,
+        0.33
+      ],
+      [
+        -2.2,
+        -0.28,
+        0.33
+      ],
+      [
+        -1.88,
+        -0.86,
+        0.33
+      ],
+      [
+        -1.43,
+        -1.33,
+        0.33
+      ],
+      [
+        -0.86,
+        -1.6,
+        0.33
+      ],
+      [
+        0.86,
+        -1.6,
+        0.33
+      ],
+      [
+        1.43,
+        -1.33,
+        0.33
+      ],
+      [
+        1.88,
+        -0.86,
+        0.33
+      ],
+      [
+        2.2,
+        -0.28,
+        0.33
+      ],
+      [
+        2.35,
+        0.35,
+        0.33
+      ]
+    ],
+    "low": 0.1,
+    "dark": 0.35,
+    "power": 2.3,
+    "reach": 8,
+    "back": 30,
+    "doorway": -0.55,
+    "right": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "chairs": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        2,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        1,
+        1
+      ]
+    ],
+    "dial": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ring": [
+      [
+        -2.35,
+        0.35
+      ],
+      [
+        -2.2,
+        -0.28
+      ],
+      [
+        -1.88,
+        -0.86
+      ],
+      [
+        -1.43,
+        -1.33
+      ],
+      [
+        -0.86,
+        -1.6
+      ],
+      [
+        0.86,
+        -1.6
+      ],
+      [
+        1.43,
+        -1.33
+      ],
+      [
+        1.88,
+        -0.86
+      ],
+      [
+        2.2,
+        -0.28
+      ],
+      [
+        2.35,
+        0.35
+      ]
+    ],
+    "wall": -2.05,
+    "board": [
+      -1.25,
+      1.52
+    ],
+    "behind": -2.62,
+    "swings": 1.75,
+    "opens": 2.6,
+    "now": [
+      -637,
+      2.5,
+      2.7
+    ],
+    "puts": [
+      -638.5,
+      2.15,
+      2.5
+    ],
+    "reachNow": 3.4,
+    "carry": [
+      1.0,
+      0.46,
+      -1.3,
+      0.5,
+      0.1
+    ],
+    "waits": 3,
+    "away": 6,
+    "turned": 0.1,
+    "sees": 8,
+    "stays": 5.5,
+    "lift": 0,
+    "look": 3,
+    "tint": "#c8cfc0",
+    "far": 16,
+    "drop": 1.5
   }
 }

@@ -1,8 +1,8 @@
-import { add as solid } from "./solid.js?v=61";
-import * as tex from "./textures.js?v=61";
-import * as plants from "./plants.js?v=61";
-import * as earth from "./floor.js?v=61";
-import { laneAt, baseAt as footing } from "./floor.js?v=61";
+import { add as solid } from "./solid.js?v=62";
+import * as tex from "./textures.js?v=62";
+import * as plants from "./plants.js?v=62";
+import * as earth from "./floor.js?v=62";
+import { laneAt, baseAt as footing } from "./floor.js?v=62";
 
 // world/jungle.js — what fills the trail.
 //
@@ -121,6 +121,7 @@ function collectClear(){
   const all = (o, r) => { for(const k in o || {}) if(o[k] && Number.isFinite(o[k].x) && Number.isFinite(o[k].z)) out.push([o[k].x, o[k].z, r]); };
   const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
   const B = config.burrow; if(B){ const l = laneAt(B.x, plan(B.x)).z; out.push([B.x, l + B.off, B.bare], [B.x, l + B.off * .5, 2.2]); }
+  const DC = config.chair; if(DC){ const l = laneAt(DC.x, plan(DC.x)).z, k = laneAt(DC.now[0], plan(DC.now[0])).z; out.push([DC.x, l + DC.off, 2.6], [DC.x, l + DC.off * .5, 1.9], [DC.now[0] + .4, k + DC.now[1] + .2, 2.1], [DC.puts[0], laneAt(DC.puts[0], plan(DC.puts[0])).z + DC.puts[1], 2.0]); }
   const P = config.pit; if(P){ const l = laneAt(P.x, plan(P.x)).z, k = laneAt(P.tin[0], plan(P.tin[0])).z; out.push([P.x, l + P.off, 2.6], [P.x, l + P.off * .5, 2.0], [P.tin[0], k + P.tin[1], 1.2]); }
   const W2 = config.last; if(W2){ const l = laneAt(W2.x, plan(W2.x)).z; out.push([W2.x, l + W2.off, W2.bare], [W2.x, l + W2.off * .5, 2.2]); }
   const W = config.sleeper; if(W){ const l = laneAt(W.x, plan(W.x)).z; out.push([W.x, l + W.off, W.bare], [W.x, l + W.off * .5, 2.2]); }

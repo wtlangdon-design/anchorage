@@ -851,7 +851,10 @@
         "lookedSeen": "I looked behind me {times}. One of those times there was somebody there.",
         "supper": "I sat down to supper with them. There was a place laid for me, and when it was my turn I knocked.",
         "miss_peg": "I put the wrong peg in Ruiz's wall {times}.",
-        "pit": "I found the fire Ruiz had missed, and he stopped counting."
+        "pit": "I found the fire Ruiz had missed, and he stopped counting.",
+        "miss_chair": "I showed Demir's door the wrong chair {times}.",
+        "gave": "I carried Demir's chair up to where the fire could get at it.",
+        "kept": "I found the only chair that was still right, and I left it in the dark."
       }
     },
     "report": {
@@ -1388,6 +1391,14 @@
           "text": "Ruiz was in the second one. He cut his name on that board a thousand days later and could not think which fire he had missed. So they do not know it has happened."
         },
         {
+          "needs": "Demir's chair",
+          "text": "Nobody was moving Demir's notch. The ten that went wrong had been left standing out, and the one that stayed right was under the ground. He had all of it in front of him, and he took it as proof against the other five."
+        },
+        {
+          "needs": "The eleventh chair",
+          "text": "I took the good one up to him. The next fire will have it, and it will come back wrong like the rest. I would do it again."
+        },
+        {
           "needs": "Camp two — Meridian, day 1,205",
           "text": "It leaves you alone if you keep ahead of the fire. That must be how Okonkwo passed herself on the trail. She had walked on, and it had kept one."
         },
@@ -1552,6 +1563,127 @@
     "log": "Fourteen fires",
     "logBody": "Ruiz had a peg for every fire but one, and he could not find which. It was the second. There was a name off a suit in the ash of it, and the name was his. He was still counting three years afterwards.",
     "hint": "Pick a peg, and a place for it along the beam."
+  },
+  "chair": {
+    "_note": "Demir's chairs (game/chair.js). now: his chair as it stands above the ground today. board, wall: what he wrote: words, how far down, how big; said and mine are the same read out. tag: what he says of each chair ({n} from numbers). dials: the four buttons, in order: leg, cuts, slats, rail. What Demir concluded is wrong, and nobody says so. Nothing tells the player that taking the chair is a choice.",
+    "promptNow": "look at the chair",
+    "now": [
+      "A chair, standing by itself. Every leg has a notch in it, and there are five legs."
+    ],
+    "promptDown": "go in",
+    "promptUp": "go out",
+    "logKind": "Trace",
+    "down": [
+      "Ten chairs, and they are all facing the door you came in by.",
+      "Each of them has a tag wired to the back."
+    ],
+    "promptChair": "look at the chair",
+    "tag": "The tag says {n}.",
+    "numbers": [
+      "none",
+      "one",
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten"
+    ],
+    "promptBoard": "read the board",
+    "board": [
+      [
+        "THESE WERE ALL MY CHAIR",
+        120,
+        70
+      ],
+      [
+        "SOMEBODY KEEPS CHANGING IT",
+        245,
+        62
+      ],
+      [
+        "I HAVE COUNTED ON EACH ONE",
+        395,
+        56
+      ],
+      [
+        "HOW MANY THINGS THEY GOT WRONG",
+        490,
+        50
+      ],
+      [
+        "Y. DEMIR",
+        610,
+        46
+      ]
+    ],
+    "said": [
+      "“These were all my chair. Somebody keeps changing it.”",
+      "“I have counted on each one how many things they got wrong. Y. Demir.”"
+    ],
+    "promptDoor": "look at the dials",
+    "title": "Demir's door",
+    "body": "Four wooden dials: a leg, some cuts, some slats, and a rail. It wants to be shown his chair, and none of these is right.",
+    "dials": [
+      "Another leg",
+      "More cuts",
+      "More slats",
+      "The top rail"
+    ],
+    "hint": "The tag is how many of the four are wrong. It does not say which.",
+    "some": "You have looked at {n} of the ten.",
+    "all": "The tag is how many of the four are wrong. It does not say which.",
+    "no": "The bar does not move.",
+    "go": "Try the door",
+    "leave": "Leave it",
+    "opens": [
+      "There is one more."
+    ],
+    "promptMine": "look at the chair",
+    "mine": [
+      "Three cuts, on the back leg. There is no tag on it.",
+      "“I cut this one the same as the rest. I brought it in here and shut the door.”",
+      "“Ten fires, and it has not changed. So it was one of them.”"
+    ],
+    "wall": [
+      [
+        "I CUT THIS ONE THE SAME AS THE REST",
+        120,
+        62
+      ],
+      [
+        "I BROUGHT IT IN HERE AND SHUT THE DOOR",
+        250,
+        58
+      ],
+      [
+        "TEN FIRES AND IT HAS NOT CHANGED",
+        420,
+        66
+      ],
+      [
+        "SO IT WAS ONE OF THEM",
+        600,
+        86
+      ]
+    ],
+    "promptWall": "read the wall",
+    "promptTake": "take his chair",
+    "take": [
+      "It weighs almost nothing."
+    ],
+    "promptPut": "stand it next to his",
+    "log": "Demir's chair",
+    "logBody": "Ten chairs with something wrong with each of them, and one behind a door that was still right after ten more fires. Demir thought that proved it was one of the others. He had them all down in there facing the way in, as if he was waiting for somebody to come and explain.",
+    "gaveLog": "The eleventh chair",
+    "gaveBody": "I carried Demir's chair up out of there and stood it on the ground.",
+    "promptAsh": "look at the chair",
+    "ash": [
+      "There is ash on the seat."
+    ]
   },
   "ahead": {
     "_note": "The notes (game/ahead.js), in one hand. lines is what is on the paper; says is what he says when he has read it. The last one is his own, and it is also what is on the nail when he goes to hang it up: the same words, and they have to stay the same as the first. Nothing explains it.",

@@ -14,11 +14,11 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { write } from "../world/hand.js?v=61";
-import { did } from "./mirror.js?v=61";
-import { surface } from "../world/floor.js?v=61";
-import { cutout } from "../world/plants.js?v=61";
-import { mats, add, V, creeper } from "./homeward.js?v=61";
+import { write } from "../world/hand.js?v=62";
+import { did } from "./mirror.js?v=62";
+import { surface } from "../world/floor.js?v=62";
+import { cutout } from "../world/plants.js?v=62";
+import { mats, add, V, creeper } from "./homeward.js?v=62";
 
 let THREE, scene, S, C, T, manifest, say, sound, finish, unearth, lid = null, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };

@@ -9,13 +9,13 @@
 // The room is built under the hole, config.burrow.depth metres down, and closed all round: floor() says what he is
 // standing on while he is in it (S.below), and main.js hands that to whatever asks for the ground.
 // Words: story.burrow. Numbers: config.burrow. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=61";
-import { mats, add, halo } from "./homeward.js?v=61";
-import { ask } from "../world/lamp.js?v=61";
-import { write } from "../world/hand.js?v=61";
-import * as solid from "../world/solid.js?v=61";
-import { stalk } from "./gates.js?v=61";
-import { did } from "./mirror.js?v=61";
+import { laneCentre, surface } from "../world/floor.js?v=62";
+import { mats, add, halo } from "./homeward.js?v=62";
+import { ask } from "../world/lamp.js?v=62";
+import { write } from "../world/hand.js?v=62";
+import * as solid from "../world/solid.js?v=62";
+import { stalk } from "./gates.js?v=62";
+import { did } from "./mirror.js?v=62";
 
 let THREE, scene, S, cam, G, sound, say, file, cloth = null, dens = [];
 const h = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 9.3) * 43758.5453; return v - Math.floor(v); };

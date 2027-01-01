@@ -14,10 +14,10 @@
 // WHAT IT MEANS. The fire he has no peg for is the one he was in. It was before the day he first got the tune wrong
 // (burrow.js: days 41 and 129). There is a name off a suit in that line of ash. He dug it up himself and never saw it,
 // and nobody says what it means. Words: story.pit. Numbers: config.pit. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=61";
-import { mats, add } from "./homeward.js?v=61";
-import { write } from "../world/hand.js?v=61";
-import { did } from "./mirror.js?v=61";
+import { laneCentre, surface } from "../world/floor.js?v=62";
+import { mats, add } from "./homeward.js?v=62";
+import { write } from "../world/hand.js?v=62";
+import { did } from "./mirror.js?v=62";
 
 let THREE, S, C, T, say, later, file, sound, showMsg, scene, room = null, tube = null, carried = null, leaning = null, rail = null, tag = null, pegs = [], list = [], loop = 0;
 let st = fresh();
