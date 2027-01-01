@@ -8,20 +8,21 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=58";
-import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=58";
-import { growth } from "./gates.js?v=58";
-import { ask } from "../world/lamp.js?v=58";
-import * as mirror from "./mirror.js?v=58";
-import { trail } from "./traces.js?v=58";
+import { laneCentre, surface } from "../world/floor.js?v=59";
+import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=59";
+import { growth } from "./gates.js?v=59";
+import { ask } from "../world/lamp.js?v=59";
+import * as mirror from "./mirror.js?v=59";
+import { trail } from "./traces.js?v=59";
 
+let heard = () => false, fleet = null;
 let fell = [], turn = null, finished = null, speak = null;
 let THREE, scene, S, renderer, C, T, LAST, figure, showMsg, toast, esc, play, sound, manifest, storyMod, ship = null, filed = false, seenName = false;
 const h = n => { const v = Math.sin(n * 127.1 + 9.2) * 43758.5453; return v - Math.floor(v); };
 
 export function initHomeward(config, story, deps){
-  ({ THREE, scene, S, renderer, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, finished, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
-  fell = []; S.report = null; filed = seenName = false; ship = { x: C.ship.x, z: laneCentre(C.ship.x) + C.ship.off };
+  ({ heard, THREE, scene, S, renderer, figure, showMsg, toast, esc, play, sound, manifest, storyMod, turn, finished, say: speak } = deps); C = config.homeward; T = story.homeward; LAST = config.shelter;
+  over = 0; said = null; fleet = story.fleetTransmission; fell = []; S.report = null; filed = seenName = false; ship = { x: C.ship.x, z: laneCentre(C.ship.x) + C.ship.off };
 }
 
 // The name on the hull is the one he gave it, one letter out. Never the first letter, or he
@@ -34,7 +35,12 @@ export function wrong(name, n = 1){
   for(const i of [...from(can.filter(vowel)), ...from(can.filter(i => !vowel(i)))].slice(0, n)){ const c = NEAR[s[i].toLowerCase()]; s[i] = s[i] === s[i].toUpperCase() ? c.toUpperCase() : c; }
   return s.join("");
 }
-const hull = () => wrong(S.ship, 1 + fell.length);
+let over = 0, said = null;       // how many times the fire has been over the ship while he was somewhere else (last.js)
+const hull = () => wrong(S.ship, 1 + fell.length + over);
+export const read = () => filed;
+export const shipAt = () => ship;
+export function burned(){ over++; if(seenName) seenName = "again"; }
+const weather = () => { const b = fleet && fleet.body; return b && heard() ? b[b.length - 1].replace(/<[^>]+>/g, "") : ""; };
 const fill = s => String(s).replace(/\{planet\}/g, () => esc(S.planet)).replace(/\{surveyor\}/g, () => esc(S.name)).replace(/\{ship\}/g, () => esc(S.ship)).replace(/\{wrong\}/g, () => esc(hull())).replace(/\{days\}/g, () => 88 * (3 + fell.length));
 
 /* ------------------------------------------------------------------ things --- */
@@ -107,18 +113,18 @@ const faces = (o, r) => { const dx = o.x - S.px, dz = o.z - S.pz, d = Math.hypot
 export function targetHome(){
   if(S.ended) return null;
   if(S.knowTruth && !filed && faces(LAST, C.shelter.reach)) return { k: "home", o: "file", label: T.promptFile };
-  if(faces(ship, C.ship.reach)) return seenName ? { k: "home", o: "board", label: T.promptBoard } : { k: "home", o: "name", label: T.promptName };
+  if(faces(ship, C.ship.reach)) return seenName === true ? { k: "home", o: "board", label: T.promptBoard } : { k: "home", o: "name", label: T.promptName };
   for(const o of fell) if(!o.read && faces(o, 3.2)) return { k: "home", o, label: T.promptSuit };
   return null;
 }
 export function doHome(what, say){
   if(what.x !== undefined){ what.read = true; if(sound) sound.cue("unease"); S.focusOn = C.ship.look; say(T.suitLines.map(fill)); S.log.push({ name: T.suitLog, kind: T.logKind, desc: fill(T.suitLines.join(" ")).replace(/<[^>]+>/g, " "), h: S.t / 60, x: what.x, z: what.z }); return; }
-  if(what === "name"){ seenName = true; S.focusOn = C.ship.look; if(sound) sound.cue("unease"); say(T.nameLines.map(fill)); S.log.push({ name: T.nameLog, kind: T.logKind, desc: fill(T.nameLines.join(" ")).replace(/<[^>]+>/g, " "), h: S.t / 60, x: ship.x, z: ship.z }); return; }
+  if(what === "name"){ const L = seenName === "again" ? T.nameAgain : T.nameLines; seenName = true; S.focusOn = C.ship.look; if(sound) sound.cue("unease"); say(L.map(fill)); S.log.push({ name: T.nameLog, kind: T.logKind, desc: fill(L.join(" ")).replace(/<[^>]+>/g, " "), h: S.t / 60, x: ship.x, z: ship.z }); return; }
   if(what === "file"){ filed = true; const F = T.file, way = k => F.ways[k === "left" ? "left" : "right"], other = k => F.ways[k === "left" ? "right" : "left"], turnings = s => s.replace("{his}", other(S.path)).replace("{mine}", way(S.path)), body = [...(S.knowTruth ? F.body : F.bodyShort), ...F.record.map(p => p.replace("{did}", () => mirror.lines().join(" ")).replace("{turning}", () => turnings(F.turning))), ...F.close], after = turnings(F.after); if(sound) sound.cue("unease");
     showMsg(`<div class="lab">${F.kicker}</div><h1>${fill(F.title)}</h1><h2>${fill(F.subtitle)}</h2>${body.map(p => `<p class="body">${fill(p)}</p>`).join("")}<div class="rule"></div><p class="body"><em>${fill(after)}</em></p><button id="hw-own">${F.button}</button>`);
-    document.getElementById("hw-own").onclick = () => write(S.px > ship.x - 30 ? depart : null);
+    document.getElementById("hw-own").onclick = () => { if(S.px > ship.x - 30) write(depart); else document.getElementById("msg").classList.remove("on"); };
     S.log.push({ name: fill(F.log), kind: T.logKind, desc: fill(body.join(" ") + " " + after).replace(/<[^>]+>/g, " "), h: S.t / 60, x: LAST.x, z: LAST.z }); return; }
-  if(what === "board"){ if(!filed) return doHome("file", say); if(!S.report) write(depart); else depart(); }
+  if(what === "board"){ if(!filed) return doHome("file", say); write(depart); }
 }
 // HE BURNS. There is no save point. The fire takes him, a turn of the planet goes by, and
 // somebody opens his eyes on the same ground, in new growth, beside an empty suit. It looks
@@ -135,14 +141,18 @@ export function fall(){
 export function write(then){
   if(S.ended || S.dead) return;
   if(!S.knowTruth && !then){ toast(T.notYet, 3500); return; }
-  const R = T.report, may = S.knowTruth ? ["clean", "caveat", "withdraw"] : ["clean"];
-  showMsg(`<h1>${R.title}</h1><h2>${fill(R.subtitle)}</h2><p class="body">${S.knowTruth ? R.body : R.bodyUnknowing}</p><p class="body" style="opacity:.75;font-size:14px">${R.carry}</p><div class="rule"></div>${may.map(k => `<button data-k="${k}"${k === "withdraw" ? ' class="danger"' : ""}>${R[k].option}</button>`).join("")}${S.knowTruth ? `<div class="hint">${R.hint}</div>` : ""}`);
+  const R = T.report, under = S.knowTruth && S.did && S.did.waited, W = weather(), may = S.knowTruth ? ["clean", "caveat", "withdraw", ...(under ? ["under"] : [])] : ["clean"], body = S.knowTruth ? [...(W ? R.body.map(p => p.replace("{weather}", () => W)) : R.bodyShort), ...(under ? [R.bodyUnder] : [])] : [R.bodyUnknowing];
+  showMsg(`<h1>${R.title}</h1><h2>${fill(R.subtitle)}</h2>${body.map(p => `<p class="body">${p}</p>`).join("")}<p class="body" style="opacity:.75;font-size:14px">${R.carry}</p><div class="rule"></div>${may.map(k => `<button data-k="${k}"${k === "withdraw" ? ' class="danger"' : ""}>${R[k].option}</button>`).join("")}${S.knowTruth ? `<div class="hint">${R.hint}</div>` : ""}`);
   document.querySelectorAll("#msheet button[data-k]").forEach(b => { b.onclick = () => { S.report = b.dataset.k; document.getElementById("msg").classList.remove("on"); S.log = S.log.filter(l => l.kind !== R.logKind); S.log.push({ name: fill(R.logName), kind: R.logKind, desc: R[S.report].entry, h: S.t / 60 }); if(then) then(); else toast(T.written, 4500); }; });
 }
 function depart(){
-  S.ended = true; mirror.keep(); if(finished) finished(); const D = T.departure, shots = D.shots.map(s => Object.assign({}, s, { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
-  if(sound) sound.cue("grave"); play(shots, card, true);
+  S.ended = true; mirror.keep(); if(finished) finished(); const D = T.departure, waited = !!(S.did && S.did.waited), shots = D.shots.filter(s => !(s.if && !waited) && !(s.unless && waited)).map(s => Object.assign({}, s, s.them ? them(D, s) : { caption: s.caption === "{report}" ? T.report[S.report].leaving : [].concat(s.caption || []).map(fill) }));
+  if(sound) sound.cue("grave"); play(shots, () => { if(said) said.stop(); said = null; card(); }, true);
 }
+// The one he is doing it for, asleep. If he has heard the message he hears it again, every word as it was; and then
+// what he has decided, which they do not know
+function them(D, s){ const W = T.report[S.report].them, F = heard() && fleet && sound && sound.voiceOver ? fleet.body : null; if(!F) return { seconds: D.themShort, caption: W };
+  return { seconds: s.seconds, caption: [...F, W], at: [...D.themSays, D.themAt], on: () => { sound.voiceOver("fleet").then(v => { said = v; }).catch(() => {}); } }; }
 function card(){
   const E = T.end, done = manifest.list().filter(c => c.done), mine = done.filter(c => c.by === "you").length;
   showMsg(`<div class="lab">${E.kicker}</div><h1>${fill("{planet}")}</h1><h2>${fill(E.subtitle)}</h2><p class="body">${T.report[S.report].entry}</p><p class="body" style="font-size:14px;opacity:.8">${E.findings.replace("{count}", done.length).replace("{mine}", mine)}<br>${E.crew.replace("{known}", storyMod.lockedCount())}${S.knowTruth ? "" : "<br>" + E.missed}</p><div class="rule"></div><p class="body"><em>${E.last}</em></p><button onclick="location.reload()">${E.button}</button>`);
@@ -156,5 +166,5 @@ export function updateHomeward(dt){
 }
 
 // for game/save.js
-export const memo = () => ({ fell: fell.map(o => [o.x, o.z, o.read]), filed, seenName });
-export function recall(o){ fell = o.fell.map(([x, z, read]) => ({ x, z, read })); if(M) fell.forEach(q => laySuit({ x: q.x, pose: "stand", turn: C.fallen.turn, lift: C.fallen.lift }, q.z)); filed = o.filed; seenName = o.seenName; }
+export const memo = () => ({ over, fell: fell.map(o => [o.x, o.z, o.read]), filed, seenName });
+export function recall(o){ fell = o.fell.map(([x, z, read]) => ({ x, z, read })); if(M) fell.forEach(q => laySuit({ x: q.x, pose: "stand", turn: C.fallen.turn, lift: C.fallen.lift }, q.z)); filed = o.filed; seenName = o.seenName; over = o.over || 0; }

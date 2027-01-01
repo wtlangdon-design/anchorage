@@ -23,8 +23,8 @@
 // the frame is taken and the world is not simulated. Everything built here is thrown away
 // when the game starts.
 
-import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=58";
-import { grime } from "../player/grime.js?v=58";
+import { buildCraft, paintName, hullSkin, surroundings, PORTS, radiusAt } from "./craft.js?v=59";
+import { grime } from "../player/grime.js?v=59";
 let THREE, draw, renderer, tex, story, O;
 let cam = null, built = {}, el = null;
 let film = null;      // { shots, i, t, done }
@@ -76,12 +76,13 @@ function next(){
   if(film.i >= film.shots.length){ finish(); return; }
   const s = film.shots[film.i];
   el.cap.classList.remove("on");
-  film.line = -1;
+  film.line = -1; if(s.on) s.on();
 }
 // A caption is one line, or a list of lines that share the shot between them. Each comes
 // up a moment after its turn begins and is gone before the next.
 function captions(s){
   const lines = [].concat(s.caption || []); if(!lines.length) return;
+  if(s.at && s.at.length === lines.length && s.shot !== "world"){ let i = -1; while(i + 1 < lines.length && film.t >= s.at[i + 1]) i++; const on = i >= 0 && (i === lines.length - 1 || film.t < s.at[i + 1] - .5); if(on && film.line !== i){ film.line = i; el.cap.innerHTML = lines[i]; } el.cap.classList.toggle("on", on); return; }       // timed to a voice
   const each = s.seconds / lines.length, i = Math.min(lines.length - 1, Math.floor(film.t / each)), t = film.t - i * each, lead = O.captionDelayMs / 1000;
   const on = t > lead && (i === lines.length - 1 || t < each - lead);
   if(on && film.line !== i){ film.line = i; el.cap.innerHTML = lines[i]; }

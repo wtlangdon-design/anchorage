@@ -8,12 +8,12 @@
 // He cannot die here and nothing takes the camera from him. It waits, a while, for him to look.
 // The burn he can die of (game/clock.js) is held off until it is over. WHERE and how long is
 // config.crossing; the words are story.crossing. Nothing here draws from the world's random numbers.
-import { wear, stir, groan } from "./worn.js?v=58";
-import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=58";
+import { wear, stir, groan } from "./worn.js?v=59";
+import { laneCentre, surface, setGrow, setBare } from "../world/floor.js?v=59";
 
 let S, C, T, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen, man = null, stage = 0, t = 0, front = 0, r = 0, at = [0, 0], roar = null, seen = 0, stood = 0, told = false, rang = 0;
 const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
-export function initCrossing(config, story, deps){ ({ S, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen } = deps); C = config.crossing; T = story.crossing; stage = 0; t = r = seen = stood = rang = 0; told = false; man = null; roar = null; S.quiet = 0; }
+export function initCrossing(config, story, deps){ ({ S, fire, sound, say, file, scene, figure, crumble, gather, refresh, ashen } = deps); C = config.crossing; T = story.crossing; stage = 0; t = r = seen = stood = rang = 0; told = second = false; man = null; roar = null; S.quiet = 0; }
 export function buildCrossing(){ if(!C || typeof document === "undefined" || !figure) return; man = figure({ pose: "stand", ruin: true }); man.visible = false; scene.add(man); wear(man, C.look); }
 
 // from the edge until the green is back
@@ -22,6 +22,10 @@ export const hold = () => active() || stage === 0 && S.px > C.lip - 20 ? S.px - 
 export const ash = () => stage === 2 && t > 2 || stage === 3;
 const looking = (x, z, k) => { const dx = x - S.px, dz = z - S.pz, d = Math.hypot(dx, dz) || 1; return (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d > k; };
 function to(n){ stage = n; t = 0; }
+
+// it has gone over him again, and he was not here (last.js): nothing in every direction, and then all of it back. Nobody comes back with it
+let second = false;
+export function again(){ second = told = true; man = null; if(roar) roar.stop(); roar = null; stage = 3; t = 4; front = S.px + 80; ashen(true); }
 
 // for the picture-taking tools: go to a moment and stay there
 export const probe = { still: false, go(n, at_, r_ = 0){ stage = n; t = at_; r = r_; at = [S.px, S.pz]; } };
@@ -42,7 +46,7 @@ export function updateCrossing(dt){
   S.quiet = Math.max(0, .8 - t * .03); front = Math.max(front, S.px + 80); r = .9 * t + C.quicken * t * t; if(sound && t > rang){ rang += .5 + .4 * Math.sin(t * 5.1) ** 2; sound.sprout(.5 * (1 - t / 60)); }
   if(man && man.state === "ground" && r > C.man - 1.5){ man.state = "coming"; gather(man, C.gather, () => { man.visible = true; man.state = "stands"; if(sound){ sound.cue("figure"); groan(C.look, 8, 0); } }); }
   if(man && man.state === "stands"){ stood += dt; stir(man, dt, S.px - man.position.x, S.pz - man.position.z); const p = man.position, d = Math.hypot(p.x - S.px, p.z - S.pz); if(looking(p.x, p.z, .95)){ seen += dt; S.focusOn = .3; } if(seen > 1.6 || d < 3 || stood > 16){ man.state = "gone"; crumble(man); } }
-  if(r > C.reach && (!man || man.state === "gone" || man.state === "ground")){ end(); say(T.back); if(file) file(T.log, T.logKind, T.logBody, at[0], at[1]); }
+  if(r > C.reach && (!man || man.state === "gone" || man.state === "ground")){ end(); if(second) return; say(T.back); if(file) file(T.log, T.logKind, T.logBody, at[0], at[1]); }
 }
 function end(){ stage = 5; S.quiet = 0; setGrow(0, 0, 0); setBare(0); refresh(); if(roar) roar.stop(); roar = null; }
 

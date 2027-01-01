@@ -6,7 +6,7 @@
 //
 // Places on the canvas are one number, s, in metres round the tent from the middle of the doorway. The
 // shadows are the real shapes of the crew, taken once from their bodies. Numbers: config.supper.tent.
-import { ask } from "../world/lamp.js?v=58";
+import { ask } from "../world/lamp.js?v=59";
 let THREE, S, C, scene, renderer, sound, g = null, inner = null, flap = null, glow = null, lampAt = null, light = null, key = null, sheet = null, cells = 0;
 export const lamp = { charge: .85, shown: .85, held: true, winding: 0 };
 export const shades = Array.from({ length: 5 }, () => ({ s: 0, cell: 0, front: 0, power: 0, want: 0, near: 0, go: 0, step: 0, size: 1 }));

@@ -1,6 +1,6 @@
 // game/discs.js — where the voices are lying. config.json discs says where; the words are the
 // ones story.json already had (a camp's log, or the message from the fleet). Not on any map.
-import { laneCentre, surface } from "../world/floor.js?v=58";
+import { laneCentre, surface } from "../world/floor.js?v=59";
 let THREE, scene, S, C, story, playDisc, file, sound, list = [], label = null;
 
 export function initDiscs(config, st, deps){
@@ -46,6 +46,7 @@ export function updateDiscs(dt){ t += dt;
   if(label && S.started && S.name && label.name !== S.name){ label.name = S.name; const q = label.nc.getContext("2d"), n = S.name.toUpperCase(); q.clearRect(0, 0, 512, 192); q.fillStyle = "rgba(24,26,28,.9)"; q.textAlign = "center"; let z = 92; do { q.font = `700 ${z}px "Courier New",monospace`; z -= 4; } while(q.measureText(n).width > 480 && z > 22); q.fillText(n, 256, 100); q.font = '600 34px "Courier New",monospace'; q.fillText("CS 4  ·  ANCHORAGE", 256, 156); label.nt.needsUpdate = true; }
   for(const d of list) if(d.spark){ const k = d.read ? 0 : d.kind === "capsule" ? (t % 2.2 < .22 ? 1 : .05) : Math.pow(Math.max(0, Math.sin(t * 1.3 + d.x)), 6); d.spark.material.opacity += (k - d.spark.material.opacity) * Math.min(1, dt * 14); } }
 
+export const heard = id => list.some(d => d.id === id && d.read);
 // for game/save.js
 export const memo = () => list.filter(d => d.read).map(d => d.id);
 export function recall(l){ list.forEach(d => { d.read = l.includes(d.id); }); }

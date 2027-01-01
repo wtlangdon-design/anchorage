@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=58";
+import * as slide from "./slide.js?v=59";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -140,7 +140,7 @@ export function updateCamera(dt){
   const gy=heightAt(S.px,S.pz);
   getPlayer().visible=false;
   const k=Math.min(1,S.speed/config.gait.speedNormaliser);
-  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight-slide.drop()*config.player.slide.sit-(S.sit||0)*config.player.seat.drop-(S.below?config.burrow.low:0)+Math.sin(S.bob)*.035*k,S.pz);
+  cam.position.set(S.px+Math.cos(S.bob*.5)*.02*k,gy+camCfg.firstPersonEyeHeight-slide.drop()*config.player.slide.sit-(S.sit||0)*config.player.seat.drop-(S.below?(S.below===3?config.last.low:config.burrow.low):0)+Math.sin(S.bob)*.035*k,S.pz);
   // close in against a bank the ground that is drawn stands higher than the ground he is on,
   // and his eyes must never go under it
   if(drawn) cam.position.y=Math.max(cam.position.y,drawn(S.px,S.pz)+camCfg.clear);

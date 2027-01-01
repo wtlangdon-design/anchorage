@@ -13,10 +13,10 @@
 // behind him, at both ends. S.path remembers which, and the traces do the rest.
 //
 // Nothing here draws from the world's random numbers.
-import { cutout } from "../world/plants.js?v=58";
-import { did } from "./mirror.js?v=58";
-import { laneCentre, surface } from "../world/floor.js?v=58";
-import { pathPlan } from "../world/terrain.js?v=58";
+import { cutout } from "../world/plants.js?v=59";
+import { did } from "./mirror.js?v=59";
+import { laneCentre, surface } from "../world/floor.js?v=59";
+import { pathPlan } from "../world/terrain.js?v=59";
 
 export const stalk = i => 2.35 - i * .42;      // the deeper the note, the taller it stands
 

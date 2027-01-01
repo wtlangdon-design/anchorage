@@ -7,8 +7,8 @@
 // down to supper until he has it), and five photographs, of the others, as they really looked.
 //
 // He is not told that she is real. There is no ash on her, and he can see that. Words: story.sleeper. Numbers: config.sleeper.
-import { mats, add } from "./homeward.js?v=58";
-import { write } from "../world/hand.js?v=58";
+import { mats, add } from "./homeward.js?v=59";
+import { write } from "../world/hand.js?v=59";
 
 let THREE, S, C, T, say, file, marker, faces, figure, sound, her = null, key = null, five = null, room = null, took = false;
 export function initSleeper(config, story, deps){ ({ THREE, S, say, file, marker, faces, figure, sound } = deps); C = config.sleeper; T = story.sleeper; S.key = false; took = false; her = key = five = room = null; return { C, T, dress, things }; }

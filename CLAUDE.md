@@ -75,6 +75,11 @@ Twice he stops and writes down what he makes of it (`game/notes.js`): the second
 **On a computer** left and right turn him, and whatever E would look at can be clicked where it stands (`ui/click.js`). The tags, switches and wheels in camps two, three and four are worked by hand in the world; the page E opens is the other way to do the same thing, and both use one state.
 Anything the crew wrote in the world is in a hand (`world/hand.js`), never a typeface.
 
+**The ending is about one person** (build 59). The report is written on the ship, not at the shelter, and asks whether he would bring *them* here: whoever recorded the message, whose last line is read out of
+`fleetTransmission`, never written out again. Once he has read the other file the fire comes in earnest (`game/last.js`, `clock.rush`), a little faster than a walk. He can make it to the ship, or go down a third burrow and lie
+still beside what is down there while it goes over (`S.did.waited`). When he comes up it has all burned, it grows back, the ship's name has another letter wrong, and there are fresh prints going to it. Only then is there a
+fourth thing to write: bring them, and go under when it burns. The message plays again over the pod as he leaves, and what is said after it is the choice. If he went under there are two suits on the hooks. **Nobody says who the other one is.**
+
 There are to be **four planets**, each with its own mystery and its own ending. What joins them: when he
 leaves this one, the other him may have come along.
 
@@ -158,7 +163,7 @@ src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
   world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper road ahead faces surveys parting lamps crossing worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper road ahead faces surveys parting lamps crossing last worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

@@ -16,8 +16,8 @@
 //  3. IT KNOWS WHAT HE KNOWS. Things are drawn because they are in his logbook, never because
 //     they are in the world. There is one exception, and he did not draw it: see theOther().
 
-import { LETHAL, K } from "../world/climate.js?v=58";
-import { hash2 } from "../world/textures.js?v=58";
+import { LETHAL, K } from "../world/climate.js?v=59";
+import { hash2 } from "../world/textures.js?v=59";
 
 let config, story, S, manifest, storyMod, heightAt, dawnX, lane, plan, puddles;
 let CELL, LX, LZ, GWX, GWZ;

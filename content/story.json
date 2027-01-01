@@ -767,7 +767,7 @@
     ]
   },
   "homeward": {
-    "_note": "The end of the first world (game/homeward.js). {planet}, {surveyor} and {ship} are what the player typed; {wrong} is the ship's name with one letter out. file is the report already on the terminal in the shelter. report is his own: he writes it and carries it, nothing is sent until the fourth world. departure is a film, like the opening; back plays a shot in reverse; {report} becomes the line for what he wrote. {days} is three turns of the planet, and one more for every time he has burned. fall is what happens when he does. burn sets fire to the trail; wake is somebody opening their eyes. file.did is what the player really did: only the lines that are true of him are used, and the report strings them together at {did}. {times} is once, twice, and so on. ways are the two paths; {his} is the one the player did not take.",
+    "_note": "The end of the first world (game/homeward.js). {planet}, {surveyor} and {ship} are what the player typed; {wrong} is the ship's name with one letter out. file is the report already on the terminal in the shelter. report is his own: he writes it and carries it, nothing is sent until the fourth world. departure is a film, like the opening; back plays a shot in reverse; {report} becomes the line for what he wrote. {days} is three turns of the planet, and one more for every time he has burned. fall is what happens when he does. burn sets fire to the trail; wake is somebody opening their eyes. file.did is what the player really did: only the lines that are true of him are used, and the report strings them together at {did}. {times} is once, twice, and so on. ways are the two paths; {his} is the one the player did not take. nameAgain is for when the fire has been over the ship since he last read the name. {weather} is the last thing in the message from the fleet, and is taken from there. they are the pod, and what is said over it for each of the things he can write; the message plays first if he has heard it. hooks and signalUnder are for when he went under the fire.",
     "logKind": "Yours",
     "notYet": "You have not seen enough to put your name to it.",
     "written": "Written. Nothing is sent yet.",
@@ -790,7 +790,7 @@
         "It will hold forty thousand people. It will be kind to them for about thirty years."
       ],
       "after": "You named this world today. You went {mine}.",
-      "button": "Write your own",
+      "button": "Close it",
       "bodyShort": [
         "The world is good. I have walked it end to end and I would put my name to that."
       ],
@@ -853,34 +853,55 @@
       }
     },
     "report": {
-      "title": "What do you write?",
+      "title": "Would you bring them here?",
       "subtitle": "{planet} · your report",
-      "body": "Your findings say the world is good, and they are not wrong. Lindqvist's medical series says it will take your people apart over thirty years and they will not notice it happening.",
+      "body": [
+        "“{weather}” There is weather here.",
+        "Nobody is lost on this world. Whoever burns is there again when the green comes back. They do not know it, and there is a little less of them every time. You could have the person who said that to you for ever.",
+        "There are forty thousand others asleep out there. You are only thinking about one."
+      ],
       "bodyUnknowing": "Your findings say the world is good. Nothing you have read says otherwise.",
       "carry": "The ship can send once. There are three more worlds to see first, so this goes with you, not ahead of you.",
       "hint": "Lindqvist chose the third one.",
       "logKind": "Your report",
       "logName": "{planet}",
       "clean": {
-        "option": "The world is good",
-        "entry": "The world is good.",
+        "option": "Bring them here",
+        "entry": "The world is good. Bring them here.",
         "leaving": [
-          "Your report says the world is good. It does not say anything else."
-        ]
+          "Your report says to bring them here. It does not say anything else."
+        ],
+        "them": "You will have them for ever."
       },
       "caveat": {
-        "option": "Good, and what it costs",
-        "entry": "The world is good, and it will cost them something slow. The physician's series is attached.",
+        "option": "Bring them, and tell them what it does",
+        "entry": "The world is good. Bring them, and tell them first what it does to people.",
         "leaving": [
-          "Your report says the world is good, and what it costs."
-        ]
+          "Your report says to bring them, and to tell them first."
+        ],
+        "them": "You will tell them what it does. They will look at you, and ask how you know."
       },
       "withdraw": {
-        "option": "Do not come here",
-        "entry": "Do not come here.",
+        "option": "Do not bring them here",
+        "entry": "Do not bring them here.",
         "leaving": [
           "Your report says not to come. You are the second person to write that here."
-        ]
+        ],
+        "them": "You will find them somewhere else."
+      },
+      "bodyShort": [
+        "Nobody is lost on this world. Whoever burns is there again when the green comes back. They do not know it, and there is a little less of them every time.",
+        "There are forty thousand people asleep out there. You are only thinking about one."
+      ],
+      "bodyUnder": "And there is the dark, where nothing burns and nothing has to be put back. The one person here who could not sleep went down there, and slept.",
+      "under": {
+        "option": "Bring them, and go under when it burns",
+        "entry": "The world is good. Bring them. When the fire comes nobody is to be above the ground. Go down where it is dark, and sleep, and come up when it is green. Adaeze Okonkwo found that out, and nobody wrote it down.",
+        "leaving": [
+          "Your report says to bring them, and where to be when the fire comes.",
+          "It has Okonkwo's name on it."
+        ],
+        "them": "It will be dark, and they will be asleep, and so will you, and it will go over."
       }
     },
     "departure": {
@@ -903,7 +924,8 @@
             0
           ],
           "seconds": 19,
-          "burn": true
+          "burn": true,
+          "unless": "waited"
         },
         {
           "shot": "planet",
@@ -912,11 +934,27 @@
           "caption": "{report}"
         },
         {
+          "shot": "pod",
+          "them": true,
+          "seconds": 34
+        },
+        {
           "shot": "cockpit",
           "seconds": 15,
           "caption": [
             "There is a signal from the next world.",
             "It is your voice. It is answering a question you have not asked."
+          ],
+          "unless": "waited"
+        },
+        {
+          "shot": "cockpit",
+          "if": "waited",
+          "seconds": 24,
+          "caption": [
+            "There is a signal from the next world.",
+            "It is your voice. It is answering a question you have not asked.",
+            "There are two suits on the hooks. You brought one."
           ]
         },
         {
@@ -937,8 +975,16 @@
           "caption": [
             "",
             "Yesterday this was ash. Everything here came up overnight."
-          ]
+          ],
+          "unless": "waited"
         }
+      ],
+      "themAt": 26.5,
+      "themShort": 9,
+      "themSays": [
+        0.95,
+        13.0,
+        18.47
       ]
     },
     "end": {
@@ -963,10 +1009,14 @@
       "lines": [
         "Yesterday this was ash. Everything here came up overnight."
       ]
-    }
+    },
+    "nameAgain": [
+      "<em>{wrong}</em>",
+      "It was not spelled like that this morning."
+    ]
   },
   "_laterEndings": {
-    "_note": "Not used yet. Written for when the first world was the whole game; what became of the fleet belongs at the end of the fourth.",
+    "_note": "Not used yet. Written for when the first world was the whole game; what became of the fleet belongs at the end of the fourth. (31 December 2026: the third thing he can write is now about one person; see homeward.report.)",
     "clean": {
       "heading": "Recommendation transmitted",
       "body": [
@@ -1648,5 +1698,40 @@
         "“Hello?”"
       ]
     ]
+  },
+  "last": {
+    "_note": "The end of the trail (game/last.js). comes: when the fire does. close: when it is nearly on him. awake, breathes: down in the hole. slept: when it is over, if he has found where Okonkwo slept; isOver if he has not. green: when it has all grown back. Nothing says what the prints are.",
+    "comes": [
+      "“It's coming. It's coming fast.”"
+    ],
+    "close": [
+      "“Go. Go. Go.”"
+    ],
+    "awake": [
+      "It is awake. It has not moved."
+    ],
+    "breathes": [
+      "It breathes in."
+    ],
+    "slept": [
+      "“This is how she slept.”"
+    ],
+    "isOver": [
+      "“Is it over?”"
+    ],
+    "green": [
+      "“I'm still here.”"
+    ],
+    "log": "Under the fire",
+    "logKind": "Trace",
+    "logBody": "I went down, and it went over the top of us. The animal was awake the whole time and it never moved. When I came up there was nothing left of anything, and I had not been touched.",
+    "hole": {
+      "promptDown": "go down",
+      "promptUp": "climb out",
+      "promptBeast": "look closer",
+      "beast": [
+        "Another of them. It has not dug itself out of the way. It is only waiting."
+      ]
+    }
   }
 }

@@ -2312,7 +2312,7 @@
     },
     "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #58 · the dark",
+  "buildStamp": "BUILD 12-31 #59 · somewhere with weather",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3923,5 +3923,52 @@
       "dark": 0.74,
       "ring": 19
     }
+  },
+  "last": {
+    "_note": "The end of the trail (game/last.js), and a third burrow (the numbers it shares with config.burrow mean the same there). from: how far he has to have walked, once he has read the other file, before the fire comes. behind: how far behind him it is when it comes, and speed, metres a second (he walks at 4.2, so walking the whole way he is at the ship with time to read the name on it). rest: if it catches him, seconds before it comes again. heard, close: metres between them when it starts to be loud, and when he says so. loud. comes, over, done: seconds after he goes down before it is on top of them, before it has gone by, and before he can get up.",
+    "x": 1238,
+    "off": -5.4,
+    "bare": 3.6,
+    "depth": 14,
+    "room": [
+      2.3,
+      1.2,
+      2.2
+    ],
+    "sunk": 0.68,
+    "walk": [
+      1.4,
+      1.2
+    ],
+    "stands": 0.75,
+    "outside": 2.4,
+    "near": 2.5,
+    "beast": [
+      -0.75,
+      -0.95
+    ],
+    "faces": 0.35,
+    "keeps": 0.62,
+    "breath": 9,
+    "heard": 120,
+    "loud": 0.8,
+    "stare": [
+      2.1,
+      2.2
+    ],
+    "low": 0.55,
+    "dark": 0.3,
+    "power": 1.0,
+    "reach": 6,
+    "back": 30,
+    "from": 1213,
+    "close": 26,
+    "comes": 6,
+    "over": 21,
+    "done": 28,
+    "earshot": 7,
+    "behind": 92,
+    "speed": 4.6,
+    "rest": 45
   }
 }
