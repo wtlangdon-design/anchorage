@@ -14,68 +14,70 @@
 // Runtime draws (grass refills, the naming placeholder) come off the SAME stream,
 // so preserving the load order preserves them too.
 
-import { initNoise, rand, fbm } from "./world/noise.js?v=62";
-import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=62";
-import * as terrain from "./world/terrain.js?v=62";
-import * as sky from "./world/sky.js?v=62";
-import * as grass from "./world/grass.js?v=62";
-import * as plants from "./world/plants.js?v=62";
-import * as jungle from "./world/jungle.js?v=62";
-import * as minimap from "./ui/minimap.js?v=62";
-import * as floor from "./world/floor.js?v=62";
-import * as lens from "./world/lens.js?v=62";
-import * as opening from "./ui/opening.js?v=62";
-import * as debug from "./ui/debug.js?v=62";
-import * as fauna from "./world/fauna.js?v=62";
-import * as props from "./world/props.js?v=62";
-import * as sound from "./world/sound.js?v=62";
-import * as traces from "./game/traces.js?v=62";
-import * as gates from "./game/gates.js?v=62";
-import * as disc from "./ui/disc.js?v=62";
-import * as air from "./world/air.js?v=62";
-import * as fire from "./world/fire.js?v=62";
-import * as discs from "./game/discs.js?v=62";
-import * as homeward from "./game/homeward.js?v=62";
-import * as save from "./game/save.js?v=62";
-import * as camp from "./game/camp.js?v=62";
-import * as soft from "./world/soft.js?v=62";
-import * as slide from "./player/slide.js?v=62";
-import * as mirror from "./game/mirror.js?v=62";
-import * as crossing from "./game/crossing.js?v=62";
-import * as worn from "./game/worn.js?v=62";
-import * as notes from "./game/notes.js?v=62";
-import * as keysUi from "./ui/keys.js?v=62";
-import * as click from "./ui/click.js?v=62";
-import * as lamps from "./game/lamps.js?v=62";
-import * as surveys from "./game/surveys.js?v=62";
-import * as camps from "./game/camps.js?v=62";
-import * as supper from "./game/supper.js?v=62";
-import * as tent from "./game/tent.js?v=62";
-import * as burrow from "./game/burrow.js?v=62";
-import * as pit from "./game/pit.js?v=62";
-import * as chairs from "./game/chair.js?v=62";
-import * as last_ from "./game/last.js?v=62";
-import * as road from "./game/road.js?v=62";
-import * as sleeper from "./game/sleeper.js?v=62";
-import * as faces from "./game/faces.js?v=62";
-import * as ahead from "./game/ahead.js?v=62";
-import * as rocks from "./world/solid.js?v=62";
-import * as parting from "./game/parting.js?v=62";
-import * as lamp from "./world/lamp.js?v=62";
-import * as textures from "./world/textures.js?v=62";
-import { applyWorldScale } from "./world/scale.js?v=62";
-import { initGait, poseFor } from "./player/gait.js?v=62";
-import * as rig from "./player/rig.js?v=62";
-import * as controller from "./player/controller.js?v=62";
-import * as suit from "./player/suit.js?v=62";
-import * as clock from "./game/clock.js?v=62";
-import * as manifest from "./game/manifest.js?v=62";
-import * as story from "./game/story.js?v=62";
-import * as hud from "./ui/hud.js?v=62";
-import * as compass from "./ui/compass.js?v=62";
-import * as chart from "./ui/chart.js?v=62";
-import * as panels from "./ui/panels.js?v=62";
-import * as touch from "./ui/touch.js?v=62";
+import { initNoise, rand, fbm } from "./world/noise.js?v=63";
+import { initClimate, dawnX, tempAt, lostAtT } from "./world/climate.js?v=63";
+import * as terrain from "./world/terrain.js?v=63";
+import * as sky from "./world/sky.js?v=63";
+import * as grass from "./world/grass.js?v=63";
+import * as plants from "./world/plants.js?v=63";
+import * as jungle from "./world/jungle.js?v=63";
+import * as minimap from "./ui/minimap.js?v=63";
+import * as floor from "./world/floor.js?v=63";
+import * as lens from "./world/lens.js?v=63";
+import * as creatures from "./world/creatures.js?v=63";
+import * as opening from "./ui/opening.js?v=63";
+import * as debug from "./ui/debug.js?v=63";
+import * as fauna from "./world/fauna.js?v=63";
+import * as props from "./world/props.js?v=63";
+import * as sound from "./world/sound.js?v=63";
+import * as traces from "./game/traces.js?v=63";
+import * as gates from "./game/gates.js?v=63";
+import * as disc from "./ui/disc.js?v=63";
+import * as air from "./world/air.js?v=63";
+import * as fire from "./world/fire.js?v=63";
+import * as discs from "./game/discs.js?v=63";
+import * as homeward from "./game/homeward.js?v=63";
+import * as save from "./game/save.js?v=63";
+import * as camp from "./game/camp.js?v=63";
+import * as soft from "./world/soft.js?v=63";
+import * as slide from "./player/slide.js?v=63";
+import * as mirror from "./game/mirror.js?v=63";
+import * as crossing from "./game/crossing.js?v=63";
+import * as worn from "./game/worn.js?v=63";
+import * as notes from "./game/notes.js?v=63";
+import * as keysUi from "./ui/keys.js?v=63";
+import * as click from "./ui/click.js?v=63";
+import * as lamps from "./game/lamps.js?v=63";
+import * as surveys from "./game/surveys.js?v=63";
+import * as camps from "./game/camps.js?v=63";
+import * as supper from "./game/supper.js?v=63";
+import * as tent from "./game/tent.js?v=63";
+import * as burrow from "./game/burrow.js?v=63";
+import * as pit from "./game/pit.js?v=63";
+import * as shelter from "./game/shelter.js?v=63";
+import * as chairs from "./game/chair.js?v=63";
+import * as last_ from "./game/last.js?v=63";
+import * as road from "./game/road.js?v=63";
+import * as sleeper from "./game/sleeper.js?v=63";
+import * as faces from "./game/faces.js?v=63";
+import * as ahead from "./game/ahead.js?v=63";
+import * as rocks from "./world/solid.js?v=63";
+import * as parting from "./game/parting.js?v=63";
+import * as lamp from "./world/lamp.js?v=63";
+import * as textures from "./world/textures.js?v=63";
+import { applyWorldScale } from "./world/scale.js?v=63";
+import { initGait, poseFor } from "./player/gait.js?v=63";
+import * as rig from "./player/rig.js?v=63";
+import * as controller from "./player/controller.js?v=63";
+import * as suit from "./player/suit.js?v=63";
+import * as clock from "./game/clock.js?v=63";
+import * as manifest from "./game/manifest.js?v=63";
+import * as story from "./game/story.js?v=63";
+import * as hud from "./ui/hud.js?v=63";
+import * as compass from "./ui/compass.js?v=63";
+import * as chart from "./ui/chart.js?v=63";
+import * as panels from "./ui/panels.js?v=63";
+import * as touch from "./ui/touch.js?v=63";
 
 const THREE = window.THREE;
 
@@ -90,15 +92,15 @@ boot();
 async function boot() {
   if (!THREE) return; // the inline fallback in index.html already handled this
   [config, story_data] = await Promise.all([
-    fetch("content/config.json?v=62").then(r => r.json()),
-    fetch("content/story.json?v=62").then(r => r.json())
+    fetch("content/config.json?v=63").then(r => r.json()),
+    fetch("content/story.json?v=63").then(r => r.json())
   ]);
   // resize the world before anything reads a number out of the config. every
   // module below goes on reading plain values and never learns this happened.
   applyWorldScale(config);
   // ?look=old shows the picture as it was before build 38, to hold the two up side by side
   if (/[?&]look=old/.test(location.search)) { config.jungle.scans.on = false; config.soft.strength = 0; config.jungle.smoothEdges = false; config.lens.sharpen = 0; config.mobile.stillPixelRatio = config.mobile.maxPixelRatio; config.mobile.lensSamples = 2; }
-  await plants.loadPlants(THREE, config, "?v=" + String(config.buildStamp || "").replace(/\D+/g, ""));
+  await creatures.loadCreatures(THREE, "?v=" + String(config.buildStamp || "").replace(/\D+/g, "")); await plants.loadPlants(THREE, config, "?v=" + String(config.buildStamp || "").replace(/\D+/g, ""));
   init();
 }
 
@@ -219,7 +221,7 @@ function init() {
   sound.preload(["film", "canopy", "life", "water", ...config.audio.foot.samples]);
   opening.initOpening(config, story_data, { THREE, S, sound, renderer, tex: textures, draw: (sc, c) => lens.draw(sc, c, null) });
   notes.initNotes(config, story_data, { S, showMsg: panels.showMsg, file: story.file, crossed: () => crossing.memo().over, supper: supper.due });
-  save.initSave(config, { S, parts: { clock, manifest, story, gates, discs, traces, worn, notes, homeward, surveys, camps, supper, parting, camp, crossing, lamps, burrow, ahead, faces, sleeper, road, last: last_, pit, chairs } });
+  save.initSave(config, { S, parts: { clock, manifest, story, gates, discs, traces, worn, notes, homeward, surveys, camps, supper, parting, camp, crossing, lamps, burrow, ahead, faces, sleeper, road, last: last_, pit, chairs, shelter } });
   panels.initPanels(config, story_data, { faces,
     opening, saved: save,
     S, manifest, storyMod: story,
@@ -267,8 +269,8 @@ function init() {
   // point: a player who never reaches camp five must not end up with a running
   // clock and nothing to spend it on.
   // where there is something to work out, the fire hangs back until it is done
-  const working = () => { const l = [surveys.near(), camps.near(), crossing.hold(), burrow.near(), sleeper.near(), S.held || S.words ? S.px - config.camps_.hold.back : null].filter(v => v !== null); return l.length ? Math.min(...l) : null; };
-  clock.hold(() => { const w = working(); return Math.min(gates.hold(), w === null ? Infinity : w); }, () => working() === null ? 1 : config.climate.creepWorking);
+  const working = () => { const l = [surveys.near(), camps.near(), crossing.hold(), sleeper.near(), S.held || S.words ? S.px - config.camps_.hold.back : null].filter(v => v !== null); return l.length ? Math.min(...l) : null; };
+  clock.hold(() => { const w = working(); return Math.min(gates.hold(), w === null ? Infinity : w); }, () => working() === null ? shelter.haste() : config.climate.creepWorking);
   clock.onClockStart(() => manifest.grant());
   manifest.onGrant(() => hud.renderManifest());
 
@@ -357,13 +359,16 @@ function init() {
   homeward.buildHomeward();               // no draws
   camp.initCamp(config, story_data, { THREE, scene, S, sound, figure: opening.figure, file: story.file }); camp.buildCamp();     // no draws
   lamps.initLamps(config, { THREE, scene, S, sound }); lamps.buildLamps();     // no draws
-  crossing.initCrossing(config, story_data, { S, fire, sound, scene, figure: opening.figure, crumble: traces.crumble, gather: traces.gather, say: traces.sayNow, file: story.file, ashen: gone => { jungle.ashen(gone); grass.away(true); }, refresh: () => { grass.away(false); clock.fresh(); jungle.ashen(false, true); fire.clearAir(); } }); crossing.buildCrossing();     // no draws
+  crossing.initCrossing(config, story_data, { burn: () => homeward.fall(), S, fire, sound, scene, figure: opening.figure, crumble: traces.crumble, gather: traces.gather, say: traces.sayNow, file: story.file, ashen: gone => { jungle.ashen(gone); grass.away(true); }, refresh: () => { grass.away(false); clock.fresh(); jungle.ashen(false, true); fire.clearAir(); } }); crossing.buildCrossing();     // no draws
   surveys.initSurveys(config, story_data, { THREE, scene, S, manifest, sound, say: traces.sayNow, finish: panels.finishSurvey, unearth: story.unearth }); surveys.buildSurveys();                    // no draws
   tent.initTent(config, { THREE, S, scene, renderer, sound });
   supper.initSupper(config, story_data, { S, THREE, scene, surface: floor.surface, sound, say: traces.sayNow, figure: opening.figure, finish: camps.supperOver, reach: rig.reachOut, crumble: traces.crumble, file: story.file });
   camps.initCamps(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, showMsg: panels.showMsg, unlock: discs.unlock, rest: discs.rest, waiting: discs.targetDisc, cam }); camps.buildCamps();                       // no draws
   faces.initFaces(config, story_data, { THREE, scene, S, crew: story.crew, say: traces.sayNow, file: story.file, showMsg: panels.showMsg, sound, toast: hud.toast, tableAt: camp.tableAt });
-  burrow.initBurrow(config, story_data, { THREE, scene, S, cam, sound, say: traces.sayNow, file: story.file, more: [sleeper.initSleeper(config, story_data, { THREE, S, say: traces.sayNow, file: story.file, marker: () => story.marker("g1", S.px, S.pz, 2), faces, figure: opening.figure, sound }), last_.initLast(config, story_data, { S, sound, say: traces.sayNow, file: story.file, crossing, home: homeward }), pit.initPit(config, story_data, { THREE, scene, S, say: traces.sayNow, later: traces.say, file: story.file, sound, showMsg: panels.showMsg }), chairs.initChair(config, story_data, { THREE, scene, S, cam, say: traces.sayNow, file: story.file, sound, showMsg: panels.showMsg, figure: opening.figure })], first: pit.first }); burrow.buildBurrow();     // no draws
+  // the world from one place, once, into a picture: what he sees from inside a hole (game/burrow.js)
+  const glance = (c, rt) => { const mine = [rig.getHands(), rig.getPlayer()], was = mine.map(o => o.visible), e = renderer.toneMappingExposure; mine.forEach(o => { o.visible = false; }); renderer.toneMappingExposure = config.render.toneMappingExposure; renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null); renderer.toneMappingExposure = e; mine.forEach((o, i) => { o.visible = was[i]; }); };
+  burrow.initBurrow(config, story_data, { THREE, scene, S, cam, sound, draw: glance, say: traces.sayNow, file: story.file, more: [sleeper.initSleeper(config, story_data, { THREE, S, say: traces.sayNow, file: story.file, marker: () => story.marker("g1", S.px, S.pz, 2), faces, figure: opening.figure, sound }), last_.initLast(config, story_data, { S, sound, say: traces.sayNow, file: story.file, crossing, home: homeward }), pit.initPit(config, story_data, { THREE, scene, S, say: traces.sayNow, later: traces.say, file: story.file, sound, showMsg: panels.showMsg }), chairs.initChair(config, story_data, { THREE, scene, S, cam, say: traces.sayNow, file: story.file, sound, showMsg: panels.showMsg, figure: opening.figure }), { C: config.hollow, T: story_data.hollow, name: "hollow", things: seen => [[config.hollow.beast[0], config.hollow.beast[1], story_data.hollow.promptBeast, () => { seen.beast = 1; traces.sayNow(story_data.hollow.beast); }]] }], first: pit.first });
+  shelter.initShelter(config, story_data, { S, sound, say: traces.sayNow, file: story.file, burrow, crossing, home: homeward }); burrow.buildBurrow();     // no draws
   pit.buildPit(); chairs.buildChair(); faces.buildFaces(burrow.under());     // no draws
   road.initRoad(config, story_data, { THREE, scene, S, say: traces.sayNow, sound, over: supper.eaten }); road.buildRoad();     // no draws
   ahead.initAhead(config, story_data, { THREE, scene, S, sound, say: traces.sayNow, file: story.file, showMsg: panels.showMsg, startle: supper.startle }); ahead.buildAhead();     // no draws
@@ -461,7 +466,7 @@ function animate() {
     gates.updateGates(Math.min(.25, real));
     discs.updateDiscs(dt);
     homeward.updateHomeward(dt);
-    camp.updateCamp(dt); surveys.updateSurveys(dt); camps.updateCamps(dt); supper.updateSupper(Math.min(.25, real)); parting.updateParting(Math.min(.25, real)); burrow.updateBurrow(Math.min(.25, real)); road.updateRoad(Math.min(.25, real)); last_.updateLast(Math.min(.25, real)); pit.updatePit(Math.min(.25, real)); chairs.updateChair(Math.min(.25, real));
+    camp.updateCamp(dt); surveys.updateSurveys(dt); camps.updateCamps(dt); supper.updateSupper(Math.min(.25, real)); parting.updateParting(Math.min(.25, real)); burrow.updateBurrow(Math.min(.25, real)); road.updateRoad(Math.min(.25, real)); last_.updateLast(Math.min(.25, real)); pit.updatePit(Math.min(.25, real)); shelter.updateShelter(Math.min(.25, real)); chairs.updateChair(Math.min(.25, real));
     keysUi.updateKeys(real); worn.updateWorn(Math.min(.25, real)); notes.updateNotes(Math.min(.25, real)); mirror.updateMirror(Math.min(.25, real)); lamps.updateLamps(dt); crossing.updateCrossing(Math.min(.25, real));
     save.updateSave(Math.min(.25, real));
     manT += dt; if (manT > config.timing.manifestRefreshInterval) { manT = 0; hud.renderManifest(); } // ref 1149
@@ -516,7 +521,7 @@ function animate() {
   else if (!borrowed) { fire.approach(S.near || 0, S.front, cam.position.x, S.animT, sound); homeward.scorch(S.front); }
   // the herd's band is pinned to the dawn line (mission time, so it holds still
   // during the grace period); their gait is animation (wall clock, so they walk)
-  fauna.updateStriders(S.t, S.animT);        // ref 1197
+  fauna.updateStriders(S.t, S.animT, cam.position.x);        // ref 1197
 
   hud.updateFps(dt);                         // measuring tool, toggled with F
   hud.updateGauges();                        // ref 1199

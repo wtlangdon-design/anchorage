@@ -692,18 +692,6 @@
         "after": [
           "“There was somebody there. There was somebody standing there.”"
         ]
-      },
-      {
-        "call": [
-          "“Don't move. Please. Just stay there.”"
-        ],
-        "fall": [
-          "“Please.”"
-        ],
-        "after": [
-          "“That's two.”",
-          "“That's three.”"
-        ]
       }
     ],
     "behindYou": {
@@ -1332,16 +1320,21 @@
     }
   },
   "crossing": {
-    "_note": "When the fire goes over him (game/crossing.js). after: in the black. back: when it is green again.",
+    "_note": "When the fire comes down on him in the open (game/crossing.js). comes: when it shows itself. after: when he has climbed out into the black. back: when it is green again. burnBody: what is written if it caught him.",
     "logKind": "Trace",
     "after": [
-      "There was nothing here to burn. It went round you."
+      "There is nothing left of any of it."
     ],
     "back": [
       "You had thought it took a night."
     ],
     "log": "The fire",
-    "logBody": "It came over the edge and went by on both sides. Everything burned, as far as you could see. In about a minute all of it had grown back, and there was somebody standing in it."
+    "logBody": "It came over the edge and down the bank, and I got into a hole and it went over me. When I came up everything had burned, as far as I could see. In less than a minute all of it had grown back, and there was somebody standing in it.",
+    "comes": [
+      "“It's coming over. It's coming down here.”",
+      "“There's a hole. Get in the hole.”"
+    ],
+    "burnBody": "It came over the edge and down the bank, and there was a hole, and I did not get to it."
   },
   "hut": {
     "_note": "What happens when he turns to leave camp five (game/camp.js).",
@@ -1452,8 +1445,8 @@
       "The four notes, cut in the rock. Three times, on three different days."
     ],
     "beast": [
-      "Something the size of a dog, curled up asleep.",
-      "There is ash on its back as thick as a hand. It has not moved in a very long time."
+      "Something as long as a big dog, curled up asleep, in plates from its neck to the end of its tail.",
+      "There is ash between the plates. It has not moved in a very long time."
     ],
     "eye": [
       "“All right. I'm not touching you.”"
@@ -1650,24 +1643,34 @@
     ],
     "wall": [
       [
-        "I CUT THIS ONE THE SAME AS THE REST",
-        120,
-        62
+        "I CUT THIS ONE",
+        110,
+        92
       ],
       [
-        "I BROUGHT IT IN HERE AND SHUT THE DOOR",
-        250,
-        58
+        "THE SAME AS THE REST",
+        225,
+        80
       ],
       [
-        "TEN FIRES AND IT HAS NOT CHANGED",
-        420,
-        66
+        "I BROUGHT IT IN HERE",
+        370,
+        80
+      ],
+      [
+        "AND SHUT THE DOOR",
+        480,
+        80
+      ],
+      [
+        "TEN FIRES. NO CHANGE",
+        640,
+        86
       ],
       [
         "SO IT WAS ONE OF THEM",
-        600,
-        86
+        800,
+        90
       ]
     ],
     "promptWall": "read the wall",
@@ -1971,5 +1974,29 @@
         "Another of them. It has not dug itself out of the way. It is only waiting."
       ]
     }
+  },
+  "hollow": {
+    "_note": "The hole at the foot of the long drop.",
+    "promptDown": "get in",
+    "promptUp": "climb out",
+    "promptBeast": "look closer",
+    "down": [
+      "It was here first."
+    ],
+    "beast": [
+      "Plates all down its back, and ash lying between them. Its hands are made for digging."
+    ]
+  },
+  "under_fire": {
+    "_note": "The first time the fire goes over him in a hole (game/shelter.js). Nothing tells him beforehand that he can do this.",
+    "comes": [
+      "“It's right on top of us.”"
+    ],
+    "over": [
+      "“It's gone over. It went straight over.”"
+    ],
+    "log": "Under the ground, when it burned",
+    "logKind": "Trace",
+    "logBody": "I was down a hole when the fire came, and it went over the top. It did not so much as warm the floor. Nothing down there had burned, and neither had I."
   }
 }

@@ -5,9 +5,9 @@
 // long way off, and a gap where there would be a fifth. And the trees close over (S.dusk): it gets dark for the only time
 // on this world, and there is one light ahead. When the supper is over the day comes back.
 // Words: story.road. Numbers: config.road. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=62";
-import { mats, add } from "./homeward.js?v=62";
-import * as solid from "../world/solid.js?v=62";
+import { laneCentre, surface } from "../world/floor.js?v=63";
+import { mats, add } from "./homeward.js?v=63";
+import * as solid from "../world/solid.js?v=63";
 
 let ring = null, THREE, scene, S, C, T, camps, say, sound, over, rows = [], done = {}, queue = [], t = 0;
 const h = (a, b = 0) => { const v = Math.sin(a * 91.7 + b * 47.3 + 2.9) * 43758.5453; return v - Math.floor(v); }, sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };

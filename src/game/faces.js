@@ -8,9 +8,9 @@
 // ABOVE THE GROUND THINGS COME BACK WRONG, and that goes for pictures. Each has one thing the matter with it and no
 // caption says so. Okonkwo's was left down the burrow, beside what is asleep there, and it is the only true one.
 // The pictures: assets/faces. The words: story.faces. Where they are: config.faces.
-import { laneCentre, surface } from "../world/floor.js?v=62";
-import { write, measure } from "../world/hand.js?v=62";
-import { did } from "./mirror.js?v=62";
+import { laneCentre, surface } from "../world/floor.js?v=63";
+import { write, measure } from "../world/hand.js?v=63";
+import { did } from "./mirror.js?v=63";
 
 let truth = false, THREE, scene, S, C, T, crew, say, file, showMsg, sound, toast, tableAt, list = [], fixed = [];
 export function initFaces(config, story, deps){ ({ THREE, scene, S, crew, say, file, showMsg, sound, toast, tableAt } = deps); C = config.faces; T = story.faces; fixed = []; truth = false; list = C ? C.prints.map(p => ({ ...p, found: false, guess: "" })) : []; }

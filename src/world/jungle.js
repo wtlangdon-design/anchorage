@@ -1,8 +1,8 @@
-import { add as solid } from "./solid.js?v=62";
-import * as tex from "./textures.js?v=62";
-import * as plants from "./plants.js?v=62";
-import * as earth from "./floor.js?v=62";
-import { laneAt, baseAt as footing } from "./floor.js?v=62";
+import { add as solid } from "./solid.js?v=63";
+import * as tex from "./textures.js?v=63";
+import * as plants from "./plants.js?v=63";
+import * as earth from "./floor.js?v=63";
+import { toLane, laneAt, baseAt as footing } from "./floor.js?v=63";
 
 // world/jungle.js — what fills the trail.
 //
@@ -122,6 +122,7 @@ function collectClear(){
   const D = config.traces && config.traces.drawings; if(D) for(let i = 0; i < D.count; i++) out.push([D.x + i * D.every, plan(D.x + i * D.every).centre + D.off, .7]);
   const B = config.burrow; if(B){ const l = laneAt(B.x, plan(B.x)).z; out.push([B.x, l + B.off, B.bare], [B.x, l + B.off * .5, 2.2]); }
   const DC = config.chair; if(DC){ const l = laneAt(DC.x, plan(DC.x)).z, k = laneAt(DC.now[0], plan(DC.now[0])).z; out.push([DC.x, l + DC.off, 2.6], [DC.x, l + DC.off * .5, 1.9], [DC.now[0] + .4, k + DC.now[1] + .2, 2.1], [DC.puts[0], laneAt(DC.puts[0], plan(DC.puts[0])).z + DC.puts[1], 2.0]); }
+  const HO = config.hollow; if(HO){ const l = laneAt(HO.x, plan(HO.x)).z; out.push([HO.x, l + HO.off, HO.bare], [HO.x, l + HO.off * .5, 2.2]); }
   const P = config.pit; if(P){ const l = laneAt(P.x, plan(P.x)).z, k = laneAt(P.tin[0], plan(P.tin[0])).z; out.push([P.x, l + P.off, 2.6], [P.x, l + P.off * .5, 2.0], [P.tin[0], k + P.tin[1], 1.2]); }
   const W2 = config.last; if(W2){ const l = laneAt(W2.x, plan(W2.x)).z; out.push([W2.x, l + W2.off, W2.bare], [W2.x, l + W2.off * .5, 2.2]); }
   const W = config.sleeper; if(W){ const l = laneAt(W.x, plan(W.x)).z; out.push([W.x, l + W.off, W.bare], [W.x, l + W.off * .5, 2.2]); }
@@ -675,6 +676,10 @@ function handOver(cam){
   }
   for(const s of nearSets){ s.mesh.count = s.taken.length; s.mesh.visible = s.mesh.count > 0; s.mesh.instanceMatrix.needsUpdate = s.mesh.instanceColor.needsUpdate = true; }
 }
+// Nothing he would have to climb through lies across the trodden line. What did is under the ground.
+function offTheTrail(name, list, kinds){
+  kinds.forEach((g, v) => { g.computeBoundingBox(); const b = g.boundingBox, half = (b.max.x - b.min.x) / 2, deep = (b.max.z - b.min.z) / 2; list.forEach((o, i) => { if(!o || i % kinds.length !== v || o.y + b.max.y * o.sy - heightAt(o.x, o.z) < config.player.solid.stepOver) return; const long = name === "log" ? half * o.sx : 0, r = (name === "log" ? deep : (half + deep) / 2) * o.sx; for(let k = -1; k <= 1; k += .25) if(toLane(o.x + Math.cos(o.rotY) * long * k, o.z - Math.sin(o.rotY) * long * k, r + 2) < r + config.player.solid.lane){ o.y -= 60; return; } }); });
+}
 // The scanned kind if it is there, the drawn kind if it is not. Either way it stands in the same places.
 // a boulder or a log is in his way as well as in the picture (solid.js)
 function solidly(name, list, kinds){
@@ -685,7 +690,7 @@ function solidly(name, list, kinds){
 }
 function grow(name, drawn, wind, list, opt = {}){
   const L = plants.ready() && J.scans.layers[name]; if(!L) return build(name, ...drawn(), list, opt);
-  const kinds = plants.geometries(name, L.root); if(name === "stone" || name === "log") solidly(name, list.filter(Boolean), kinds.map(k => k.far)); const far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
+  const kinds = plants.geometries(name, L.root); if(name === "stone" || name === "log") offTheTrail(name, list, kinds.map(k => k.far)); if(name === "stone" || name === "log") solidly(name, list.filter(Boolean), kinds.map(k => k.far)); const far = scanned(name, wind, false), near = scanned(name, wind, true); let n = 0;
   kinds.forEach((g, v) => { n += build(name, g.far, far, list.filter((o, i) => i % kinds.length === v), Object.assign({}, opt, { near: closeUp(g.near, near, opt.cast) })); });
   return n;
 }

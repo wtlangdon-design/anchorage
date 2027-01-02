@@ -486,7 +486,8 @@
       "_note": "Shade stops counting as the fire comes up: all of it at far metres from the flames, none at near.",
       "near": 8,
       "far": 70
-    }
+    },
+    "below": 11
   },
   "player": {
     "spawn": {
@@ -640,10 +641,17 @@
     },
     "listenShare": 0.38,
     "solid": {
-      "_note": "Boulders and logs he has to walk round (world/solid.js), in metres. body: how near his middle can get. stepOver: anything lower than this he steps over. least: anything narrower is ignored.",
+      "_note": "Boulders and logs he has to walk round (world/solid.js), in metres. body: how near his middle can get. stepOver: anything lower than this he steps over. least: anything narrower is ignored. lane: how far clear of the trodden line anything he cannot step over has to lie.",
       "body": 0.3,
       "stepOver": 0.42,
-      "least": 0.18
+      "least": 0.18,
+      "lane": 0.75
+    },
+    "stride": {
+      "_note": "Running on open ground builds up. after: seconds of running before it starts; takes: seconds to get there; speed: metres a second once he has.",
+      "after": 1.6,
+      "takes": 4,
+      "speed": 10.5
     }
   },
   "gait": {
@@ -719,7 +727,7 @@
     "windAmplitudeZ": 0.1
   },
   "striders": {
-    "_note": "The herd walks the CORRIDOR. bandOffset is how far ahead of (positive) or behind (negative) the dawn line the middle of the herd stays — they follow the grass, which is at grass.bandOffset, so keep the two near each other. spreadX is how far the herd strings out along the journey; lateralFraction is how much of the corridor's half-width they use across it, so they fit a 28 m pass and a 80 m chamber without any per-place tuning. THEY ARE GOING THE SAME WAY YOU ARE, for the same reason. That is the whole point: the biosphere is surveyed by catching up to them, not by crossing them. audibleRange and closeRange feed the soundfield strip, which is how you know whether they are ahead or behind you in a corridor where you cannot see past the next pass.",
+    "_note": "The herd walks the CORRIDOR. bandOffset is how far ahead of (positive) or behind (negative) the dawn line the middle of the herd stays — they follow the grass, which is at grass.bandOffset, so keep the two near each other. spreadX is how far the herd strings out along the journey; lateralFraction is how much of the corridor's half-width they use across it, so they fit a 28 m pass and a 80 m chamber without any per-place tuning. THEY ARE GOING THE SAME WAY YOU ARE, for the same reason. That is the whole point: the biosphere is surveyed by catching up to them, not by crossing them. audibleRange and closeRange feed the soundfield strip, which is how you know whether they are ahead or behind you in a corridor where you cannot see past the next pass. shown: how many there are. size: smallest and largest (1 is eleven metres at the back). apart: metres between two. clear: metres a foot keeps off the trail. level: how uneven the ground under one may be. pace: how fast they feed. full, seen: how near they are drawn in full, and how far at all. tame: one that stands over the sleeping young (along, off, turned, size). nursery: where those are, and how far the rest keep away.",
     "count": 90,
     "bandOffset": 200,
     "restX": 742,
@@ -731,7 +739,29 @@
     "closeRange": 320,
     "lateralFraction": 0.72,
     "reachAtEnd": 40,
-    "_note_bandOffset": "Metres from the dawn line to the middle of the herd. POSITIVE IS AHEAD OF THE LINE, which is where animals that have to outrun a burn actually walk. It used to be negative, which put the whole herd inside the fire. At 200 they come up the trail behind you shortly after the handover, overtake you, and lead for the rest of the run: measured, a walker who stops to survey has them ahead for 71% of the journey. Raising it past about 380 puts them ahead at the handover itself, and that costs the walker a finding — the biosphere window closes too early. Do not move it without running npm run balance."
+    "_note_bandOffset": "Metres from the dawn line to the middle of the herd. POSITIVE IS AHEAD OF THE LINE, which is where animals that have to outrun a burn actually walk. It used to be negative, which put the whole herd inside the fire. At 200 they come up the trail behind you shortly after the handover, overtake you, and lead for the rest of the run: measured, a walker who stops to survey has them ahead for 71% of the journey. Raising it past about 380 puts them ahead at the handover itself, and that costs the walker a finding — the biosphere window closes too early. Do not move it without running npm run balance.",
+    "shown": 16,
+    "size": [
+      0.72,
+      1.0
+    ],
+    "apart": 12,
+    "clear": 2.2,
+    "level": 1.6,
+    "pace": 0.34,
+    "full": 75,
+    "seen": 170,
+    "tame": [
+      731,
+      -7.5,
+      0.35,
+      0.9
+    ],
+    "nursery": [
+      742,
+      -6,
+      10
+    ]
   },
   "ashwaiters": {
     "_note": "Currently a damage radius, not a creature. Known issue 2 in HANDOFF.",
@@ -1292,33 +1322,6 @@
           "turns": 3.2,
           "about": -3.47,
           "after": 4.6,
-          "grace": 7,
-          "drag": 0.4
-        }
-      },
-      {
-        "x": -748,
-        "off": 0.2,
-        "turn": 1.5708,
-        "needsPath": true,
-        "range": 60,
-        "hush": 42,
-        "aim": 0.955,
-        "look": 1,
-        "groan": 24,
-        "meet": {
-          "stopsAt": 10,
-          "at": [
-            0.5,
-            0.6,
-            0.7,
-            0.8,
-            0.9,
-            6.0
-          ],
-          "turns": 0,
-          "about": 0,
-          "after": 3.4,
           "grace": 7,
           "drag": 0.4
         }
@@ -2317,7 +2320,7 @@
     },
     "_noteRoad": "config.road.cups, config.sleeper and config.traces.sheet are kept clear by collectClear."
   },
-  "buildStamp": "BUILD 12-31 #62 · ten chairs",
+  "buildStamp": "BUILD 01-01 #63 · go down",
   "_note_buildStamp": "Shown small under the manifest. Bump this on every push — if the game on screen shows an older stamp than the newest push, the browser is serving a cached copy.",
   "air": {
     "_note": "What hangs in the air (world/air.js): low mist lying along the trail, drips off the leaves, insects, and a little ash (few while he walks, count when it burns). Nothing here touches play. A slow machine drops the mist first.",
@@ -3149,18 +3152,18 @@
     }
   },
   "crossing": {
-    "_note": "The one time the fire goes over him (game/crossing.js), at the foot of the long drop. lip: the x of the edge it comes over. at: how far he has to have walked before it does. look, least, patience: seconds he has to look at it, the fewest it stands there, and the most it will wait for him to look. over: seconds from the edge to the far side. silence: seconds of nothing. man: metres to whoever comes back; gather: seconds they take. quicken: how the growth gathers speed; reach: metres it has to have covered before it is over. clear: [x, radius] of the open ground. down: seconds for it to come down the bank; short: metres short of him it stops, and stands. wide: how much bigger it is than anywhere else.",
+    "_note": "The one time the fire goes over him (game/crossing.js), at the foot of the long drop. lip: the x of the edge it comes over. at: how far he has to have walked before it does. least: seconds from when it shows itself to when it comes: he has that long to get under. over: seconds from the edge to the far side. silence: seconds of nothing. man: metres to whoever comes back; gather: seconds they take. quicken: how the growth gathers speed; reach: metres it has to have covered before it is over. clear: [x, radius] of the open ground. down: seconds for it to come down the bank; short: metres short of him it stops, and stands. wide: how much bigger it is than anywhere else.",
     "lip": 447,
     "at": 503,
     "look": 2,
-    "least": 8.5,
+    "least": 11,
     "patience": 17,
     "over": 9,
     "to": 640,
-    "silence": 13,
+    "silence": 11,
     "man": 10,
     "gather": 3.4,
-    "quicken": 0.05,
+    "quicken": 0.11,
     "reach": 150,
     "clear": [
       [
@@ -3335,13 +3338,13 @@
     "moan": 0.5,
     "runner": 3,
     "shuffle": {
-      "first": 26,
+      "first": 60,
       "every": [
-        38,
-        85
+        90,
+        190
       ],
       "gain": 0.34,
-      "voice": 0.3
+      "voice": 0.12
     },
     "dart": {
       "ahead": 17,
@@ -3364,24 +3367,9 @@
     "spots": [
       {
         "kind": "dart",
-        "x": -1046,
-        "off": -3.4
-      },
-      {
-        "kind": "behind",
-        "x": -960,
-        "look": 4
-      },
-      {
-        "kind": "dart",
         "x": -784,
         "off": 3.2,
         "cross": true
-      },
-      {
-        "kind": "dart",
-        "x": -608,
-        "off": 3.4
       },
       {
         "kind": "behind",
@@ -3390,46 +3378,9 @@
       },
       {
         "kind": "dart",
-        "x": -212,
-        "off": -3.4,
-        "cross": true
-      },
-      {
-        "kind": "dart",
-        "x": -160,
-        "off": 3.4
-      },
-      {
-        "kind": "behind",
-        "x": 60,
-        "look": 0
-      },
-      {
-        "kind": "dart",
         "x": 236,
         "off": 3.4,
         "cross": true
-      },
-      {
-        "kind": "dart",
-        "x": 348,
-        "off": 3.4
-      },
-      {
-        "kind": "behind",
-        "x": 640,
-        "look": 1
-      },
-      {
-        "kind": "dart",
-        "x": 716,
-        "off": -3.4,
-        "cross": true
-      },
-      {
-        "kind": "dart",
-        "x": 848,
-        "off": 3.4
       },
       {
         "kind": "dart",
@@ -3461,7 +3412,7 @@
     "vague": 0.5
   },
   "supper": {
-    "_note": "Sitting down at camp four (game/supper.js). Metres from the middle of the table: seatAt a seat, stepsBack where he stands up to, standsOff how far behind that she is waiting. reach: how near a stool he must be. ready: how near before they are made. people: for each of them which worn shape (worn.js), a tint for the suit, and how broad. unseen: how far from the middle of his view, as a cosine, counts as not looking. knockWait: seconds before they count again. nearer: how far they lean in each time. guest: the only one who comes in and sits. beside: seconds he is left with it copying him. outside: seconds with the three of them against the cloth. apart: how far apart those stand. hop: how far the cups jump. calms: how fast he gets over it. fog: his breath on the glass. dark: how long his eyes are shut.",
+    "_note": "Sitting down at camp four (game/supper.js). Metres from the middle of the table: seatAt a seat, stepsBack where he stands up to, standsOff how far behind that she is waiting. reach: how near a stool he must be. ready: how near before they are made. people: for each of them which worn shape (worn.js), a tint for the suit, and how broad. unseen: how far from the middle of his view, as a cosine, counts as not looking. knockWait: seconds before they count again. nearer: how far they lean in each time. guest: the only one who comes in and sits. beside: seconds he is left with it copying him. outside: seconds with the three of them against the cloth. apart: how far apart those stand. hop: how far the cups jump. calms: how fast he gets over it. fog: his breath on the glass. dark: how long his eyes are shut. comesAt: metres a second the guest walks.",
     "seatAt": 0.81,
     "stepsBack": 1.35,
     "standsOff": 1.05,
@@ -3496,7 +3447,7 @@
       }
     },
     "unseen": 0.62,
-    "knockWait": 12,
+    "knockWait": 10,
     "nearer": 0.1,
     "hintAfter": 2,
     "hop": 0.022,
@@ -3576,8 +3527,8 @@
       "lasts": 26,
       "windRate": 0.75,
       "windBelow": 0.3,
-      "waits": 9,
-      "walk": 0.95,
+      "waits": 6,
+      "walk": 1.35,
       "shade": 0.86,
       "sees": 9,
       "fallsAt": 0.8,
@@ -3587,9 +3538,10 @@
       "canvas": 3.0
     },
     "guest": "RAMAN",
-    "beside": 13,
-    "outside": 9,
-    "apart": 0.86
+    "beside": 5.5,
+    "outside": 2.2,
+    "apart": 0.86,
+    "comesAt": 1.25
   },
   "burrow": {
     "_note": "The hole by the trail and the room under it (game/burrow.js). x along the trail, off to the side of it. bare: radius of the ground where nothing has come back. depth: how far down the room is; room: half its width, its height above sunk, half its depth; walk: how much of that he can get to. beast: where it lies, faces: which way it is turned, keeps: how near he can come. breath: seconds from one breath to the next; heard: how far off, from above; loud. stare: how near, and for how long he has to look, before it opens an eye. low: how far he has to stoop. days: the tune on three days, eighty-eight apart; each is worked from the last one with one more note wrong, the first is gates.tune.phrase, and the wall now is one further on again.",
@@ -3777,43 +3729,48 @@
     "outside": 2.3,
     "near": 2.3,
     "beast": [
-      0.1,
+      0.25,
       -1.72
     ],
     "faces": 0.5,
     "beasts": [
       [
-        0.1,
+        0.25,
         -1.72,
-        0.5
+        0.35
       ],
       [
-        1.55,
-        -0.95,
-        -1.1
+        1.5,
+        -0.62,
+        -1.2
       ]
     ],
     "keeps": 0.7,
     "solid": [
       [
-        0.1,
+        0.25,
         -1.72,
-        0.6
+        0.62
       ],
       [
-        1.55,
-        -0.95,
+        1.5,
+        -0.62,
         0.66
       ],
       [
-        -0.5,
-        -1.0,
+        -0.6,
+        -0.85,
         0.5
       ],
       [
-        0.3,
-        -0.85,
-        0.55
+        0.1,
+        -0.8,
+        0.5
+      ],
+      [
+        0.6,
+        -0.75,
+        0.4
       ]
     ],
     "breath": 9,
@@ -3830,19 +3787,20 @@
     "back": 30,
     "her": {
       "at": [
-        0.52,
-        0.33,
-        -0.98
+        -0.28,
+        0.175,
+        -0.86
       ],
-      "turn": [
-        0,
-        0.1,
-        1.57
-      ],
+      "turn": 0.04,
+      "feet": 0.86,
       "tint": "#a89d86",
       "look": [
         -0.1,
-        -0.95
+        -0.9
+      ],
+      "pillow": [
+        -0.72,
+        -0.8
       ]
     },
     "plate": [
@@ -4080,7 +4038,7 @@
     "tinReach": 3.0
   },
   "chair": {
-    "_note": "Demir's chairs (game/chair.js), behind a door in the bank at camp three: the numbers it shares with config.burrow mean the same there. right, chairs: a chair is four numbers: which leg the cuts are on (0 front left, 1 front right, 2 back left, 3 back right, looking at it), how many cuts less one, how many slats less two, and the top rail (0 flat, 1 round). The tags are worked out from these. puzzles.test.js checks there is one answer: change them and run it. dial: how he finds the dials. ring: where each chair stands. wall, board, behind, doorway: how far back things are. swings, opens: how far the door goes, and seconds. now: his chair as it is today, by the breakers (along, off, turned); puts: where the good one goes. reachNow: how near. carry: where it is while he has it (ahead, right, up, turned, tipped). waits, away, turned: seconds, metres, and how far he has to have turned away before anybody sits in it. sees, stays: how near he has to look from, and how many seconds it lasts. lift, look, tint: the one who sits. far: how far he can walk off with it before he puts it down, and drop: how far to the side.",
+    "_note": "Demir's chairs (game/chair.js), behind a door in the bank at camp three: the numbers it shares with config.burrow mean the same there. right, chairs: a chair is four numbers: which leg the cuts are on (0 front left, 1 front right, 2 back left, 3 back right, looking at it), how many cuts less one, how many slats less two, and the top rail (0 flat, 1 round). The tags are worked out from these. puzzles.test.js checks there is one answer: change them and run it. dial: how he finds the dials. ring: where each chair stands. wall, board, behind, doorway: how far back things are. swings, opens: how far the door goes, and seconds. now: his chair as it is today, by the breakers (along, off, turned); puts: where the good one goes. reachNow: how near. carry: where it is while he has it (ahead, right, up, turned, tipped). waits, away, turned: seconds, metres, and how far he has to have turned away before anybody sits in it. sees, stays: how near he has to look from, and how many seconds it lasts. lift, look, tint: the one who sits. far: how far he can walk off with it before he puts it down, and drop: how far to the side. gap: half the width of the second doorway. chairAt, wallAt: how far to the side the good chair and the writing are.",
     "x": -634,
     "off": -4.5,
     "nth": 5,
@@ -4106,43 +4064,43 @@
         0.33
       ],
       [
-        -2.2,
-        -0.28,
+        -2.25,
+        -0.22,
         0.33
       ],
       [
-        -1.88,
-        -0.86,
+        -2.02,
+        -0.74,
         0.33
       ],
       [
-        -1.43,
-        -1.33,
+        -1.68,
+        -1.18,
         0.33
       ],
       [
-        -0.86,
-        -1.6,
+        -1.2,
+        -1.5,
         0.33
       ],
       [
-        0.86,
-        -1.6,
+        1.2,
+        -1.5,
         0.33
       ],
       [
-        1.43,
-        -1.33,
+        1.68,
+        -1.18,
         0.33
       ],
       [
-        1.88,
-        -0.86,
+        2.02,
+        -0.74,
         0.33
       ],
       [
-        2.2,
-        -0.28,
+        2.25,
+        -0.22,
         0.33
       ],
       [
@@ -4237,36 +4195,36 @@
         0.35
       ],
       [
-        -2.2,
-        -0.28
+        -2.25,
+        -0.22
       ],
       [
-        -1.88,
-        -0.86
+        -2.02,
+        -0.74
       ],
       [
-        -1.43,
-        -1.33
+        -1.68,
+        -1.18
       ],
       [
-        -0.86,
-        -1.6
+        -1.2,
+        -1.5
       ],
       [
-        0.86,
-        -1.6
+        1.2,
+        -1.5
       ],
       [
-        1.43,
-        -1.33
+        1.68,
+        -1.18
       ],
       [
-        1.88,
-        -0.86
+        2.02,
+        -0.74
       ],
       [
-        2.2,
-        -0.28
+        2.25,
+        -0.22
       ],
       [
         2.35,
@@ -4275,8 +4233,8 @@
     ],
     "wall": -2.05,
     "board": [
-      -1.25,
-      1.52
+      -1.52,
+      1.44
     ],
     "behind": -2.62,
     "swings": 1.75,
@@ -4308,6 +4266,65 @@
     "look": 3,
     "tint": "#c8cfc0",
     "far": 16,
-    "drop": 1.5
+    "drop": 1.5,
+    "gap": 0.74,
+    "chairAt": 0.5,
+    "wallAt": -0.27
+  },
+  "hollow": {
+    "_note": "The hole at the foot of the long drop, where he can get under the fire (game/crossing.js, shelter.js). The numbers mean what they do in config.burrow. mouth: how far round the way in is turned, toward whoever is coming.",
+    "x": 513,
+    "off": -4.0,
+    "nth": 6,
+    "bare": 3.4,
+    "depth": 14,
+    "room": [
+      2.4,
+      1.25,
+      2.3
+    ],
+    "sunk": 0.7,
+    "walk": [
+      1.5,
+      1.3
+    ],
+    "stands": 0.9,
+    "outside": 2.4,
+    "near": 2.9,
+    "beast": [
+      -0.95,
+      -0.85
+    ],
+    "faces": 0.45,
+    "keeps": 0.62,
+    "breath": 9,
+    "heard": 7,
+    "loud": 0.42,
+    "stare": [
+      2.1,
+      2.2
+    ],
+    "low": 0.5,
+    "dark": 0.3,
+    "power": 1.05,
+    "reach": 6.5,
+    "back": 30,
+    "mouth": -1.05
+  },
+  "under_fire": {
+    "_note": "What happens when the fire goes over a hole he is in (game/shelter.js). waits: which holes have nothing in them to do but wait (numbered as burrow.js numbers them), and haste: how many times faster it comes there. last: the one that is told by last.js. heard, near: metres away when he begins to hear it, and when it is on top of him. up, over, done: seconds for it to build, until it has gone by, and until he can climb out.",
+    "waits": [
+      1,
+      2,
+      6
+    ],
+    "haste": 4,
+    "last": 3,
+    "heard": 70,
+    "near": 10,
+    "up": 3,
+    "over": 15,
+    "done": 18,
+    "loud": 0.8
   }
 }

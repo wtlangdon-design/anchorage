@@ -7,16 +7,16 @@
 // A log is not handed over until its lock is worked out (discs.js, locked). The answers are lying
 // about in the camp. WHERE and the answers: config.camps_, story.camps_ has the words.
 // Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=62";
-import { laneCentre, surface } from "../world/floor.js?v=62";
-import { mats, add, V, creeper, halo } from "./homeward.js?v=62";
-import { ask } from "../world/lamp.js?v=62";
-import { thing } from "../world/plants.js?v=62";
-import { write } from "../world/hand.js?v=62";
-import * as table from "./supper.js?v=62";
-import { buildTent } from "./tent.js?v=62";
-import { clearing } from "./traces.js?v=62";
-import * as solid from "../world/solid.js?v=62";
+import { did } from "./mirror.js?v=63";
+import { laneCentre, surface } from "../world/floor.js?v=63";
+import { mats, add, V, creeper, halo } from "./homeward.js?v=63";
+import { ask } from "../world/lamp.js?v=63";
+import { thing } from "../world/plants.js?v=63";
+import { write } from "../world/hand.js?v=63";
+import * as table from "./supper.js?v=63";
+import { buildTent } from "./tent.js?v=63";
+import { clearing } from "./traces.js?v=63";
+import * as solid from "../world/solid.js?v=63";
 
 let THREE, scene, S, C, T, say, sound, showMsg, unlock, rest, waiting, done = {}, spots = [], board = {}, on = [], wrong = {}, dish = null, lamps = [], needle = 0, trip = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 8.1) * 43758.5453; return v - Math.floor(v); }, ID = ["c2", "c3", "c4"];
@@ -52,11 +52,22 @@ function pitch(x, off, turn, w, d, hh, seed){
   return g;
 }
 const bed = (g, u, v, l = 1.7) => { add(g, new THREE.BoxGeometry(.52, .09, l), sailcloth(), u, .08, v); const r = add(g, new THREE.CylinderGeometry(.10, .10, .44, 14), mats().wood, u, .19, v - l / 2 + .14, 0, 0, Math.PI / 2); r.scale.y = 1; };
+// Where the fire was: river stones, blackened on the side toward it, a bed of ash, and what was left of the last logs
+function hearth(f){
+  const c = document.createElement("canvas"); c.width = c.height = 256; const q = c.getContext("2d"); for(let i = 0; i < 1500; i++){ const a = h(i) * 6.283, r = Math.sqrt(h(i + 7000)) * 122, e = 1 - Math.pow(r / 124, 4), g = r < 78 ? 44 + h(i + 900) * 46 : 16 + h(i + 900) * 24; q.fillStyle = `rgba(${g},${g * .93},${g * .84},${.6 * e})`; q.beginPath(); q.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 2 + h(i + 50) * 9 * e, 0, 7); q.fill(); } for(let i = 0; i < 260; i++){ q.fillStyle = `rgba(8,7,6,${.4 + h(i + 31) * .5})`; const a = h(i + 11) * 6.283, r = h(i + 12) * 84; q.fillRect(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 2 + h(i + 13) * 7, 2 + h(i + 14) * 4); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const bed_ = add(f, new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshPhongMaterial({ map: t, transparent: true, depthWrite: false, shininess: 2, polygonOffset: true, polygonOffsetFactor: -2 }), 0, .05, 0, -Math.PI / 2); bed_.castShadow = false; bed_.receiveShadow = true;
+  const real = (name, across) => { const o = thing(name); if(!o) return null; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; o.scale.setScalar(across / Math.max(b.max.x - b.min.x, b.max.z - b.min.z)); return o; }, scorched = (o, k) => { o.material = o.material.clone(); o.material.color.setScalar(k); o.material.color.b *= .92; return o; };
+  for(let i = 0; i < 11; i++){ const a = i / 11 * 6.283 + h(i + 3) * .2, o = real("stone", .30 + h(i) * .14); if(!o) break; o.position.set(Math.cos(a) * .52, .05, Math.sin(a) * .52); o.rotation.set((h(i + 5) - .5) * .5, h(i + 6) * 6.283, (h(i + 8) - .5) * .5); o.scale.y *= .9; f.add(scorched(o, .8 + h(i + 9) * .5)); }
+  // burnt through in the middle, so each is a stub that stops short of the others
+  const bark = new THREE.TextureLoader().load("assets/textures/bark_diff.jpg"); bark.wrapS = bark.wrapT = THREE.RepeatWrapping; bark.repeat.set(2, 1); bark.encoding = THREE.sRGBEncoding;
+  for(let i = 0; i < 6; i++){ const l = .26 + h(i + 20) * .20, r = .034 + h(i + 21) * .020, g = new THREE.CylinderGeometry(r * .55, r, l, 14, 10), p = g.attributes.position, C_ = []; for(let k = 0; k < p.count; k++){ const y = p.getY(k) / l + .5, n = 1 + .16 * Math.sin(Math.atan2(p.getZ(k), p.getX(k)) * 3 + y * 9 + i) + .12 * Math.sin(y * 31 + i * 2) * y; p.setX(k, p.getX(k) * n); p.setZ(k, p.getZ(k) * n); const b = Math.max(0, Math.min(1, (y - .18) * 2.1)), w = y > .86 ? .5 : 0; C_.push(.62 * (1 - b) + .035 * b + w * .32, .50 * (1 - b) + .032 * b + w * .31, .38 * (1 - b) + .030 * b + w * .29); } g.setAttribute("color", new THREE.Float32BufferAttribute(C_, 3)); g.computeVertexNormals();
+    const a = i / 6 * 6.283 + h(i + 23) * .5, d = .06 + l / 2, o = add(f, g, new THREE.MeshPhongMaterial({ map: bark, bumpMap: bark, bumpScale: .012, vertexColors: true, shininess: 4 }), Math.cos(a) * d, r + .06 + (i % 2) * .03, Math.sin(a) * d); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.cos(a), .10 - h(i + 25) * .16, -Math.sin(a)).normalize()); o.receiveShadow = true; }
+}
 // CAMP ONE, day 41, everybody well: one tent for the six of them, and the beds touching. Two has a second tent, for the
 // one who cannot sleep. At three there are three, and no door looks at another. Nothing on screen adds this up.
 function buildOne(){
   const K = mats(), c = C.c1, t = c.tent, g = pitch(c.x + t[0], t[1], t[2], t[3], t[4], t[5], 2); for(let i = 0; i < 6; i++) bed(g, (i - 2.5) * .56, -t[4] / 2 + 1.25); lay(g, "lantern", 0, .02, .55, .4, 1.2); creeper(g, [[-t[3] / 2, 0, -1.6], [-1.2, 1.2, -1.5], [0, t[5], -1.3], [1.0, 1.2, -.3], [t[3] / 2, .1, .4]], .22, 30, 5);
-  const f = put(c.x + c.fire[0], c.fire[1]); for(let i = 0; i < 9; i++){ const a = i / 9 * 6.283, q = add(f, new THREE.DodecahedronGeometry(.13 + h(i) * .05), K.dark, Math.cos(a) * .48, .05, Math.sin(a) * .48, h(i) * 3, h(i + 4) * 3); q.scale.y = .7; } for(let i = 0; i < 4; i++) add(f, new THREE.CylinderGeometry(.045, .055, .7, 8), K.dark, 0, .09, 0, 0, i * .8, Math.PI / 2 - .12);
+  const f = put(c.x + c.fire[0], c.fire[1]); hearth(f);
   for(let i = 0; i < 6; i++){ const a = i / 6 * 6.283 + .5; lay(f, "camp_stool", Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25, h(i) * 6, 1); }
   spot(c.x + t[0], t[1] + t[4] / 2 + .3, 2.3, T.c1.promptTent, () => say(T.c1.tent));
 }

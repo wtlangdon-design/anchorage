@@ -12,7 +12,7 @@
 // THE TEXTURES are painted here. If a scanned set is put in assets/textures and named in
 // config.ground.scans, it replaces the painted one: see loadScans.
 
-import * as tex from "./textures.js?v=62";
+import * as tex from "./textures.js?v=63";
 
 let THREE, scene, heightAt, fbm, plan, config, G, LX, LZ;
 
@@ -38,6 +38,8 @@ export function laneAt(x, p){
 export const laneCentre = x => laneAt(x, plan(x)).z;
 // How far off the trodden line this is: the nearer of the two, where there are two.
 export function offLane(x, z){ const p = plan(x), d = Math.abs(z - laneAt(x, p).z); return p.fork ? Math.abs(d - p.fork) : d; }
+// the nearest the trodden line really comes to a place, whichever way it is running there; looked for no further than `far`
+export function toLane(x, z, far){ let d = 1e9; for(let u = -far; u <= far; u += .4) d = Math.min(d, Math.hypot(u, offLane(x + u, z))); return d; }
 
 /* ---------------------------------------------------------- the surface --- */
 

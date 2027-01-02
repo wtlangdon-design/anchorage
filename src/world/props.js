@@ -34,13 +34,14 @@
 // The grave plates are the story, so they are the one place the texture budget
 // is spent per-object: five plates, five engraving maps. See TUNING.plate.grave.
 
-import * as tex from "./textures.js?v=62";
-import { write, measure } from "./hand.js?v=62";
-import { laneAt } from "./floor.js?v=62";
+import * as tex from "./textures.js?v=63";
+import { write, measure } from "./hand.js?v=63";
+import { laneAt, toLane } from "./floor.js?v=63";
+import * as solid from "./solid.js?v=63";
 // props needs to know where the corridor's floor edge is at a given x, and only
 // terrain.js knows — it owns the baked plan. Read-only, and no cycle: terrain.js
 // does not import props.
-import * as terrainPath from "./terrain.js?v=62";
+import * as terrainPath from "./terrain.js?v=63";
 
 // TODO(lead): lift into config.json (suggested homes: props.rock, props.metal,
 // props.plate). `seed` is the texture hash seed and has nothing to do with
@@ -486,6 +487,9 @@ export function buildPlaces(){
   });
 
   const put=o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
+  // A boulder is either in his way or it is not there. Anything lying on the trodden line has been moved off it (the draws
+  // that placed it are still made, so nothing after it shifts), and everything else stops him (solid.js).
+  const bar=(b,r)=>{const {x,y,z}=b.position,high=y+r*.55-heightAt(x,z);if(toLane(x,z,r*1.2+2)<r*1.16+config.player.solid.lane&&high>.12){b.visible=false;b.userData.moved=true;scene.remove(b);return b}solid.add(x,z,r*.84,high);return b};
   // Water and frost used to be flat discs dropped a few centimetres above the
   // height at their centre. On the old plain that was fine. In a crevice the
   // ground moves ~2m under a 14m disc, so most of it ended up underground.
@@ -532,7 +536,7 @@ export function buildPlaces(){
    for(let i=0;i<44;i++){const a=rand()*6.28,d=rand()*76,s=.5+rand()*1.2;   // TODO(lead): soil rock count 44 and 76/.5/1.2 not in config
      const b=new THREE.Mesh(roughRock(s),soilRockM); if(d<config.sites.soil.clear+3) b.visible=false;   // room for the rack and the bank
      const x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;
-     b.position.set(x,heightAt(x,z)+s*.3,z);b.rotation.set(rand()*3,rand()*3,rand()*3);put(b)}}
+     b.position.set(x,heightAt(x,z)+s*.3,z);b.rotation.set(rand()*3,rand()*3,rand()*3);put(b);if(b.visible)bar(b,s)}}
   CAMPS.forEach(cp=>{
     const i=cp.i;
     const y=heightAt(cp.x,cp.z),n=Math.max(1,4-Math.floor(i*.7));   // TODO(lead): hut-count formula max(1,4-floor(i*.7)) not in config
@@ -574,7 +578,7 @@ export function buildPlaces(){
   // the shelter is built by game/homeward.js
   for(let i=0;i<config.terrain.scatterRocks.count;i++){const sf=config.terrain.scatterRocks.spreadFraction,x=(rand()-.5)*LX*sf,z=(rand()-.5)*LZ*sf,s=config.terrain.scatterRocks.minScale+rand()*config.terrain.scatterRocks.scaleRange;
     const b=new THREE.Mesh(roughRock(s),rockM);
-    b.position.set(x,heightAt(x,z)+s*.4,z);b.rotation.set(rand()*3,rand()*3,rand()*3);loose.push(put(b))}
+    b.position.set(x,heightAt(x,z)+s*.4,z);b.rotation.set(rand()*3,rand()*3,rand()*3);if(!bar(put(b),s).userData.moved)loose.push(b)}
 
   // Fallen material at the foot of the ridges, so the debris explains the cliff
   // above it rather than the ground merely being littered.
@@ -613,7 +617,7 @@ export function buildPlaces(){
         const b = new THREE.Mesh(roughRock(sc * (1 - .5 * d / SC.reach)), rockM);
         b.position.set(x, heightAt(x, z) + sc * (1 - SC.sink), z);
         b.rotation.set(spin[0], spin[1], spin[2]);
-        loose.push(put(b));
+        if(!bar(put(b), sc * (1 - .5 * d / SC.reach)).userData.moved) loose.push(b);
       }
     };
     drop(SC.count, SC.minScale, SC.scaleRange);
@@ -631,7 +635,7 @@ export function buildPlaces(){
         const b = new THREE.Mesh(roughRock(sc), rockM);
         b.position.set(x, heightAt(x, z) + sc * (1 - SC.sink), z);
         b.rotation.set(spin[0], spin[1], spin[2]);
-        loose.push(put(b));
+        if(!bar(put(b), sc).userData.moved) loose.push(b);
       }
     }
   }

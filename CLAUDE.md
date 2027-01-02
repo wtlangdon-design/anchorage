@@ -16,7 +16,7 @@ Loom (tunes that open things), Myst (what happened here), The Alters (the you wh
 
 The planet turns once in 88 days. The jungle burns to ash behind the dawn and grows back overnight, and
 **it grows back whatever walked through it, people included**, a little less accurate each time. That is
-why there are fresh boot prints on day-old ground. Nothing says this outright. The burn follows the
+why there are fresh boot prints on day-old ground. Nothing says this outright. The herd (`world/fauna.js`) are long-necked, mossy and slow, and six of their young are asleep at the fifth survey; the ashwaiters are plated and curl up. Both are sculpted by `tools/creatures/make.py` and loaded by `world/creatures.js`. The burn follows the
 player slowly (about three minutes to reach him if he stands still, `climate.creepSeconds`) and is felt, never counted: no timer on screen.
 **The player is a copy**, and does not know: `claude/the-whole-story.md` in the Project is the whole story. The planet
 keeps one version of each person and replaces it after every burn. **When he burns there is no save point**: a turn
@@ -37,6 +37,7 @@ None of the ten is right, and going with what most of them have does not open it
 **Okonkwo is real** (`game/sleeper.js`, a second burrow just before camp four): she went down among the ashwaiters because it was the only place she could sleep, and died there, so she never burned. No ash on her; nobody says what that means.
 She has the key to the supper lamp (`S.key`: nobody sits down to supper without it) and true prints of the other five, which then sit beside the wrong ones in the logbook. **What leads to the supper** is `game/road.js`: cups (six, five, four, each worse), bowls, four knocks and a gap, and the only dark on this world (`S.dusk`), with the tent alight in it.
 **Nothing from Tyler and Charlie's real life goes in the game.** No puzzle here may be solved by repeating what the screen just showed.
+**There are few of them** (Tyler, 1 January: "astronauts now appear too often"): one scripted meeting, three glimpses and one behind him in the whole walk. Do not add more.
 **The figures are what is left of the Meridian crew**, put back eight hundred times, bent and unable to speak (`game/worn.js`); looked at, they fall to ash (except at supper, below). Some keep near him off the trail, and no caption ever mentions it. The crew saw
 them too and said so in the logs. If the words say something is in a room, it is in the room. **And if he is told something, he must
 already have seen or read the thing it rests on**: a caption never states a fact he has no way to know (`claude/story-check.md` in the Project).
@@ -54,15 +55,15 @@ answer is the only one. While he is at one of these the burn comes slower and st
 Tyler had the helmets line, the spoon and the tally board taken out (31 December), and **only one of them ever comes in; the other three stay outside**. Six names are cut in the table, two struck out, and a place is laid at
 Okonkwo's, who is dead. When he is well inside the flap falls shut, and there is no going out until it is over: if he walks at the door, somebody is standing on the other side of it. Once he sits **it holds him**
 (`may`); the only thing ever offered is the thing to do now (wind the lamp, knock, get up), and if nothing is offered there is only watching. Lamp up, he sees the table; lamp down, daylight comes through the canvas and he
-sees who is outside. Four shadows become three, and Raman (`supper.guest`) is sitting next to him and **does what he does**, a moment late. The lamp goes again, and the three are in front of him, close to the cloth.
+sees who is outside. The shadows outside **walk** (`worn.step`, drawn into `tent.js`), never slide. Four become three, and Raman (`supper.guest`) comes in through the flap, where he can be watched doing it, walks round the table, sits down next to him and **does what he does**, a moment late. The whole supper is short (about a minute and a half): Tyler found the long one dragged. The lamp goes again, and the three are in front of him, close to the cloth.
 They count, one knock each, three of them from outside, and wait for his. Then the lamp goes, they are gone, and Okonkwo's shadow is on the door behind him; when he gets up she is there. That is the only loud thing in it.
 In somebody else's place, that person's shadow comes round to it, and when the lamp is wound they are bent over him; then he gets up by himself.
-Its sounds do not go through `duck` (nearly shut while the jungle is hushed): use `sound.play`. He says very little, in quotation marks, and is never answered. He also speaks to the first two figures on the trail
+Its sounds do not go through `duck` (nearly shut while the jungle is hushed): use `sound.play`. He says very little, in quotation marks, and is never answered. He also speaks to the first figure on the trail
 (`traces.figures`) and the first one behind him, and is frightened when they go (`supper.startle`).
 
-**Words stay with the thing they are about** (build 54). `S.held` stops his feet for a scene (the first two figures, the first one behind him); `S.words` is 2 while he stands and listens to something he chose to look at
+**Words stay with the thing they are about** (build 54). `S.held` stops his feet for a scene (the first figure, the first one behind him); `S.words` is 2 while he stands and listens to something he chose to look at
 (E moves it on: `traces.goOn`), 1 while he only slows. The first person he meets has a script of their own (`traces.figures[0].meet`). Looking about is never taken away. Ruiz counts under the ground (`tools/voice/under.py`), stops when
-he is near, and starts again from one. The number in the corner turns orange and red at `climate.feel`, and he says so at the same two marks. Boulders, logs and tents are solid (`world/solid.js`).
+he is near, and starts again from one. The number in the corner turns orange and red at `climate.feel`, and he says so at the same two marks. Boulders, logs and tents are solid (`world/solid.js`), and nothing solid may stand on the trodden line (`jungle.offTheTrail`, `floor.toLane`). It is 11 degrees under the ground whatever is going on above.
 
 **The tents tell it** and nothing adds it up: one for all six at camp one, a small second one at two, three with their doors turned from each other at three, then a mess tent, then a hut for one.
 
@@ -70,7 +71,8 @@ he is near, and starts again from one. The number in the corner turns orange and
 tested it, and only the last record says so, long after the fire. No recording states the rule or wonders who is the original. If a log's words change, press the voice again (`tools/voice/crew.py`).
 **Raman's drawings** (`assets/drawings`, `tools/drawings`) are of a real place, the trail just below camp four.
 
-**The fire goes over him once** (`game/crossing.js`), at the foot of the long drop, where he cannot die of it: a wall of flame, black
+**Any hole will save him** (build 63, `game/shelter.js`, `config.under_fire`): if the fire comes while he is in one it goes over, he cannot climb out until it has, and then it all grows back in front of him. Nowhere else will.
+**The fire catches him once** (`game/crossing.js`), at the foot of the long drop, with a hole beside the trail (`config.hollow`). If he gets in, it goes over him; if he stays out, he burns like anywhere else. Then it is black
 in every direction, and then it all grows back round him in about a minute, and a person with it. **The report in the shelter says
 what this player really did** (`game/mirror.js` counts it), except the turnings, and he cannot leave without reading it. When the
 world is finished his walk is kept in the browser, and next time the prints on the trail are his. Growing back only ever follows a
@@ -167,9 +169,9 @@ canonical behaviour. The modules were ported from it with zero behaviour change.
 ```
 src/
   main.js            bootstrap + game loop + wiring; owns the PRNG consumption order
-  world/  noise climate terrain floor grass jungle plants air fire lamp fauna props sky lens sound textures hand solid
+  world/  noise climate terrain floor grass jungle plants creatures air fire lamp fauna props sky lens sound textures hand solid
   player/ rig gloves grime gait controller slide suit
-  game/   manifest story traces gates discs homeward camp camps supper tent burrow sleeper pit chair road ahead faces surveys parting lamps crossing last worn notes mirror save clock
+  game/   manifest story traces gates discs homeward camp camps supper tent burrow shelter sleeper pit chair road ahead faces surveys parting lamps crossing last worn notes mirror save clock
   ui/     hud compass minimap chart panels opening craft disc touch keys click
 content/  config.json (all numbers)   story.json (all prose, and the opening film's shot list)
 assets/   textures/, plants/ and things/ — photo-scanned, Poly Haven, CC0 (cut down by tools/plants/make.py and things.py)

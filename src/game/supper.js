@@ -6,7 +6,7 @@
 //
 // He walks in and the flap falls shut behind him, and from then on he is not getting out: if he tries, somebody
 // is standing at it. He sits. Somebody walks round the outside, and he sees the shadow on the canvas; then four
-// of them. They stop. The lamp dies. There are three. When he has wound it, one is sitting next to him, and does
+// of them. They stop, and the flap opens, and one walks in, round the table, and sits down next to him, and does
 // what he does. THE OTHER THREE NEVER COME IN. The next time the light goes they are all in front of him, close
 // to the cloth. Then they count, one knock each, and wait for his. When he gets up, the one whose place it was
 // is standing behind him. He says very little and nobody ever answers.
@@ -16,10 +16,10 @@
 //
 // Each scene is a generator that yields how long to wait, or what to wait for (till). Nothing here turns
 // his head. Words: story.camps_.c4. Numbers and levels: config.supper.
-import { wear, stir } from "./worn.js?v=62";
-import { did } from "./mirror.js?v=62";
-import { write } from "../world/hand.js?v=62";
-import * as tent from "./tent.js?v=62";
+import { wear, stir, step } from "./worn.js?v=63";
+import { did } from "./mirror.js?v=63";
+import { write } from "../world/hand.js?v=63";
+import * as tent from "./tent.js?v=63";
 let S, C, T, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file, table = null, seats = [], folk = [], her = null, at = null, stage = "", wrong = 0, over = false, met = "", others = [], made = 0, loose = [];
 let co = null, pause = 0, waited = 0, asking = null, may = false, entered = 0, base = 0, fear = 0, beat = 0, puff = 0, inhale = true, fog = 0, hold = 0, hop = 0, cloth = null, mist = null, blind = null;
 export function initSupper(config, story, deps){ ({ S, THREE, scene, surface, sound, say, figure, finish, reach, crumble, file } = deps); C = config.supper; T = story.camps_.c4; table = her = at = co = asking = null; seats = []; folk = []; others = []; loose = []; stage = met = ""; wrong = base = fear = 0; over = may = fitted = false; looks = 0; entered = 0; S.seat = null; S.sit = S.jolt = 0; }
@@ -48,7 +48,7 @@ function bring(all){ if(!figure || over) return; const four = seats.filter(s => 
   do { const f = folk.find(q => !q.stands), s = f ? f.s : four[folk.length]; if(!s) return; const g = f || s.name === C.guest ? person(s.name, f ? "stand" : "sit") : nobody();
     if(f){ f.stands = g; g.ready.then(() => f.cut = 1); } else { const q = { s, k: folk.length, name: s.name, sits: g, stands: null, g, look: "plate", nod: 0 }; folk.push(q); g.wide = 1.35; home(q); } } while(all); }
 const nobody = () => { const g = new THREE.Group(); g.visible = false; g.position.y = -50; return g; };
-function person(name, pose){ const P = C.people[name], g = figure({ pose, ruin: true }); g.visible = false; g.cloth.color.multiply(new THREE.Color(P.tint)); tape(g, name, pose === "sit"); scene.add(g); wear(g, P.look, THREE, paint(name, pose === "sit")); g.scale.x = g.scale.z = P.wide || 1; return g; }
+function person(name, pose){ const P = C.people[name], g = figure({ pose, ruin: true }); g.visible = false; g.cloth.color.multiply(new THREE.Color(P.tint)); tape(g, name, pose === "sit"); scene.add(g); wear(g, P.look, THREE, paint(name, pose === "sit"), pose === "stand"); g.scale.x = g.scale.z = P.wide || 1; return g; }
 const home = f => { const s = f.s; f.sits.position.set(s.x, surface(s.x, s.z) + C.lift, s.z); f.sits.rotation.y = s.turn; f.lean = 0; };
 // What tells them apart. Vantaa's red bands and stripe, a white band on the physician's arm, Raman black to the wrists
 // with charcoal, Ruiz gone green; and Okonkwo, who was the first, burnt down one side.
@@ -111,7 +111,6 @@ const behindOf = f => { const s = f.s, W = C.tent.wide, D = C.tent.deep; return 
 // the light goes; whoever it is, is not outside any more. Then it is up to him to wind it, unless somebody else does
 function* dies(sec = 0){ dead = true; lamp.held = false; if(lamp.charge > .22) lamp.charge = .22; yield till(() => lamp.shown < .03, 9); base = Math.min(.8, base + .08); if(sec) yield sec; }
 function* relit(){ dead = false; const won = () => lamp.shown > .5; yield till(won, C.tent.waits); if(!won()){ tent.wind(true); yield .8; tent.wind(true); if(!told){ told = true; say(T.laid.wound); } yield 1.2; } if(lamp.charge < .8) lamp.charge = .8; lamp.held = true; }
-function* inside(list){ dead = true; for(const f of list){ const q = shades[f.k]; q.want = 0; yield 1.1; play("flapin", { pan: eyes(f.sits).pan }); yield 1.0; if(eyes(f.sits).aim > C.unseen){ shut(() => show(f)); yield .35; } else show(f); play("creak", { pan: eyes(f.sits).pan, gain: 1.3 }); yield .9; } }
 // frightened, without anything being thrown at the player: only what his own body does
 function start(k = .9){ fear = Math.max(fear, k); S.jolt = Math.max(S.jolt, k * .5); S.focusOn = 1.2; hold = 1.6; inhale = false; puff = 0; play("gasp", { gain: .4 + k * .5 }); echo.push({ t: C.copy.breath, n: "gasp", g: .5 }); }
 
@@ -125,38 +124,38 @@ function mimic(f, dt){ const g = f.sits, [, o, p] = was(C.copy.late + f.k * C.co
 
 /* ---------------------------------------------------------------- four other people's places --- */
 // The flap falls. That person's shadow comes round to their own place and stops. The lamp goes, and the shadow with it.
-function* taken(s){ const f = folk.find(q => q.s === s); f.look = "him"; base = .2; yield .8; tent.shut(true); if(sound) sound.drone("sup_bed", C.level.bed * .5, 5); yield 1.8;
-  const q = shade(f.k, 0, s.lx < 0 ? C.tent.walk : -C.tent.walk), end = behindOf(f); if(s.side < 0) q.s = tent.round() / 2; yield till(to(q, end), 16); stop(q); base = .4; yield 2.2; q.near = 1; yield 1.8;
-  yield* dies(.6); dead = true; q.want = 0; yield 1.2; play("flapin", { pan: s.out * .6 }); yield 1.4; { const [x, z] = on(s.lx + s.out * .92, s.side * (C.seatAt + .18)); stand(f, x, z, .30); show(f, f.stands); play("moan" + f.k, { pan: see(x, z).pan, gain: .8 }); yield 1.3; yield* relit(); yield till(() => see(x, z).aim > .6, 60); start(1); }
+function* taken(s){ const f = folk.find(q => q.s === s); f.look = "him"; base = .2; yield .5; tent.shut(true); if(sound) sound.drone("sup_bed", C.level.bed * .5, 5); yield .8;
+  const q = shade(f.k, 0, s.lx < 0 ? C.tent.walk : -C.tent.walk), end = behindOf(f); if(s.side < 0) q.s = tent.round() / 2; yield till(to(q, end), 16); stop(q); base = .4; yield 1.0; q.near = 1; yield 1.0;
+  yield* dies(.3); dead = true; q.want = 0; yield .6; play("flapin", { pan: s.out * .6 }); feet(3, s.out * .6, true); yield 1.9; { const [x, z] = on(s.lx + s.out * .92, s.side * (C.seatAt + .18)); stand(f, x, z, .30); show(f, f.stands); play("moan" + f.k, { pan: see(x, z).pan, gain: .8 }); yield 1.3; yield* relit(); yield till(() => see(x, z).aim > .6, 60); start(1); }
   did("lock_c4"); wrong++; yield 1.7; say(T.wrong[s.name]); yield 3.6; if(wrong >= C.hintAfter){ say(T.hint); yield 4.5; } may = true; rise(); }
 
 /* ------------------------------------------------------------------ the one that was laid --- */
 function* laid(){
   const L = T.laid, by = n => folk.find(f => f.name === n), one = by(C.guest), rest = ["LINDQVIST", "RUIZ", "VANTAA"].map(by), all = [one, ...rest], [li, ru, va] = rest, W = C.tent.walk, P = tent.round();
-  base = .06; copying = false; yield 1.6; say(L.sit); yield 2.6; tent.shut(true); base = .16; yield 1.6; if(sound) sound.drone("sup_bed", C.level.bed * .5, 8); say(L.hush); yield 5;
-  // one of them, all the way round, and behind him
-  const a = shade(one.k, P * .68, -W); yield till(() => wrap(a.s - P * .5) < -.3, 9); base = .28; lamp.held = false; yield till(() => a.s < .3, 16); base = .36; yield 1.2;
-  // and then there are more of them than that, going both ways
-  shade(li.k, a.s + 1.7, -W * .92); yield 2.6; shade(ru.k, P * .30, W * .85); yield 2.0; shade(va.k, P * .62, -W * .80, 1.03); base = .45; if(lamp.charge < .4) lamp.charge = .4; yield 3.2;
-  { const there = all.map(f => to(shades[f.k], behindOf(f))), left = new Set(all.keys()); yield till(() => { for(const i of [...left]) if(there[i]()){ stop(shades[all[i].k]); left.delete(i); } return !left.size; }, 16); for(const i of left) stop(shades[all[i].k]); }
-  // they stand there. Nobody comes in
-  yield 2.6; say(L.out); yield 4.2; all.forEach(f => { shades[f.k].near = 1; }); play("canvas", { pan: -.4 }); base = .55; yield 4;
-  // the light goes, and there are three
-  yield* dies(1.6); yield* inside([one]); yield* relit(); yield till(() => eyes(one.g).aim > .7, 14); start(.95); copying = true; base = .5; yield C.beside;
-  // It goes again. Nobody else comes in. They have come round to where he is looking, all three, and what is beside him has moved up
-  yield* dies(.8); rest.forEach(f => { shades[f.k].want = 0; }); yield .8; feet(3, 0); yield 2.6; play("canvas", { pan: 0 }); yield 1.4; one.lean = C.nearer; one.look = "him"; copying = false;
-  rest.forEach((f, i) => { const q = shade(f.k, P * .5 + (i - 1) * C.apart, 0, 1.06); q.front = 1; q.near = 1; }); yield 1.2; yield* relit(); start(.7); if(sound) sound.drone("sup_bed", C.level.bed, 6); base = .55; yield 2.4; leaning = true; yield C.outside;
+  base = .06; copying = false; yield 1.0; say(L.sit); yield 1.8; tent.shut(true); base = .16; if(sound) sound.drone("sup_bed", C.level.bed * .5, 6); yield .9; say(L.hush); yield 2.0;
+  // four of them, walking, one behind another across the cloth in front of him. Three stop where their places are, and the other goes on round to the door
+  const a = shade(one.k, P * .5 + 1.5, -W); base = .3; yield 1.1; const from = [P * .5 + 2.4, P * .5 - 3.4, P * .5 + 3.2], t3 = rest.map((f, i) => { const q = shade(f.k, from[i], i === 1 ? W * .9 : -W * .95); return to(q, behindOf(f)); }), left = new Set([0, 1, 2]); base = .45;
+  yield till(() => { for(const i of [...left]) if(t3[i]()){ stop(shades[rest[i].k]); left.delete(i); } return !left.size && a.s < .3; }, 12); for(const i of left) stop(shades[rest[i].k]); stop(a); say(L.out); yield 1.5;
+  // and it opens, and he comes in, and all the way round the table, and sits down
+  tent.shut(false); base = .6; yield .5; a.want = 0; yield* comes(one); start(.8); copying = true; base = .5; yield C.beside;
+  // The light goes. When he has wound it the three outside have come round to where he is looking, and what is beside him has moved up
+  yield* dies(.4); play("canvas", { pan: 0 }); one.lean = C.nearer; one.look = "him"; copying = false; rest.forEach((f, i) => { const q = shade(f.k, P * .5 + (i - 1) * C.apart, 0, 1.06); q.front = 1; q.near = 1; }); yield .8; yield* relit(); start(.7); base = .55; yield 1.2; leaning = true; yield C.outside;
   // they count themselves: the one at the table, and then the three through the cloth
-  leaning = false; lamp.held = true; one.look = "plate"; if(sound) sound.drone("sup_bed", .0001, 2.5); base = .6; yield 3.0;
+  leaning = false; lamp.held = true; one.look = "plate"; if(sound) sound.drone("sup_bed", .0001, 2.5); base = .6; yield 1.0;
   for(let round = 0; ; round++){
-    knock(one); lamp.charge = Math.max(.36, lamp.charge - .12); yield round ? 1.4 : 2.3; for(const f of rest){ const [x, z] = spotOf(shades[f.k].s); play("knock" + f.k, { pan: see(x, z).pan * .8, gain: .85, hz: 1300, rate: .9 }); shades[f.k].lean = .10; lamp.charge = Math.max(.36, lamp.charge - .06); yield .3; shades[f.k].lean = 0; yield round ? 1.1 : 2.0; }
-    yield .8; one.look = "him"; one.g.hold = 0; hold = 3.0; base = .7; yield 2.4; if(!round) say(L.wait);
-    asking = { label: T.asks.knock, go: false }; const k = asking; yield till(() => k.go, round ? 7 : C.knockWait); asking = null; if(k.go){ did("knock"); break; }
+    knock(one); yield 1.3; for(const f of rest){ const [x, z] = spotOf(shades[f.k].s); play("knock" + f.k, { pan: see(x, z).pan * .8, gain: .85, hz: 1300, rate: .9 }); shades[f.k].lean = .10; yield .3; shades[f.k].lean = 0; yield .9; }
+    one.look = "him"; one.g.hold = 0; hold = 3.0; base = .7; yield .6; if(!round) say(L.wait);
+    asking = { label: T.asks.knock, go: false }; const k = asking; yield till(() => k.go, round ? 6 : C.knockWait); asking = null; if(k.go){ did("knock"); break; }
     // it is still four. They do it again, and they are nearer
-    if(round < 2){ one.look = "plate"; shut(() => { one.lean = C.nearer * (round + 2); rest.forEach(f => { shades[f.k].size = 1.06 + .16 * (round + 1); }); }); play("whisper1", { gain: .9 + round * .5 }); base = .6 + round * .15; yield 2.2; } else { say(L.hand); yield 1.9; break; } }
-  knock(null); yield 2.4;
+    if(round < 1){ one.look = "plate"; shut(() => { one.lean = C.nearer * 2; rest.forEach(f => { shades[f.k].size = 1.22; }); }); play("whisper1", { gain: 1.2 }); base = .75; yield 1.6; } else { say(L.hand); yield 1.5; break; } }
+  knock(null); yield 1.8;
   // the light goes out by itself, and there is nobody at the table or on the canvas, and then there is one, in the doorway, behind him
-  dead = true; lamp.held = false; lamp.charge = .16; yield till(() => lamp.shown < .03, 8); gone(); yield 1.6; stage = "after"; over = true; did("supper"); clear(); base = .3; yield 3.0; { const q = shade(4, 0, 0); q.front = 1; q.near = 1; } feet(1, 0); yield 2.6; yield* relit(); base = .22; finish(); her = her || okonkwo(); yield 1.2; may = true; }
+  dead = true; lamp.held = false; lamp.charge = .10; yield till(() => lamp.shown < .03, 6); gone(); yield 1.0; stage = "after"; over = true; did("supper"); clear(); base = .3; yield 1.6; { const q = shade(4, 0, 0); q.front = 1; q.near = 1; } feet(1, 0); yield 1.4; yield* relit(); base = .22; finish(); her = her || okonkwo(); yield .6; may = true; }
+// In at the door, past the back of him, round the end of the table, along the far side of it with his face to him, round the
+// other end and into the seat. Every step of it can be seen and heard.
+function* comes(f){ const s = f.s, g = Math.sign(s.lx) || 1, D = C.tent.deep / 2, E = C.tent.wide / 2 - .40, F = D - .58; f.walk = { i: 1, pts: [[0, -D - .45], [0, -D + .42], [-g * E, -C.stepsBack], [-g * E, F], [g * E, F], [g * E, -C.stepsBack], [s.lx, s.side * C.stepsBack]].map(q => on(...q)), phase: 0, foot: 0 }; const [x, z] = f.walk.pts[0]; f.bow = 0; f.stands.position.set(x, surface(x, z), z); show(f, f.stands); f.look = "ahead";
+  yield 1.3; tent.shut(true); yield till(() => !f.walk, 20); play("stool", { pan: eyes(f.stands).pan }); tent.gutter(); yield .12; show(f); f.look = "plate"; play("creak", { pan: eyes(f.sits).pan, gain: 1.3 }); yield .7; }
+function walking(f, dt){ const w = f.walk, g = f.stands, p = g.position, [x, z] = w.pts[w.i], dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), v = C.comesAt * dt; if(d < .22 + v){ if(++w.i >= w.pts.length){ f.walk = null; step(g, 0, 0); } return; } const turn = wrapA(Math.atan2(dx, dz) - g.rotation.y); g.rotation.y += Math.max(-1, Math.min(1, turn)) * Math.min(1, dt * 5); const yaw = g.rotation.y, go = v * Math.max(.35, Math.cos(turn)); p.x += (Math.sin(yaw) * .5 + dx / d * .5) * go; p.z += (Math.cos(yaw) * .5 + dz / d * .5) * go; w.phase += go / 1.85 * 4; step(g, w.phase, .62); p.y = surface(p.x, p.z) + .018 * Math.abs(Math.sin(w.phase * Math.PI / 2)); if(w.phase - w.foot > 2){ w.foot = w.phase; const a = eyes(g); play("step" + (Math.random() * 8 | 0), { pan: a.pan, gain: Math.min(1, 1.6 / Math.max(1, a.d)), rate: .74, hz: 1500 }); } }
 const okonkwo = () => { const g = person("OKONKWO", "stand"); g.back = true; g.ready.then(() => { g.cut = 1; }); return g; };
 const clear = () => { loose.forEach(l => { l.o.visible = true; }); folk.forEach(f => { scene.remove(f.sits); scene.remove(f.stands); }); folk = []; back(); };
 
@@ -202,6 +201,7 @@ export function updateSupper(dt){
   now += dt; tent.updateTent(dt); tread(dt); copy(dt); { const all = [...folk, ...(her ? [{ k: 4, stands: her, sits: null }] : [])]; const f = all.find(q => q.stands && q.stands.worn && !q.stands.cutout); if(f && Math.hypot(table.position.x - S.px, table.position.z - S.pz) < C.ready){ f.stands.cutout = true; tent.shape(f.k, f.stands); } }
   if(stage === "laid") for(const o of others) if(o.visible && (eyes(o).aim < C.unseen || blind)) o.visible = false;
   body(dt);
+  for(const f of folk) if(f.walk) walking(f, dt);
   for(const f of folk) if(f.here){ const g = f.g, sits = g === f.sits, him = f.look === "him"; stir(g, dt, (him ? S.px : g.position.x + Math.sin(g.rotation.y)) - g.position.x, (him ? S.pz : g.position.z + Math.cos(g.rotation.y)) - g.position.z); f.nod *= Math.exp(-dt * 9); g.rotation.x = f.nod * .06 + (sits ? (f.lean || 0) : f.bow || 0); if(him) g.head.rotation.x -= .10; else if(sits) g.head.rotation.x += .16; if(copying && sits) mimic(f, dt); }
   if(her && her.visible) stir(her, dt, S.px - her.position.x, S.pz - her.position.z);
   if(hop > .01 || hop){ hop *= Math.exp(-dt * 7); if(hop < .01) hop = 0; for(const l of loose) l.o.position.y = l.y + hop * C.hop * Math.abs(Math.sin(waited * 41 + l.i * 2.3)) * (.5 + h(l.i)); }

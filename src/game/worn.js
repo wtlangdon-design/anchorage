@@ -4,7 +4,7 @@
 // one, not from the first. So: a back that will not straighten, an arm that has gone on growing, a
 // head on the wrong way round, a helmet with no glass in it because there is nothing behind it to look
 // out. Nobody in the game says so. Nothing here draws from the world's random numbers.
-import { did } from "./mirror.js?v=62";
+import { did } from "./mirror.js?v=63";
 let THREE = null, S = null, sound = null, surface, laneCentre, scene, figure, crumble, brace, startle, say, T = null, C = null, runner = null, spots = [], clock = 0, next = 30, called = 0;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); }, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -33,17 +33,30 @@ function shape(L, T, stride, low){
     if(dy > 0 || Math.abs(x) > .2){ const c = Math.cos(a), q = Math.sin(a), y1 = WAIST + dy * c - z * q, z1 = z * c + dy * q; y = y1; z = z1; x += L.lean * t * t * .8 + x * 0; y += x * L.hip * t; }
     return out.set(x, y, z); };
 }
+// Asleep on her side, and has been for a long time: the knees drawn up, the back round, one hand under the cheek. For a
+// standing figure; turns the whole of it over, so that it lies along x with its front to +z.
+export function asleep(g, T = THREE){ return (g.ready || Promise.resolve()).then(() => { const v = new T.Vector3(), turn = (y0, z0, a) => { const c = Math.cos(a), s = Math.sin(a), dy = v.y - y0, dz = v.z - z0; v.y = y0 + dy * c - dz * s; v.z = z0 + dy * s + dz * c; }, neck = g.head.position.clone();
+    // how much of a place is arm and not side: below the armpit there is a gap between them, above it they run together.
+    // whole: a piece that is all arm (a glove, a cuff)
+    const of = (x, y, whole) => whole ? 1 : y < .94 || y > 1.47 ? 0 : y < 1.16 ? (Math.abs(x) > .200 ? 1 : 0) : sm(.160, .245, Math.abs(x)) * sm(1.47, 1.40, y), u = new T.Vector3();
+    const f = (x, y, z, whole) => { const s = x < 0 ? -1 : 1, w = of(x, y, whole); v.set(x, y, z); if(y < .99 && !whole){ const k = sm(.56, .42, y); turn(.49, 0, k * (s > 0 ? 1.30 : 1.12)); const q = sm(.99, .80, y); turn(.91, 0, -q * (s > 0 ? .98 : .72)); v.x -= s * q * .035; }
+      if(w > 0){ u.copy(v); v.set(x, y, z); turn(1.13, .01, -sm(1.20, 1.06, y) * (s > 0 ? 1.72 : 1.50)); const q = sm(1.46, 1.30, y); turn(1.39, 0, -q * (s > 0 ? .42 : .62)); v.x -= s * q * (s > 0 ? .05 : .09); v.lerpVectors(u, v, w); }
+      turn(1.0, 0, sm(1.0, 1.5, y) * .26 * (y < .99 && !whole ? 0 : 1)); return v; };
+    g.traverse(o => { if(!o.isMesh || o.parent === g.head) return; const p = o.geometry.attributes.position; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, whole = b.min.y > .70 && Math.min(Math.abs(b.min.x), Math.abs(b.max.x)) > .17 && b.min.x * b.max.x > 0; for(let i = 0; i < p.count; i++){ f(p.getX(i), p.getY(i), p.getZ(i), whole); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); });
+    f(neck.x, neck.y, neck.z); g.head.position.copy(v); g.head.rotation.set(.34, 0, .10); return g; }); }
 // Ruin a figure for good. Works once the suit has arrived; look is which of the five.
 // `paint(x, y, z, material, up)` may give a colour to lay over the suit at that point, before it is bent.
-export function wear(g, look, T = THREE, paint = null){
+export function wear(g, look, T = THREE, paint = null, walks = false){
   const L = LOOKS[look % LOOKS.length]; return (g.ready || Promise.resolve()).then(() => {
-    if(g.worn) return g; g.worn = L; const f = shape(L, T, 0, g.pose === "sit"), neck = g.head.position.clone(), to = f(0, neck.y, neck.z, new T.Vector3()).clone();
+    if(g.worn) return g; g.worn = L; const f = shape(L, T, 0, g.pose === "sit"), strides = walks ? [0, 1, 2, 3].map(i => shape(L, T, i * Math.PI / 2 + 1e-4)) : [], neck = g.head.position.clone(), to = f(0, neck.y, neck.z, new T.Vector3()).clone();
     if(paint) g.traverse(o => { if(!o.isMesh || !o.geometry.attributes.color) return; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, c = o.geometry.attributes.color, m = o.material === g.cloth ? "cloth" : g.kinds && g.kinds.get(o.material); for(let i = 0; i < p.count; i++){ const q = paint(p.getX(i), p.getY(i), p.getZ(i), m, n ? n.getY(i) : 0); if(q) c.setXYZ(i, c.getX(i) * q[0], c.getY(i) * q[1], c.getZ(i) * q[2]); } c.needsUpdate = true; });
-    g.traverse(o => { if(!o.isMesh) return; if(L.shut && g.visor && o.material === g.visor.material) o.material = g.cloth || o.material; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, onHead = o.parent === g.head;
+    g.traverse(o => { if(!o.isMesh) return; if(L.shut && g.visor && o.material === g.visor.material) o.material = g.cloth || o.material; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, onHead = o.parent === g.head, M = onHead ? [] : strides.map(() => new Float32Array(p.count * 3)); const q1 = new T.Vector3();
       for(let i = 0; i < p.count; i++){ let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const b = L.lump * Math.max(0, Math.sin(x * 23 + 1) * Math.sin(y * 17 + 2) * Math.sin(z * 19 + x * 7) + .25) * (onHead ? .5 : 1); if(n){ x += n.getX(i) * b; y += n.getY(i) * b; z += n.getZ(i) * b; }
-        if(onHead) p.setXYZ(i, x - neck.x, y - neck.y + (y > neck.y ? 0 : 0), z - neck.z); else { const q = f(x, y, z); p.setXYZ(i, q.x, q.y, q.z); } } p.needsUpdate = true; o.geometry.computeBoundingSphere(); if(onHead) o.position.set(0, 0, 0); });
+        if(onHead) p.setXYZ(i, x - neck.x, y - neck.y + (y > neck.y ? 0 : 0), z - neck.z); else { const q = f(x, y, z), a = q.x, b_ = q.y, c_ = q.z; M.forEach((m, k) => { strides[k](x, y, z, q1); m[i * 3] = q1.x - a; m[i * 3 + 1] = q1.y - b_; m[i * 3 + 2] = q1.z - c_; }); p.setXYZ(i, a, b_, c_); } } if(M.length){ o.geometry.morphAttributes.position = M.map(m => new T.BufferAttribute(m, 3)); o.geometry.morphTargetsRelative = true; o.updateMorphTargets(); o.material.morphTargets = true; o.material.needsUpdate = true; (g.legs = g.legs || []).push(o); } p.needsUpdate = true; o.geometry.computeBoundingSphere(); if(onHead) o.position.set(0, 0, 0); });
     g.head.position.copy(to); g.rest = { x: L.nod + L.stoop * .55, y: L.behind ? Math.PI : 0, z: L.tip }; g.head.rotation.set(g.rest.x, g.rest.y, g.rest.z); return g; });
 }
+// Where in its stride it is: phase in quarters of a whole one (two steps), and how long the steps are, 0 to 1
+export function step(g, phase, k){ if(!g.legs) return; const u = ((phase % 4) + 4) % 4, i = Math.floor(u), f = u - i; for(const o of g.legs) for(let n = 0; n < 4; n++) o.morphTargetInfluences[n] = k * (n === i ? 1 - f : n === (i + 1) % 4 ? f : 0); }
 // It breathes, badly, and its head comes round to him in jerks. bearing is where he is from it, in its own terms.
 export function stir(g, dt, toX, toZ){
   if(!g.worn) return; g.t = (g.t === undefined ? h(g.id) * 20 : g.t) + dt; const t = g.t, b = Math.sin(t * 1.7) + .5 * Math.sin(t * 2.9 + 1); g.scale.y = 1 + .010 * b; g.rotation.z = .022 * Math.sin(t * .63) + .010 * Math.sin(t * 3.7) * Math.max(0, Math.sin(t * .41));

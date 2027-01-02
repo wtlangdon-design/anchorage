@@ -17,12 +17,12 @@
 // AND THEN HE CHOOSES, and nothing tells him that he is choosing: leave it where it is, or carry it up and stand it
 // where his chair stands now. If he takes it up, somebody sits down in it. It will burn with everything else.
 // Words: story.chair. Numbers: config.chair. Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=62";
-import { mats, add } from "./homeward.js?v=62";
-import { write } from "../world/hand.js?v=62";
-import { did } from "./mirror.js?v=62";
-import { wear } from "./worn.js?v=62";
-import { crumble } from "./traces.js?v=62";
+import { laneCentre, surface } from "../world/floor.js?v=63";
+import { mats, add } from "./homeward.js?v=63";
+import { write } from "../world/hand.js?v=63";
+import { did } from "./mirror.js?v=63";
+import { wear } from "./worn.js?v=63";
+import { crumble } from "./traces.js?v=63";
 
 let THREE, S, C, T, say, file, sound, showMsg, scene, figure, cam, room = null, door = null, mine = null, held = null, bad = null, stood = null, man = null, st = fresh(), swing = 0, gone = 0;
 function fresh(){ return { seen: [], board: false, dial: [0, 0, 0, 0], open: false, read: false, has: false, given: false, sat: 0, t: 0, looked: 0 }; }
@@ -61,15 +61,15 @@ const ring = () => C.ring.map(([u, v], i) => ({ u, v, i, turn: Math.atan2(-u, 2.
 function dress(d){ room = d.room; const K = mats(), P = C.wall, hh = 2.15;
   ring().forEach(({ u, v, i, turn }) => { const g = chair(C.chairs[i], wrong(C.chairs[i], C.right), i + 1); g.position.set(u, .03, v); g.rotation.y = turn + (h(i, 20) - .5) * .10; room.add(g); });
   // the second wall, of planks, with a door in it
-  for(let x = -3.3; x < 3.3; x += .205){ const c = x + .1; if(Math.abs(c) < .46) add(room, new THREE.BoxGeometry(.20, hh - 1.56, .05), K.wood, c, 1.56 + (hh - 1.56) / 2, P); else add(room, new THREE.BoxGeometry(.20, hh, .05), K.wood, c, hh / 2, P + (h(x, 5) - .5) * .012, 0, 0, (h(x, 6) - .5) * .008); } for(const s of [-1, 1]) add(room, new THREE.BoxGeometry(.11, 1.64, .11), K.wood, s * .48, .80, P + .02); add(room, new THREE.BoxGeometry(1.1, .11, .12), K.wood, 0, 1.58, P + .02);
-  { const b = new THREE.Group(); b.position.set(C.board[0], C.board[1], P + .05); room.add(b); add(b, new THREE.BoxGeometry(1.36, .74, .03), [K.wood, K.wood, K.wood, K.wood, board(1224, 666, T.board, 12), K.wood], 0, 0, 0, 0, 0, .012); }
-  door = new THREE.Group(); door.position.set(-.43, .02, P + .01); room.add(door); for(let i = 0; i < 4; i++) add(door, new THREE.BoxGeometry(.208, 1.50, .045), K.wood, .11 + i * .213, .77, 0); for(const y of [.28, 1.30]) add(door, new THREE.BoxGeometry(.84, .10, .03), K.wood, .43, y, .035);
+  for(let x = -3.3; x < 3.3; x += .205){ const c = x + .1; if(Math.abs(c) < C.gap + .03) add(room, new THREE.BoxGeometry(.20, hh - 1.56, .05), K.wood, c, 1.56 + (hh - 1.56) / 2, P); else add(room, new THREE.BoxGeometry(.20, hh, .05), K.wood, c, hh / 2, P + (h(x, 5) - .5) * .012, 0, 0, (h(x, 6) - .5) * .008); } for(const s of [-1, 1]) add(room, new THREE.BoxGeometry(.11, 1.64, .11), K.wood, s * (C.gap + .05), .80, P + .02); add(room, new THREE.BoxGeometry(C.gap * 2 + .24, .11, .12), K.wood, 0, 1.58, P + .02);
+  { const b = new THREE.Group(); b.position.set(C.board[0], C.board[1], P + .05); room.add(b); add(b, new THREE.BoxGeometry(1.14, .62, .03), [K.wood, K.wood, K.wood, K.wood, board(1224, 666, T.board, 12), K.wood], 0, 0, 0, 0, 0, .012); }
+  door = new THREE.Group(); door.position.set(-C.gap, .02, P + .01); door.scale.x = C.gap / .43; room.add(door); for(let i = 0; i < 4; i++) add(door, new THREE.BoxGeometry(.208, 1.50, .045), K.wood, .11 + i * .213, .77, 0); for(const y of [.28, 1.30]) add(door, new THREE.BoxGeometry(.84, .10, .03), K.wood, .43, y, .035);
   // four wooden dials, in a row, and the bar they let go of
   const disc = new THREE.MeshPhongMaterial({ color: 0xa88656, shininess: 14 }); for(let i = 0; i < 4; i++){ const o = new THREE.Group(); o.position.set(.14 + i * .193, .92, .035); door.add(o); add(o, new THREE.CylinderGeometry(.078, .084, .034, 30), disc, 0, 0, 0, Math.PI / 2); add(o, new THREE.BoxGeometry(.012, .062, .012), fresh_().dark, 0, .036, .018); (door.userData.dials = door.userData.dials || []).push(o); } add(door, new THREE.BoxGeometry(.90, .07, .05), K.metal, .43, .70, .05); turnDials();
   // and what he kept behind it
-  mine = chair(C.right, 0, 77); mine.position.set(0, .03, C.behind); room.add(mine); const w = add(room, new THREE.PlaneGeometry(1.62, 1.02), new THREE.MeshPhongMaterial({ map: paper(), shininess: 4, transparent: true, emissive: 0x15130f }), 0, 1.03, C.behind - .42, -.04); w.castShadow = false; set(); }
-const paper = () => { const c = document.createElement("canvas"); c.width = 1400; c.height = 880; const q = c.getContext("2d"); q.fillStyle = "#3b342a"; q.fillRect(0, 0, 1400, 880); for(let i = 0; i < 7; i++){ q.fillStyle = "rgba(0,0,0,.45)"; q.fillRect(0, i * 126, 1400, 4); } for(let i = 0; i < 400; i++){ q.fillStyle = `rgba(${h(i, 60) > .5 ? "0,0,0" : "150,130,100"},${h(i, 61) * .12})`; q.fillRect(h(i, 62) * 1400, h(i, 63) * 880, 40 + h(i, 64) * 300, 1 + h(i, 65) * 3); }
-  T.wall.forEach(([l, y, z]) => write(q, l, 700, y, z, { kind: "knife", who: 12, align: "center", colour: "#e9dcb8", lip: "#120d08", weight: .95 })); for(let i = 0; i < 10; i++){ q.strokeStyle = "#e9dcb8"; q.lineWidth = 9; q.beginPath(); q.moveTo(410 + i * 62 + h(i, 70) * 8, 738); q.lineTo(404 + i * 62 + h(i, 71) * 12, 826); q.stroke(); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
+  mine = chair(C.right, 0, 77); mine.position.set(C.chairAt, .03, C.behind); mine.rotation.y = -C.chairAt * .5; room.add(mine); const w = add(room, new THREE.PlaneGeometry(1.10, .86), new THREE.MeshPhongMaterial({ map: paper(), shininess: 4, transparent: true, emissive: 0x15130f }), C.wallAt, 1.01, C.behind - .42, -.02); w.castShadow = false; set(); }
+const paper = () => { const c = document.createElement("canvas"); c.width = 1400; c.height = 1050; const q = c.getContext("2d"); q.fillStyle = "#3b342a"; q.fillRect(0, 0, 1400, 1050); for(let i = 0; i < 8; i++){ q.fillStyle = "rgba(0,0,0,.45)"; q.fillRect(0, i * 132, 1400, 4); } for(let i = 0; i < 400; i++){ q.fillStyle = `rgba(${h(i, 60) > .5 ? "0,0,0" : "150,130,100"},${h(i, 61) * .12})`; q.fillRect(h(i, 62) * 1400, h(i, 63) * 1050, 40 + h(i, 64) * 300, 1 + h(i, 65) * 3); }
+  T.wall.forEach(([l, y, z]) => write(q, l, 700, y, z, { kind: "knife", who: 12, align: "center", colour: "#e9dcb8", lip: "#120d08", weight: .95 })); for(let i = 0; i < 10; i++){ q.strokeStyle = "#e9dcb8"; q.lineWidth = 9; q.beginPath(); q.moveTo(410 + i * 62 + h(i, 70) * 8, 936); q.lineTo(404 + i * 62 + h(i, 71) * 12, 1016); q.stroke(); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; };
 const turnDials = () => { if(door) door.userData.dials.forEach((o, i) => { o.rotation.z = -st.dial[i] / SIZES[i] * 6.283; }); };
 function set(){ if(door) door.rotation.y = swing * C.swings; if(mine) mine.visible = !st.has && !st.given; if(bad) bad.visible = true; if(stood) stood.visible = st.given; }
 
@@ -84,7 +84,7 @@ const place = () => { if(!stood || !st.at) return; const [x, z, r] = st.at; stoo
 function put(here){ if(here === true){ const x = S.px - 1.3, z = laneCentre(x) + C.drop; st.at = [x, z, C.puts[2]]; } place(); st.has = false; st.given = true; st.sat = 1; st.t = 0; held.visible = false; set(); if(sound) sound.play("sup_stool", { gain: .5 }); file(T.gaveLog, T.logKind, T.gaveBody, S.px, S.pz); did("gave"); }
 
 function things(seen){ const L = ring().map(({ u, v, i }) => [u, v, T.promptChair, () => look(i)]); L.push([C.board[0], C.wall, T.promptBoard, () => { st.board = true; say(T.said); }]);
-  if(!st.open) L.push([0, C.wall, T.promptDoor, page]); else if(!st.has && !st.given) L.push([0, C.behind, st.read ? T.promptTake : T.promptMine, st.read ? take : () => { st.read = true; file(T.log, T.logKind, T.logBody, S.px, S.pz); say(T.mine); }]); else L.push([0, C.behind, T.promptWall, () => say(T.mine.slice(1))]); return L; }
+  if(!st.open) L.push([0, C.wall, T.promptDoor, page]); else if(!st.has && !st.given) L.push([C.chairAt, C.behind, st.read ? T.promptTake : T.promptMine, st.read ? take : () => { st.read = true; file(T.log, T.logKind, T.logBody, S.px, S.pz); say(T.mine); }]); else L.push([C.wallAt, C.behind, T.promptWall, () => say(T.mine.slice(1))]); return L; }
 const NUM = () => T.numbers;
 function look(i){ const n = wrong(C.chairs[i], C.right); if(!st.seen.includes(i)) st.seen.push(i); if(sound) sound.play("step" + (i % 8), { gain: .12, rate: 1.6, hz: 1500 }); say([T.tag.replace("{n}", NUM()[n]).replace("{s}", n === 1 ? "" : "s")]); }
 function take(){ st.has = true; set(); if(sound) sound.play("sup_stool", { gain: .5 }); did("took_chair"); say(T.take); }

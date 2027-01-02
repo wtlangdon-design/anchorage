@@ -8,12 +8,12 @@
 // This module owns three things: the empty suits, Lindqvist's shelter with the second file on
 // its terminal, and the ship. WHERE is config.homeward; every WORD is story.homeward.
 // Nothing here draws from the world's random numbers.
-import { laneCentre, surface } from "../world/floor.js?v=62";
-import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=62";
-import { growth } from "./gates.js?v=62";
-import { ask } from "../world/lamp.js?v=62";
-import * as mirror from "./mirror.js?v=62";
-import { trail } from "./traces.js?v=62";
+import { laneCentre, surface } from "../world/floor.js?v=63";
+import { buildCraft, paintName, surroundings } from "../ui/craft.js?v=63";
+import { growth } from "./gates.js?v=63";
+import { ask } from "../world/lamp.js?v=63";
+import * as mirror from "./mirror.js?v=63";
+import { trail } from "./traces.js?v=63";
 
 let heard = () => false, fleet = null;
 let fell = [], turn = null, finished = null, speak = null;
@@ -141,7 +141,7 @@ export function fall(){
 export function write(then){
   if(S.ended || S.dead) return;
   if(!S.knowTruth && !then){ toast(T.notYet, 3500); return; }
-  const R = T.report, under = S.knowTruth && S.did && S.did.waited, W = weather(), may = S.knowTruth ? ["clean", "caveat", "withdraw", ...(under ? ["under"] : [])] : ["clean"], body = S.knowTruth ? [...(W ? R.body.map(p => p.replace("{weather}", () => W)) : R.bodyShort), ...(under ? [R.bodyUnder] : [])] : [R.bodyUnknowing];
+  const R = T.report, under = S.knowTruth && S.did && (S.did.waited || S.did.under), W = weather(), may = S.knowTruth ? ["clean", "caveat", "withdraw", ...(under ? ["under"] : [])] : ["clean"], body = S.knowTruth ? [...(W ? R.body.map(p => p.replace("{weather}", () => W)) : R.bodyShort), ...(under ? [R.bodyUnder] : [])] : [R.bodyUnknowing];
   showMsg(`<h1>${R.title}</h1><h2>${fill(R.subtitle)}</h2>${body.map(p => `<p class="body">${p}</p>`).join("")}<p class="body" style="opacity:.75;font-size:14px">${R.carry}</p><div class="rule"></div>${may.map(k => `<button data-k="${k}"${k === "withdraw" ? ' class="danger"' : ""}>${R[k].option}</button>`).join("")}${S.knowTruth ? `<div class="hint">${R.hint}</div>` : ""}`);
   document.querySelectorAll("#msheet button[data-k]").forEach(b => { b.onclick = () => { S.report = b.dataset.k; document.getElementById("msg").classList.remove("on"); S.log = S.log.filter(l => l.kind !== R.logKind); S.log.push({ name: fill(R.logName), kind: R.logKind, desc: R[S.report].entry, h: S.t / 60 }); if(then) then(); else toast(T.written, 4500); }; });
 }

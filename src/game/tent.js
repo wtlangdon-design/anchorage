@@ -6,7 +6,8 @@
 //
 // Places on the canvas are one number, s, in metres round the tent from the middle of the doorway. The
 // shadows are the real shapes of the crew, taken once from their bodies. Numbers: config.supper.tent.
-import { ask } from "../world/lamp.js?v=62";
+import { ask } from "../world/lamp.js?v=63";
+import { step } from "./worn.js?v=63";
 let THREE, S, C, scene, renderer, sound, g = null, inner = null, flap = null, glow = null, lampAt = null, light = null, key = null, sheet = null, cells = 0;
 export const lamp = { charge: .85, shown: .85, held: true, winding: 0 };
 export const shades = Array.from({ length: 5 }, () => ({ s: 0, cell: 0, front: 0, power: 0, want: 0, near: 0, go: 0, step: 0, size: 1 }));
@@ -23,13 +24,13 @@ const cloth = () => { const c = document.createElement("canvas"); c.width = c.he
 export function buildTent(table, wood){
   const W = C.wide / 2, D = C.deep / 2, H = C.eave, R = C.ridge, door = C.door / 2, tex = cloth(), P = round(); g = new THREE.Group(); g.position.copy(table.position); g.rotation.y = table.rotation.y; scene.add(g);
   outer = new THREE.MeshPhongMaterial({ map: tex, emissive: 0x000000, emissiveMap: tex, side: THREE.DoubleSide, shininess: 4, specular: 0x0c0c0a });
-  sheet = new THREE.WebGLRenderTarget(1600, 320, { depthBuffer: true }); sheet.texture.generateMipmaps = false;
-  inner = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: tex }, men: { value: sheet.texture }, lampAt: { value: new THREE.Vector3(...C.lampAt) }, lampPower: { value: 1 }, day: { value: 1 }, P: { value: P }, t: { value: 0 }, a: { value: shades.map(() => new THREE.Vector4()) }, b: { value: shades.map(() => new THREE.Vector4()) } },
+  sheet = new THREE.WebGLRenderTarget(25 * CELL, CELL * 2, { depthBuffer: true }); sheet.texture.generateMipmaps = false;
+  inner = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: tex }, men: { value: sheet.texture }, lampAt: { value: new THREE.Vector3(...C.lampAt) }, lampPower: { value: 1 }, day: { value: 1 }, P: { value: P }, t: { value: 0 }, a: { value: shades.map(() => new THREE.Vector4()) }, b: { value: shades.map(() => new THREE.Vector4()) }, w: { value: shades.map(() => new THREE.Vector4()) } },
     vertexShader: "attribute float s; varying float vs; varying vec3 vp, vn; varying vec2 u; void main(){ vs = s; vp = position; vn = normal; u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform sampler2D map, men; uniform vec3 lampAt; uniform float lampPower, day, P, t; uniform vec4 a[5], b[5]; varying float vs; varying vec3 vp, vn; varying vec2 u;
-      float one(vec2 q, float cell, float soft){ if(q.x < .02 || q.x > .98 || q.y < 0.0 || q.y > .99) return 0.0; float m = 0.0, j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.283; for(int i = 0; i < 9; i++){ float e = float(i) * 2.4 + j; vec2 o = vec2(cos(e), sin(e) * .5) * sqrt((float(i) + .5) / 9.0) * soft * 1.5; vec2 r = clamp(q + o, vec2(.01, .0), vec2(.99, .995)); m += texture2D(men, vec2((r.x + cell) / 10.0, r.y)).r; } return m / 9.0; }
+    fragmentShader: `uniform sampler2D map, men; uniform vec3 lampAt; uniform float lampPower, day, P, t; uniform vec4 a[5], b[5], w[5]; varying float vs; varying vec3 vp, vn; varying vec2 u;
+      float one(vec2 q, vec3 cell, float soft){ if(q.x < .02 || q.x > .98 || q.y < 0.0 || q.y > .99) return 0.0; float m = 0.0, j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.283; for(int i = 0; i < 9; i++){ float e = float(i) * 2.4 + j; vec2 o = vec2(cos(e), sin(e) * .5) * sqrt((float(i) + .5) / 9.0) * soft * 1.5; vec2 r = clamp(q + o, vec2(.01, .0), vec2(.99, .995)); m += mix(texture2D(men, vec2((r.x + cell.x) / 25.0, r.y)).r, texture2D(men, vec2((r.x + cell.y) / 25.0, r.y)).r, cell.z); } return m / 9.0; }
       void main(){ vec3 c = pow(texture2D(map, u).rgb, vec3(2.2)), L = lampAt - vp; float d2 = dot(L, L), lit = abs(dot(normalize(L), normalize(vn))) / (1.0 + d2 * 1.5) * lampPower;
-        float sh = 1.0; if(vs > -1.0) for(int i = 0; i < 5; i++){ if(a[i].z <= 0.0) continue; float x = mod(vs - a[i].x + P * 1.5, P) - P * .5, w = 1.02 * a[i].w; float y = (vp.y + .02) / (2.04 * a[i].w); x += b[i].z * (y - .2); vec2 q = vec2(x * b[i].x / w + .5, y); sh *= 1.0 - a[i].z * one(q, b[i].y, b[i].w); }
+        float sh = 1.0; if(vs > -1.0) for(int i = 0; i < 5; i++){ if(a[i].z <= 0.0) continue; float x = mod(vs - a[i].x + P * 1.5, P) - P * .5, wd = 1.02 * a[i].w; float y = (vp.y + .02) / (2.04 * a[i].w); x += b[i].z * (y - .2); vec2 q = vec2(x * b[i].x / wd + .5, y); sh *= 1.0 - a[i].z * one(q, w[i].xyz, b[i].w); }
         float stain = .84 + .16 * sin(vp.x * 1.1 + 2.0 * sin(vp.y * .9 + vp.z * .7)) * sin(vp.z * 1.3 + vp.y * 1.7), leaf = .74 + .26 * sin(vp.x * 2.3 + 1.7 * sin(vp.y * 1.9 + t * .23) + vp.z * 2.9) * sin(vp.y * 3.1 + 1.3 * sin(vp.x * 1.4 - t * .17)), low = smoothstep(-.2, 1.1, vp.y);
         vec3 o = c * stain * (vec3(1.0, .60, .27) * lit * 1.5 + vec3(.62, .66, .40) * day * leaf * (.45 + .55 * low) * (vs > -1.0 ? sh : .8)); gl_FragColor = vec4(o, 1.0);
         #include <tonemapping_fragment>
@@ -55,12 +56,14 @@ export function buildTent(table, wood){
   key = new THREE.Group(); key.position.set(0, .062, -.064); L.add(key); add(new THREE.CylinderGeometry(.005, .005, .034, 8), brass, 0, 0, -.015, Math.PI / 2, 0, 0, key); for(const s of [-1, 1]) add(new THREE.TorusGeometry(.012, .0038, 6, 16), brass, s * .015, 0, -.034, 0, 0, 0, key);
   g.updateMatrixWorld(true); const v = new THREE.Vector3(...C.lampAt).applyMatrix4(g.matrixWorld); lampAt = v; light = ask({ x: v.x, y: v.y + .02, z: v.z, colour: 0xffa552, power: 0, reach: C.reach, weight: 3 }); fit(false); look();
 }
+// each of them in five pictures: four parts of a stride, from the side, and one from the front
+const CELL = 128, LONG = .62, METRES = 1.85;
 let skins = [], outer = null;
 // the shape of somebody, from the side and from the front, to be a shadow. n is which of them
 export function shape(n, body){ if(!sheet || !renderer) return; const s = new THREE.Scene(), was = body.parent, vis = body.visible, p = body.position.clone(), r = body.rotation.clone(), rt = renderer.getRenderTarget(), auto = renderer.autoClear, sm = renderer.shadowMap.autoUpdate, cam = new THREE.OrthographicCamera(-.51, .51, 2.04, 0, .1, 10), c0 = renderer.getClearColor(new THREE.Color()).clone(), a0 = renderer.getClearAlpha();
-  s.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }); s.add(body); body.visible = true; body.position.set(0, 0, 0); cam.position.set(0, 0, 4); renderer.setRenderTarget(sheet); renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 1); sheet.scissorTest = true;
-  for(let k = 0; k < 2; k++){ const x = (n + k * 5) * 160; sheet.viewport.set(x, 0, 160, 320); sheet.scissor.set(x, 0, 160, 320); renderer.setRenderTarget(sheet); body.rotation.set(0, k ? 0 : Math.PI / 2, 0); renderer.clear(); renderer.render(s, cam); }
-  renderer.setRenderTarget(rt); renderer.autoClear = auto; renderer.shadowMap.autoUpdate = sm; renderer.setClearColor(c0, a0); body.position.copy(p); body.rotation.copy(r); body.visible = vis; if(was) was.add(body); cells++; }
+  s.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, morphTargets: true }); s.add(body); body.visible = true; body.position.set(0, 0, 0); cam.position.set(0, 0, 4); renderer.setRenderTarget(sheet); renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 1); sheet.scissorTest = true;
+  for(let k = 0; k < 5; k++){ const x = (n * 5 + k) * CELL; step(body, k, k < 4 ? LONG : 0); sheet.viewport.set(x, 0, CELL, CELL * 2); sheet.scissor.set(x, 0, CELL, CELL * 2); renderer.setRenderTarget(sheet); body.rotation.set(0, k > 3 ? 0 : Math.PI / 2, 0); renderer.clear(); renderer.render(s, cam); }
+  step(body, 0, 0); renderer.setRenderTarget(rt); renderer.autoClear = auto; renderer.shadowMap.autoUpdate = sm; renderer.setClearColor(c0, a0); body.position.copy(p); body.rotation.copy(r); body.visible = vis; if(was) was.add(body); cells++; }
 export const shut = v => { if(v !== closed){ closed = v; if(sound) sound.play("sup_flap", { gain: level.flap }); } };
 // the key is not in it until he puts it there; until then it is burning on what it has left
 export function fit(v){ if(key) key.visible = v; if(!v) Object.assign(lamp, { charge: C.low, shown: C.low, held: true }); }
@@ -82,6 +85,8 @@ export function updateTent(dt, seated, dt0){
   // it runs down, unless somebody is winding it
   if(lamp.winding > 0){ lamp.winding -= dt; lamp.charge = cl(lamp.charge + dt * C.windRate); key.rotation.z += dt * 9; } else if(!lamp.held) lamp.charge = cl(lamp.charge - dt / C.lasts); lamp.shown += (cl(lamp.charge * 1.5) - lamp.shown) * (1 - Math.exp(-dt * 6)); look();
   const U = inner.uniforms; U.t.value += dt; U.day.value = C.day * (1 - .55 * cl(lamp.shown * 1.2)) * (closed ? 1 : 1.4);
-  shades.forEach((q, i) => { q.power += (q.want - q.power) * (1 - Math.exp(-dt * (q.want > q.power ? 1.4 : 2.6))); if(q.power < .01 && !q.want) q.power = 0; q.s += q.go * dt; const walk = Math.abs(q.go) > .05 ? 1 : 0; if(walk) q.step += dt * 3.3; const lurch = walk * Math.sin(q.step); U.a.value[i].set(q.s + lurch * .03, 0, q.power, q.size * (1 + q.near * .16 + walk * .012 * Math.abs(lurch))); U.b.value[i].set(q.go < 0 ? -1 : 1, q.cell + (q.front ? 5 : 0), (q.lean || 0) + lurch * .035 + .012 * Math.sin(U.t.value * .8 + i * 2), .030 * (1 - q.near) + .006); });
+  shades.forEach((q, i) => { q.power += (q.want - q.power) * (1 - Math.exp(-dt * (q.want > q.power ? 1.4 : 2.6))); if(q.power < .01 && !q.want) q.power = 0; q.s += q.go * dt; const walk = Math.abs(q.go) > .05 ? 1 : 0; if(walk) q.step += dt * Math.abs(q.go) / METRES * 4; const lurch = walk * Math.sin(q.step * Math.PI / 2), u = q.step % 4, f0 = Math.floor(u), n5 = q.cell * 5; if(walk || !q.front) U.w.value[i].set(n5 + f0, n5 + (f0 + 1) % 4, walk ? u - f0 : 0, 0); else U.w.value[i].set(n5 + 4, n5 + 4, 0, 0); U.a.value[i].set(q.s, 0, q.power, q.size * (1 + q.near * .16 + walk * .010 * Math.abs(lurch))); U.b.value[i].set(q.go < 0 ? -1 : 1, 0, (q.lean || 0) + lurch * .018 + .012 * Math.sin(U.t.value * .8 + i * 2), .030 * (1 - q.near) + .006); });
 }
+// the flame dips, for a moment
+export function gutter(){ lamp.shown *= .12; }
 export const probe = () => ({ inside: g && inside(), closed, dark: +dark.toFixed(2), charge: +lamp.charge.toFixed(2), shades: shades.map(q => [+q.s.toFixed(1), +q.power.toFixed(2)]), cells });

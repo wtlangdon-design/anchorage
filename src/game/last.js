@@ -11,10 +11,10 @@
 // the fourth thing to write (homeward.js): S.did.waited.
 //
 // Words: story.last. Numbers: config.last. Nothing here draws from the world's random numbers.
-import { laneCentre } from "../world/floor.js?v=62";
-import { did } from "./mirror.js?v=62";
-import { trail } from "./traces.js?v=62";
-import { rush, fresh } from "./clock.js?v=62";
+import { laneCentre } from "../world/floor.js?v=63";
+import { did } from "./mirror.js?v=63";
+import { trail } from "./traces.js?v=63";
+import { rush, fresh } from "./clock.js?v=63";
 
 let S, C, T, sound, say, file, story, crossing, home, stage = 0, t = 0, rest = 0, roar = null, said = {}, printed = false;
 const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -31,8 +31,8 @@ function walk(){ const z = x => laneCentre(x), s = home.shipAt(), pts = []; for(
 function went(below){ if(below && (stage === 1 || stage === 0 && home.read())){ stage = 2; t = 0; fresh(); if(!roar && sound) roar = sound.roar(); } else if(!below && stage === 2){ stage = 3; t = 0; hush(); did("waited"); home.burned(); crossing.again(); if(file) file(T.log, T.logKind, T.logBody, S.px, S.pz); } }
 // Down there. d is the den: its lamp, the hole he came in by, and whose eyes they are
 function tick(dt, here, d){
-  if(!here || stage !== 2){ if(here){ d.eyes = null; d.still = false; d.sky.material.color.setRGB(1, 1, 1); } return; } t += dt; const up = sm(1, C.comes, t), gone = sm(C.over - 6, C.over, t), k = up * (1 - gone); S.held = t < C.done; S.quiet = t > C.over ? 1 : 0; if(roar) roar.level(Math.max(.02, C.loud * (.45 + .75 * k) * (1 - gone))); if(t > C.over) hush();
-  d.sky.material.color.setRGB(1 + 2.6 * k - .97 * sm(C.over - 5, C.over, t), 1 - .5 * k - .97 * sm(C.over - 5, C.over, t), 1 - .9 * k - .97 * sm(C.over - 5, C.over, t) * (1 - k)); d.own.colour = k > .1 ? 0xffa060 : 0xffe2bc; d.own.power *= 1 + k * .5 * Math.sin(t * 17) * Math.sin(t * 7.3) - .25 * sm(C.over - 4, C.over, t);
+  if(!here || stage !== 2){ if(here){ d.eyes = null; d.still = false; d.sky.material.color.setRGB(1, 1, 1); d.sky.material.uniforms.fire.value = 0; } return; } t += dt; const up = sm(1, C.comes, t), gone = sm(C.over - 6, C.over, t), k = up * (1 - gone); S.held = t < C.done; S.quiet = t > C.over ? 1 : 0; if(roar) roar.level(Math.max(.02, C.loud * (.45 + .75 * k) * (1 - gone))); if(t > C.over) hush();
+  d.sky.material.uniforms.fire.value = k; d.sky.material.color.setScalar(1 - .97 * sm(C.over - 5, C.over, t)); d.own.colour = k > .1 ? 0xffa060 : 0xffe2bc; d.own.power *= 1 + k * .5 * Math.sin(t * 17) * Math.sin(t * 7.3) - .25 * sm(C.over - 4, C.over, t);
   if(k > .3 && Math.random() < dt * 5 * k) S.jolt = Math.max(S.jolt || 0, .12 + .22 * Math.random() * k); d.eyes = t > 3 && t < C.done - 1 ? 1 : 0; d.still = t < C.over + 2;
   if(t > C.comes) once("awake", T.awake); if(t > C.over + 2.2) once("breathes", T.breathes); if(t > C.done) once("slept", S.log.some(l => l.name === story.sleeper.log) ? T.slept : T.isOver); }
 export function targetLast(){ if(stage !== 3 || !printed || said.prints || S.below) return null; const x = C.x + 9, dx = x - S.px, dz = laneCentre(x) - S.pz, d = Math.hypot(dx, dz) || .01; return d < 3 && (d < .9 || (dx * Math.cos(S.camYaw) - dz * Math.sin(S.camYaw)) / d > .3) ? { k: "work", o: { act: () => once("prints", story.traces.prints.lines), x, z: S.pz }, label: story.traces.prints.prompt } : null; }

@@ -3,7 +3,7 @@
 // listener at 690-695 which belongs to ui/panels), movement (ref 1105-1123) and
 // camera (ref 1179-1194). Zero behaviour change.
 
-import * as slide from "./slide.js?v=62";
+import * as slide from "./slide.js?v=63";
 
 let config, story;
 let THREE, S, cam, getPlayer, getHands, setHandPose, heightAt, toast, visorEl, actions;
@@ -12,6 +12,10 @@ const keys={};
 let drag=false,lx=0,ly=0,turning=0;
 
 // The thumb stick, when there is one. It reports its own speed because there is
+// A run on open ground builds: after a few seconds of it he is into his stride, and a long way goes by a good deal faster.
+// Anything that slows him, or is worth slowing for, and he has to find it again.
+let strode=0;
+const pace_=(dt,fz)=>{const p=config.player,Q=p.stride;strode=fz<.5||S.below||S.words||S.quiet>.3||S.speed<p.walkSpeed*.8?0:strode+dt;const k=Math.max(0,Math.min(1,(strode-Q.after)/Q.takes));return p.sprintSpeed+(Q.speed-p.sprintSpeed)*k*k*(3-2*k);};
 // no shift key on a phone: pushing past mobile.stick.sprintAt is the sprint.
 const stick={x:0,z:0,on:false,sprint:false};
 export function setStick(x,z,sprint){
@@ -94,7 +98,7 @@ export function updateMovement(dt){
   // left and right turn him on the spot, or as he goes, and he walks the way he faces. A body takes a moment to start and to stop
   turning+=(turn*p.turnRate-turning)*(1-Math.exp(-dt*p.turnEase));
   if(Math.abs(turning)>.002)S.camYaw+=turning*dt;
-  const mag=Math.hypot(fx,fz),spd=S.words===1?p.walkSpeed*p.listenShare:fz<0?p.walkSpeed*p.backShare:running?p.sprintSpeed:p.walkSpeed;     // nobody runs backwards
+  const mag=Math.hypot(fx,fz),spd=S.words===1?p.walkSpeed*p.listenShare:fz<0?p.walkSpeed*p.backShare:running?pace_(dt,fz):p.walkSpeed;     // nobody runs backwards
   // sitting down (game/supper.js): he is let down on to the seat, may look and turn, and any step gets him up again
   if(S.seat){ const q=S.seat,k=1-Math.exp(-dt*p.seat.ease); S.speed*=Math.exp(-dt*p.deceleration);
     if(q.up){S.px+=(q.bx-S.px)*k;S.pz+=(q.bz-S.pz)*k;if(Math.hypot(q.bx-S.px,q.bz-S.pz)<.06)S.seat=null;}

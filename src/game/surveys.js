@@ -14,11 +14,12 @@
 //
 // WHERE: config.sites (and .surveys for the numbers). WORDS: story.surveys. Nothing here draws
 // from the world's random numbers.
-import { write } from "../world/hand.js?v=62";
-import { did } from "./mirror.js?v=62";
-import { surface } from "../world/floor.js?v=62";
-import { cutout } from "../world/plants.js?v=62";
-import { mats, add, V, creeper } from "./homeward.js?v=62";
+import { write } from "../world/hand.js?v=63";
+import { did } from "./mirror.js?v=63";
+import { surface } from "../world/floor.js?v=63";
+import { cutout } from "../world/plants.js?v=63";
+import * as creatures from "../world/creatures.js?v=63";
+import { mats, add, V, creeper } from "./homeward.js?v=63";
 
 let THREE, scene, S, C, T, manifest, say, sound, finish, unearth, lid = null, things = [], tries = {}, level = [], water = [], young = [], hush = 0, posts = null, view = null;
 const h = n => { const v = Math.sin(n * 127.1 + 5.3) * 43758.5453; return v - Math.floor(v); };
@@ -84,9 +85,8 @@ function uncover(done){ if(!lid || lid.open) return; lid.open = true; lid.k = do
 function sweep(dt){ if(!lid || !lid.open || lid.k > 1.01) return; lid.k = lid.k >= 1 ? 1.02 : Math.min(1, lid.k + dt / C.rad.grave.seconds); const u = Math.min(1, lid.k), e = 1 - Math.pow(1 - u, 3); lid.L.forEach((m, i) => { const q = m.userData, d = e * (.55 + h(i + 30) * .5); m.position.set(q.at.x + Math.cos(q.a) * d, q.at.y + Math.sin(u * Math.PI) * (.06 + h(i + 31) * .12) - e * (q.at.y - .015), q.at.z + Math.sin(q.a) * d); m.rotation.z = h(i + 7) * 6 + e * 2.5; }); }
 /* -------------------------------------------------------------------- bio --- */
 function buildBio(c){
-  const B = C.bio, hide = phong({ color: 0x5b4c3c, map: mats().hull.map ? null : null, shininess: 5 }), belly = phong({ color: 0x54422f }); const L = new THREE.TextureLoader(), t = L.load("assets/textures/rock_diff.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.repeat.set(2, 2); hide.map = t; hide.color.set(0xa88a68); hide.emissive.set(0x0c0805); const skin = new THREE.SphereGeometry(1, 40, 28); { const p = skin.attributes.position; for(let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .035 * Math.sin(x * 7 + z * 4) + .03 * Math.sin(y * 9 - x * 5) + .05 * Math.max(0, y) * Math.sin(x * 16); p.setXYZ(i, x * k * (1 - .10 * z * z), y * k * (1 + .12 * x), z * k * (1 - .16 * Math.max(0, -x))); } skin.computeVertexNormals(); };
-  B.young.forEach(([a, b, turn], i) => { const x = c.x + a, z = c.z + b, g = put(x, z, turn); const body = add(g, skin, hide, 0, .50, 0); body.scale.set(1.35, .62, .78); const nk = new THREE.CatmullRomCurve3([V(1.05, .62, 0), V(1.65, .80, .15), V(1.95, .55, .55), V(1.55, .24, .88), V(1.05, .16, .98)]); add(g, new THREE.TubeGeometry(nk, 26, .15, 12), hide, 0, 0, 0); for(let j = 0; j < 11; j++){ const u = -1.05 + j * .2, q = add(body, new THREE.ConeGeometry(.05 + .03 * Math.sin(j * .3), .22, 5), belly, u / 1.35, Math.sqrt(Math.max(.1, 1 - (u / 1.35) * (u / 1.35))) + .02, 0, 0, 0, -u * .5); q.scale.z = .5; } const head = add(g, new THREE.SphereGeometry(.24, 18, 12), hide, .92, .17, .98); head.scale.set(1.5, .72, .8); add(g, new THREE.SphereGeometry(.028, 8, 8), phong({ color: 0x050404 }), .80, .27, 1.13);
-    for(const [u, v, w] of [[.7, .7, .3], [.55, -.72, -.2], [-.75, .74, .15], [-.8, -.7, -.3]]){ const k = new THREE.CatmullRomCurve3([V(u, .5, v * .8), V(u + .45, .34, v * 1.15), V(u - .25 + w * .2, .10, v * 1.35), V(u - .85, .06, v * 1.2)]); add(g, new THREE.TubeGeometry(k, 16, .062, 8), belly, 0, 0, 0); }
+  const B = C.bio, pelt = creatures.hide({ name: "rock", size: 1.3, deep: .5, bump: .012, shine: 6 }), calf = creatures.body("calf"); if(!calf) return;
+  B.young.forEach(([a, b, turn], i) => { const x = c.x + a, z = c.z + b, g = put(x, z, turn), body = add(g, calf, pelt, 0, 0, 0); body.receiveShadow = true; g.scale.setScalar(.92 + h(i + 3) * .16);
     young.push({ body, i }); thing("bio", x, z, 2.5, T.bio.prompt, () => i === B.odd ? solved("bio") : (hush = B.holdBreath, missed("bio"))); });
 }
 /* ------------------------------------------------------------------- site --- */
@@ -129,7 +129,7 @@ let t = 0;
 export function updateSurveys(dt){
   t += dt; sweep(dt); if(busy && !open(busy)) busy = null; hush = Math.max(0, hush - dt);
   const W = C.water; water.forEach((w, i) => { const y = .12 + (W.floor - .26 + level[i] * W.step - .12); w.y += (y - w.y) * Math.min(1, dt * 1.6); w.m.scale.y = Math.max(.02, w.y); w.m.position.y = .26 + w.y / 2; });
-  const B = C.bio; for(const y of young){ const p = t * B.rate - (y.i === B.odd ? B.late : 0), k = hush > 0 ? 0 : Math.pow(.5 + .5 * Math.sin(p), 1.4); y.k = (y.k || 0) + (k - (y.k || 0)) * Math.min(1, dt * 5); y.body.scale.set(1.35 + y.k * .03, .62 + y.k * .13, .78 + y.k * .11); }
+  const B = C.bio; for(const y of young){ const p = t * B.rate - (y.i === B.odd ? B.late : 0), k = hush > 0 ? 0 : Math.pow(.5 + .5 * Math.sin(p), 1.4); y.k = (y.k || 0) + (k - (y.k || 0)) * Math.min(1, dt * 5); y.body.scale.set(1 + y.k * .012, 1 + y.k * .125, 1 + y.k * .05); }
 }
 export const memo = () => ({ level, tries, found: !!(lid && lid.open) });
 export function recall(o){ level = o.level; tries = o.tries; if(o.found) uncover(true); }
